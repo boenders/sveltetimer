@@ -1,0 +1,47 @@
+version: "3"
+services:
+  #   app:
+  #     build: ./backend
+  #     ports:
+  #       - 8080:8080
+  #     depends_on:
+  #       db:
+  #         condition: service_healthy
+  #     environment:
+  #       APP_ENVIRONMENT: ${APP_ENVIRONMENT}
+  db:
+    image: postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: private
+      POSTGRES_DB: sveltetimer_db
+    volumes: 
+      - ./data:/var/lib/postgresql/data
+    ports: 
+      - 5432:5432
+    healthcheck:
+      test: ["CMD-SHELL", "sh -c 'pg_isready -U admin -d postgres'"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  pgadmin:
+    image: dpage/pgadmin4
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@private.com
+      PGADMIN_DEFAULT_PASSWORD: private
+    ports:
+      - 5050:80
+  #  nginx:
+  #    image: nginx:alpine
+  #    ports:
+  #      - 5678:80
+  #    volumes:
+  #      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+  #    depends_on:
+  #      - app
+  #    extra_hosts:
+  #      - "host.docker.internal:host-gateway"
+    
