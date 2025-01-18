@@ -1,37 +1,119 @@
 package projectsapi
 
-import "github.com/gofiber/fiber/v2"
+import (
+	"log"
 
-func New(r fiber.Router) projectsApi {
-  projectsApi := projectsApi{}
-  r.Get("/", projectsApi.getProjects)
-  r.Post("/", projectsApi.createProject)
-  r.Get("/:projectid", projectsApi.getProject)
-  r.Patch("/:projectid", projectsApi.modifyProject)
-  r.Delete("/:projectid", projectsApi.removeProject)
-  return projectsApi
+	"github.com/boeders/svelte-timer-backend/ent"
+	"github.com/gofiber/fiber/v2"
+	"github.com/google/uuid"
+)
+
+func New(r fiber.Router, repository projectRepository) projectsApi {
+	projectsApi := projectsApi{repository}
+	r.Get("/", projectsApi.getProjects)
+	r.Post("/", projectsApi.createProject)
+	r.Get("/:projectid", projectsApi.getProject)
+	r.Patch("/:projectid", projectsApi.modifyProject)
+	r.Delete("/:projectid", projectsApi.removeProject)
+	return projectsApi
 }
 
-
-type projectsApi struct { }
-
-func (projectsApi) getProjects(c *fiber.Ctx) error {
-  return c.SendString("No project found")
+type projectsApi struct {
+	repository projectRepository
 }
 
-func (projectsApi) createProject(c *fiber.Ctx) error {
-  return c.SendString("No project found")
+func (p projectsApi) getProjects(c *fiber.Ctx) error {
+	userid, err := uuid.Parse(c.Params("userid"))
+	if err != nil {
+		log.Println("Could not parse userid to uuid", c.Params("userid"), err)
+		return err
+	}
+	projects, err := p.repository.getProjects(userid)
+	if err != nil {
+		log.Println("Could not retrieve projects from database for user", c.Params("userid"), err)
+		return err
+	}
+	return c.Status(200).JSON(projects)
 }
 
-func (projectsApi) getProject(c *fiber.Ctx) error {
-  return c.SendString("No project found")
+func (p projectsApi) createProject(c *fiber.Ctx) error {
+	project := projectModel{}
+	if err := c.BodyParser(&project); err != nil {
+		log.Println("Could not parse project", project, err)
+		return err
+	}
+
+	projectEntity, err := p.repository.createProject(project)
+	if err != nil {
+		log.Println("Could not create new project", project, err)
+		return err
+	}
+
+	return c.Status(201).JSON(projectEntity)
 }
 
-func (projectsApi) modifyProject(c *fiber.Ctx) error {
-  return c.SendString("No project found")
+func (p projectsApi) getProject(c *fiber.Ctx) error {
+	projectid, err := uuid.Parse(c.Params("projectid"))
+	if err != nil {
+		log.Println("Could not parse projectid to uuid", c.Params("projectid"), err)
+		return err
+	}
+	project, err := p.repository.getProject(projectid)
+	if err != nil {
+		log.Println("Could not retrieve project by id", projectid, err)
+		return err
+	}
+	return c.Status(200).JSON(project)
 }
 
-func (projectsApi) removeProject(c *fiber.Ctx) error {
-  return c.SendString("No project found")
+func (p projectsApi) modifyProject(c *fiber.Ctx) error {
+	projectid, err := uuid.Parse(c.Params("projectid"))
+	if err != nil {
+		log.Println("Could not parse projectid to uuid", c.Params("projectid"), err)
+		return err
+	}
+	project := projectModel{}
+	if err := c.BodyParser(&project); err != nil {
+		log.Println("Could not parse project", projectid, err)
+		return err
+	}
+
+	project.ID = projectid
+	log.Println("Current updated values")
+	projectEntity, err := p.repository.modifyProject(project)
+	if err != nil {
+		log.Println("Could not modify project", project, err)
+		return err
+	}
+	return c.Status(200).JSON(projectEntity)
 }
 
+func (p projectsApi) removeProject(c *fiber.Ctx) error {
+	projectid, err := uuid.Parse(c.Params("projectid"))
+	if err != nil {
+		log.Println("Could not parse projectid to uuid", c.Params("projectid"), err)
+		return err
+	}
+
+	if err = p.repository.deleteProject(projectid); err != nil {
+		log.Println("Could not delete project", projectid, err)
+		return err
+	}
+	return c.SendStatus(200)
+}
+
+type projectModel struct {
+	ID    uuid.UUID `json:"id,omitempty"`
+	Name  string    `json:"name,omitempty"`
+	Color string    `json:"color,omitempty"`
+	Icon  string    `json:"icon,omitempty"`
+	Owner uuid.UUID `json:"owner,omitempty"`
+}
+
+type projectRepository interface {
+	createProject(project projectModel) (*ent.Project, error)
+	getProjects(userid uuid.UUID) ([]*ent.Project, error)
+	getProject(projectid uuid.UUID) (*ent.Project, error)
+	modifyProject(project projectModel) (*ent.Project, error)
+	deleteProject(projectid uuid.UUID) error
+}
