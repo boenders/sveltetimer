@@ -226,6 +226,16 @@ func EndTimeLTE(v int) predicate.Workitem {
 	return predicate.Workitem(sql.FieldLTE(FieldEndTime, v))
 }
 
+// EndTimeIsNil applies the IsNil predicate on the "end_time" field.
+func EndTimeIsNil() predicate.Workitem {
+	return predicate.Workitem(sql.FieldIsNull(FieldEndTime))
+}
+
+// EndTimeNotNil applies the NotNil predicate on the "end_time" field.
+func EndTimeNotNil() predicate.Workitem {
+	return predicate.Workitem(sql.FieldNotNull(FieldEndTime))
+}
+
 // ItemtypeEQ applies the EQ predicate on the "itemtype" field.
 func ItemtypeEQ(v int) predicate.Workitem {
 	return predicate.Workitem(sql.FieldEQ(FieldItemtype, v))
@@ -311,7 +321,7 @@ func HasProject() predicate.Workitem {
 	return predicate.Workitem(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, true, ProjectTable, ProjectPrimaryKey...),
+			sqlgraph.Edge(sqlgraph.M2O, true, ProjectTable, ProjectColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
@@ -321,6 +331,29 @@ func HasProject() predicate.Workitem {
 func HasProjectWith(preds ...predicate.Project) predicate.Workitem {
 	return predicate.Workitem(func(s *sql.Selector) {
 		step := newProjectStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasLocation applies the HasEdge predicate on the "location" edge.
+func HasLocation() predicate.Workitem {
+	return predicate.Workitem(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, LocationTable, LocationColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasLocationWith applies the HasEdge predicate on the "location" edge with a given conditions (other predicates).
+func HasLocationWith(preds ...predicate.Location) predicate.Workitem {
+	return predicate.Workitem(func(s *sql.Selector) {
+		step := newLocationStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

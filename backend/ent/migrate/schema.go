@@ -8,26 +8,61 @@ import (
 )
 
 var (
+	// LocationsColumns holds the columns for the "locations" table.
+	LocationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString},
+		{Name: "icon", Type: field.TypeString},
+		{Name: "color", Type: field.TypeString},
+		{Name: "public", Type: field.TypeBool},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "owner", Type: field.TypeUUID, Nullable: true},
+	}
+	// LocationsTable holds the schema information for the "locations" table.
+	LocationsTable = &schema.Table{
+		Name:       "locations",
+		Columns:    LocationsColumns,
+		PrimaryKey: []*schema.Column{LocationsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "locations_users_locations",
+				Columns:    []*schema.Column{LocationsColumns[6]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+	}
 	// ProjectsColumns holds the columns for the "projects" table.
 	ProjectsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID, Unique: true},
+		{Name: "id", Type: field.TypeUUID},
 		{Name: "name", Type: field.TypeString},
 		{Name: "color", Type: field.TypeString},
 		{Name: "icon", Type: field.TypeString},
 		{Name: "created_at", Type: field.TypeTime},
+		{Name: "owner", Type: field.TypeUUID},
 	}
 	// ProjectsTable holds the schema information for the "projects" table.
 	ProjectsTable = &schema.Table{
 		Name:       "projects",
 		Columns:    ProjectsColumns,
 		PrimaryKey: []*schema.Column{ProjectsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "projects_users_projects",
+				Columns:    []*schema.Column{ProjectsColumns[5]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
 	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID, Unique: true},
+		{Name: "id", Type: field.TypeUUID},
 		{Name: "worktime", Type: field.TypeString},
 		{Name: "breaktime", Type: field.TypeString},
 		{Name: "workdays", Type: field.TypeInt},
+		{Name: "anonymous_user", Type: field.TypeBool},
+		{Name: "token_part", Type: field.TypeUUID, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
 	}
 	// UsersTable holds the schema information for the "users" table.
@@ -38,82 +73,47 @@ var (
 	}
 	// WorkitemsColumns holds the columns for the "workitems" table.
 	WorkitemsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID, Unique: true},
+		{Name: "id", Type: field.TypeUUID},
 		{Name: "day", Type: field.TypeString},
 		{Name: "start_time", Type: field.TypeInt},
-		{Name: "end_time", Type: field.TypeInt},
+		{Name: "end_time", Type: field.TypeInt, Nullable: true},
 		{Name: "itemtype", Type: field.TypeInt},
 		{Name: "created_at", Type: field.TypeTime},
+		{Name: "location", Type: field.TypeUUID},
+		{Name: "project", Type: field.TypeUUID},
 	}
 	// WorkitemsTable holds the schema information for the "workitems" table.
 	WorkitemsTable = &schema.Table{
 		Name:       "workitems",
 		Columns:    WorkitemsColumns,
 		PrimaryKey: []*schema.Column{WorkitemsColumns[0]},
-	}
-	// ProjectWorkitemsColumns holds the columns for the "project_workitems" table.
-	ProjectWorkitemsColumns = []*schema.Column{
-		{Name: "project_id", Type: field.TypeUUID},
-		{Name: "workitem_id", Type: field.TypeUUID},
-	}
-	// ProjectWorkitemsTable holds the schema information for the "project_workitems" table.
-	ProjectWorkitemsTable = &schema.Table{
-		Name:       "project_workitems",
-		Columns:    ProjectWorkitemsColumns,
-		PrimaryKey: []*schema.Column{ProjectWorkitemsColumns[0], ProjectWorkitemsColumns[1]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "project_workitems_project_id",
-				Columns:    []*schema.Column{ProjectWorkitemsColumns[0]},
+				Symbol:     "workitems_locations_workitems",
+				Columns:    []*schema.Column{WorkitemsColumns[6]},
+				RefColumns: []*schema.Column{LocationsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "workitems_projects_workitems",
+				Columns:    []*schema.Column{WorkitemsColumns[7]},
 				RefColumns: []*schema.Column{ProjectsColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-			{
-				Symbol:     "project_workitems_workitem_id",
-				Columns:    []*schema.Column{ProjectWorkitemsColumns[1]},
-				RefColumns: []*schema.Column{WorkitemsColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-	}
-	// UserProjectsColumns holds the columns for the "user_projects" table.
-	UserProjectsColumns = []*schema.Column{
-		{Name: "user_id", Type: field.TypeUUID},
-		{Name: "project_id", Type: field.TypeUUID},
-	}
-	// UserProjectsTable holds the schema information for the "user_projects" table.
-	UserProjectsTable = &schema.Table{
-		Name:       "user_projects",
-		Columns:    UserProjectsColumns,
-		PrimaryKey: []*schema.Column{UserProjectsColumns[0], UserProjectsColumns[1]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "user_projects_user_id",
-				Columns:    []*schema.Column{UserProjectsColumns[0]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-			{
-				Symbol:     "user_projects_project_id",
-				Columns:    []*schema.Column{UserProjectsColumns[1]},
-				RefColumns: []*schema.Column{ProjectsColumns[0]},
-				OnDelete:   schema.Cascade,
+				OnDelete:   schema.NoAction,
 			},
 		},
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		LocationsTable,
 		ProjectsTable,
 		UsersTable,
 		WorkitemsTable,
-		ProjectWorkitemsTable,
-		UserProjectsTable,
 	}
 )
 
 func init() {
-	ProjectWorkitemsTable.ForeignKeys[0].RefTable = ProjectsTable
-	ProjectWorkitemsTable.ForeignKeys[1].RefTable = WorkitemsTable
-	UserProjectsTable.ForeignKeys[0].RefTable = UsersTable
-	UserProjectsTable.ForeignKeys[1].RefTable = ProjectsTable
+	LocationsTable.ForeignKeys[0].RefTable = UsersTable
+	ProjectsTable.ForeignKeys[0].RefTable = UsersTable
+	WorkitemsTable.ForeignKeys[0].RefTable = LocationsTable
+	WorkitemsTable.ForeignKeys[1].RefTable = ProjectsTable
 }

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/boeders/svelte-timer-backend/ent/location"
 	"github.com/boeders/svelte-timer-backend/ent/predicate"
 	"github.com/boeders/svelte-timer-backend/ent/project"
 	"github.com/boeders/svelte-timer-backend/ent/user"
@@ -79,6 +80,40 @@ func (uu *UserUpdate) AddWorkdays(i int) *UserUpdate {
 	return uu
 }
 
+// SetAnonymousUser sets the "anonymous_user" field.
+func (uu *UserUpdate) SetAnonymousUser(b bool) *UserUpdate {
+	uu.mutation.SetAnonymousUser(b)
+	return uu
+}
+
+// SetNillableAnonymousUser sets the "anonymous_user" field if the given value is not nil.
+func (uu *UserUpdate) SetNillableAnonymousUser(b *bool) *UserUpdate {
+	if b != nil {
+		uu.SetAnonymousUser(*b)
+	}
+	return uu
+}
+
+// SetTokenPart sets the "token_part" field.
+func (uu *UserUpdate) SetTokenPart(u uuid.UUID) *UserUpdate {
+	uu.mutation.SetTokenPart(u)
+	return uu
+}
+
+// SetNillableTokenPart sets the "token_part" field if the given value is not nil.
+func (uu *UserUpdate) SetNillableTokenPart(u *uuid.UUID) *UserUpdate {
+	if u != nil {
+		uu.SetTokenPart(*u)
+	}
+	return uu
+}
+
+// ClearTokenPart clears the value of the "token_part" field.
+func (uu *UserUpdate) ClearTokenPart() *UserUpdate {
+	uu.mutation.ClearTokenPart()
+	return uu
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (uu *UserUpdate) SetCreatedAt(t time.Time) *UserUpdate {
 	uu.mutation.SetCreatedAt(t)
@@ -108,6 +143,21 @@ func (uu *UserUpdate) AddProjects(p ...*Project) *UserUpdate {
 	return uu.AddProjectIDs(ids...)
 }
 
+// AddLocationIDs adds the "locations" edge to the Location entity by IDs.
+func (uu *UserUpdate) AddLocationIDs(ids ...uuid.UUID) *UserUpdate {
+	uu.mutation.AddLocationIDs(ids...)
+	return uu
+}
+
+// AddLocations adds the "locations" edges to the Location entity.
+func (uu *UserUpdate) AddLocations(l ...*Location) *UserUpdate {
+	ids := make([]uuid.UUID, len(l))
+	for i := range l {
+		ids[i] = l[i].ID
+	}
+	return uu.AddLocationIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (uu *UserUpdate) Mutation() *UserMutation {
 	return uu.mutation
@@ -132,6 +182,27 @@ func (uu *UserUpdate) RemoveProjects(p ...*Project) *UserUpdate {
 		ids[i] = p[i].ID
 	}
 	return uu.RemoveProjectIDs(ids...)
+}
+
+// ClearLocations clears all "locations" edges to the Location entity.
+func (uu *UserUpdate) ClearLocations() *UserUpdate {
+	uu.mutation.ClearLocations()
+	return uu
+}
+
+// RemoveLocationIDs removes the "locations" edge to Location entities by IDs.
+func (uu *UserUpdate) RemoveLocationIDs(ids ...uuid.UUID) *UserUpdate {
+	uu.mutation.RemoveLocationIDs(ids...)
+	return uu
+}
+
+// RemoveLocations removes "locations" edges to Location entities.
+func (uu *UserUpdate) RemoveLocations(l ...*Location) *UserUpdate {
+	ids := make([]uuid.UUID, len(l))
+	for i := range l {
+		ids[i] = l[i].ID
+	}
+	return uu.RemoveLocationIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -182,15 +253,24 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	if value, ok := uu.mutation.AddedWorkdays(); ok {
 		_spec.AddField(user.FieldWorkdays, field.TypeInt, value)
 	}
+	if value, ok := uu.mutation.AnonymousUser(); ok {
+		_spec.SetField(user.FieldAnonymousUser, field.TypeBool, value)
+	}
+	if value, ok := uu.mutation.TokenPart(); ok {
+		_spec.SetField(user.FieldTokenPart, field.TypeUUID, value)
+	}
+	if uu.mutation.TokenPartCleared() {
+		_spec.ClearField(user.FieldTokenPart, field.TypeUUID)
+	}
 	if value, ok := uu.mutation.CreatedAt(); ok {
 		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)
 	}
 	if uu.mutation.ProjectsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.ProjectsTable,
-			Columns: user.ProjectsPrimaryKey,
+			Columns: []string{user.ProjectsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
@@ -200,10 +280,10 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if nodes := uu.mutation.RemovedProjectsIDs(); len(nodes) > 0 && !uu.mutation.ProjectsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.ProjectsTable,
-			Columns: user.ProjectsPrimaryKey,
+			Columns: []string{user.ProjectsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
@@ -216,13 +296,58 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if nodes := uu.mutation.ProjectsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.ProjectsTable,
-			Columns: user.ProjectsPrimaryKey,
+			Columns: []string{user.ProjectsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uu.mutation.LocationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.LocationsTable,
+			Columns: []string{user.LocationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.RemovedLocationsIDs(); len(nodes) > 0 && !uu.mutation.LocationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.LocationsTable,
+			Columns: []string{user.LocationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.LocationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.LocationsTable,
+			Columns: []string{user.LocationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -299,6 +424,40 @@ func (uuo *UserUpdateOne) AddWorkdays(i int) *UserUpdateOne {
 	return uuo
 }
 
+// SetAnonymousUser sets the "anonymous_user" field.
+func (uuo *UserUpdateOne) SetAnonymousUser(b bool) *UserUpdateOne {
+	uuo.mutation.SetAnonymousUser(b)
+	return uuo
+}
+
+// SetNillableAnonymousUser sets the "anonymous_user" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableAnonymousUser(b *bool) *UserUpdateOne {
+	if b != nil {
+		uuo.SetAnonymousUser(*b)
+	}
+	return uuo
+}
+
+// SetTokenPart sets the "token_part" field.
+func (uuo *UserUpdateOne) SetTokenPart(u uuid.UUID) *UserUpdateOne {
+	uuo.mutation.SetTokenPart(u)
+	return uuo
+}
+
+// SetNillableTokenPart sets the "token_part" field if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableTokenPart(u *uuid.UUID) *UserUpdateOne {
+	if u != nil {
+		uuo.SetTokenPart(*u)
+	}
+	return uuo
+}
+
+// ClearTokenPart clears the value of the "token_part" field.
+func (uuo *UserUpdateOne) ClearTokenPart() *UserUpdateOne {
+	uuo.mutation.ClearTokenPart()
+	return uuo
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (uuo *UserUpdateOne) SetCreatedAt(t time.Time) *UserUpdateOne {
 	uuo.mutation.SetCreatedAt(t)
@@ -328,6 +487,21 @@ func (uuo *UserUpdateOne) AddProjects(p ...*Project) *UserUpdateOne {
 	return uuo.AddProjectIDs(ids...)
 }
 
+// AddLocationIDs adds the "locations" edge to the Location entity by IDs.
+func (uuo *UserUpdateOne) AddLocationIDs(ids ...uuid.UUID) *UserUpdateOne {
+	uuo.mutation.AddLocationIDs(ids...)
+	return uuo
+}
+
+// AddLocations adds the "locations" edges to the Location entity.
+func (uuo *UserUpdateOne) AddLocations(l ...*Location) *UserUpdateOne {
+	ids := make([]uuid.UUID, len(l))
+	for i := range l {
+		ids[i] = l[i].ID
+	}
+	return uuo.AddLocationIDs(ids...)
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (uuo *UserUpdateOne) Mutation() *UserMutation {
 	return uuo.mutation
@@ -352,6 +526,27 @@ func (uuo *UserUpdateOne) RemoveProjects(p ...*Project) *UserUpdateOne {
 		ids[i] = p[i].ID
 	}
 	return uuo.RemoveProjectIDs(ids...)
+}
+
+// ClearLocations clears all "locations" edges to the Location entity.
+func (uuo *UserUpdateOne) ClearLocations() *UserUpdateOne {
+	uuo.mutation.ClearLocations()
+	return uuo
+}
+
+// RemoveLocationIDs removes the "locations" edge to Location entities by IDs.
+func (uuo *UserUpdateOne) RemoveLocationIDs(ids ...uuid.UUID) *UserUpdateOne {
+	uuo.mutation.RemoveLocationIDs(ids...)
+	return uuo
+}
+
+// RemoveLocations removes "locations" edges to Location entities.
+func (uuo *UserUpdateOne) RemoveLocations(l ...*Location) *UserUpdateOne {
+	ids := make([]uuid.UUID, len(l))
+	for i := range l {
+		ids[i] = l[i].ID
+	}
+	return uuo.RemoveLocationIDs(ids...)
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -432,15 +627,24 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 	if value, ok := uuo.mutation.AddedWorkdays(); ok {
 		_spec.AddField(user.FieldWorkdays, field.TypeInt, value)
 	}
+	if value, ok := uuo.mutation.AnonymousUser(); ok {
+		_spec.SetField(user.FieldAnonymousUser, field.TypeBool, value)
+	}
+	if value, ok := uuo.mutation.TokenPart(); ok {
+		_spec.SetField(user.FieldTokenPart, field.TypeUUID, value)
+	}
+	if uuo.mutation.TokenPartCleared() {
+		_spec.ClearField(user.FieldTokenPart, field.TypeUUID)
+	}
 	if value, ok := uuo.mutation.CreatedAt(); ok {
 		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)
 	}
 	if uuo.mutation.ProjectsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.ProjectsTable,
-			Columns: user.ProjectsPrimaryKey,
+			Columns: []string{user.ProjectsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
@@ -450,10 +654,10 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 	}
 	if nodes := uuo.mutation.RemovedProjectsIDs(); len(nodes) > 0 && !uuo.mutation.ProjectsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.ProjectsTable,
-			Columns: user.ProjectsPrimaryKey,
+			Columns: []string{user.ProjectsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
@@ -466,13 +670,58 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 	}
 	if nodes := uuo.mutation.ProjectsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.ProjectsTable,
-			Columns: user.ProjectsPrimaryKey,
+			Columns: []string{user.ProjectsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uuo.mutation.LocationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.LocationsTable,
+			Columns: []string{user.LocationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.RemovedLocationsIDs(); len(nodes) > 0 && !uuo.mutation.LocationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.LocationsTable,
+			Columns: []string{user.LocationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.LocationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.LocationsTable,
+			Columns: []string{user.LocationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

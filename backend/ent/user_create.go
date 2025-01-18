@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/boeders/svelte-timer-backend/ent/location"
 	"github.com/boeders/svelte-timer-backend/ent/project"
 	"github.com/boeders/svelte-timer-backend/ent/user"
 	"github.com/google/uuid"
@@ -37,6 +38,26 @@ func (uc *UserCreate) SetBreaktime(s string) *UserCreate {
 // SetWorkdays sets the "workdays" field.
 func (uc *UserCreate) SetWorkdays(i int) *UserCreate {
 	uc.mutation.SetWorkdays(i)
+	return uc
+}
+
+// SetAnonymousUser sets the "anonymous_user" field.
+func (uc *UserCreate) SetAnonymousUser(b bool) *UserCreate {
+	uc.mutation.SetAnonymousUser(b)
+	return uc
+}
+
+// SetTokenPart sets the "token_part" field.
+func (uc *UserCreate) SetTokenPart(u uuid.UUID) *UserCreate {
+	uc.mutation.SetTokenPart(u)
+	return uc
+}
+
+// SetNillableTokenPart sets the "token_part" field if the given value is not nil.
+func (uc *UserCreate) SetNillableTokenPart(u *uuid.UUID) *UserCreate {
+	if u != nil {
+		uc.SetTokenPart(*u)
+	}
 	return uc
 }
 
@@ -81,6 +102,21 @@ func (uc *UserCreate) AddProjects(p ...*Project) *UserCreate {
 		ids[i] = p[i].ID
 	}
 	return uc.AddProjectIDs(ids...)
+}
+
+// AddLocationIDs adds the "locations" edge to the Location entity by IDs.
+func (uc *UserCreate) AddLocationIDs(ids ...uuid.UUID) *UserCreate {
+	uc.mutation.AddLocationIDs(ids...)
+	return uc
+}
+
+// AddLocations adds the "locations" edges to the Location entity.
+func (uc *UserCreate) AddLocations(l ...*Location) *UserCreate {
+	ids := make([]uuid.UUID, len(l))
+	for i := range l {
+		ids[i] = l[i].ID
+	}
+	return uc.AddLocationIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -139,6 +175,9 @@ func (uc *UserCreate) check() error {
 	if _, ok := uc.mutation.Workdays(); !ok {
 		return &ValidationError{Name: "workdays", err: errors.New(`ent: missing required field "User.workdays"`)}
 	}
+	if _, ok := uc.mutation.AnonymousUser(); !ok {
+		return &ValidationError{Name: "anonymous_user", err: errors.New(`ent: missing required field "User.anonymous_user"`)}
+	}
 	if _, ok := uc.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "User.created_at"`)}
 	}
@@ -189,19 +228,43 @@ func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_spec.SetField(user.FieldWorkdays, field.TypeInt, value)
 		_node.Workdays = value
 	}
+	if value, ok := uc.mutation.AnonymousUser(); ok {
+		_spec.SetField(user.FieldAnonymousUser, field.TypeBool, value)
+		_node.AnonymousUser = value
+	}
+	if value, ok := uc.mutation.TokenPart(); ok {
+		_spec.SetField(user.FieldTokenPart, field.TypeUUID, value)
+		_node.TokenPart = value
+	}
 	if value, ok := uc.mutation.CreatedAt(); ok {
 		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
 	}
 	if nodes := uc.mutation.ProjectsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   user.ProjectsTable,
-			Columns: user.ProjectsPrimaryKey,
+			Columns: []string{user.ProjectsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := uc.mutation.LocationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.LocationsTable,
+			Columns: []string{user.LocationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

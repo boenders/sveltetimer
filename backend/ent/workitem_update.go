@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/boeders/svelte-timer-backend/ent/location"
 	"github.com/boeders/svelte-timer-backend/ent/predicate"
 	"github.com/boeders/svelte-timer-backend/ent/project"
 	"github.com/boeders/svelte-timer-backend/ent/workitem"
@@ -86,6 +87,12 @@ func (wu *WorkitemUpdate) AddEndTime(i int) *WorkitemUpdate {
 	return wu
 }
 
+// ClearEndTime clears the value of the "end_time" field.
+func (wu *WorkitemUpdate) ClearEndTime() *WorkitemUpdate {
+	wu.mutation.ClearEndTime()
+	return wu
+}
+
 // SetItemtype sets the "itemtype" field.
 func (wu *WorkitemUpdate) SetItemtype(i int) *WorkitemUpdate {
 	wu.mutation.ResetItemtype()
@@ -121,19 +128,26 @@ func (wu *WorkitemUpdate) SetNillableCreatedAt(t *time.Time) *WorkitemUpdate {
 	return wu
 }
 
-// AddProjectIDs adds the "project" edge to the Project entity by IDs.
-func (wu *WorkitemUpdate) AddProjectIDs(ids ...uuid.UUID) *WorkitemUpdate {
-	wu.mutation.AddProjectIDs(ids...)
+// SetProjectID sets the "project" edge to the Project entity by ID.
+func (wu *WorkitemUpdate) SetProjectID(id uuid.UUID) *WorkitemUpdate {
+	wu.mutation.SetProjectID(id)
 	return wu
 }
 
-// AddProject adds the "project" edges to the Project entity.
-func (wu *WorkitemUpdate) AddProject(p ...*Project) *WorkitemUpdate {
-	ids := make([]uuid.UUID, len(p))
-	for i := range p {
-		ids[i] = p[i].ID
-	}
-	return wu.AddProjectIDs(ids...)
+// SetProject sets the "project" edge to the Project entity.
+func (wu *WorkitemUpdate) SetProject(p *Project) *WorkitemUpdate {
+	return wu.SetProjectID(p.ID)
+}
+
+// SetLocationID sets the "location" edge to the Location entity by ID.
+func (wu *WorkitemUpdate) SetLocationID(id uuid.UUID) *WorkitemUpdate {
+	wu.mutation.SetLocationID(id)
+	return wu
+}
+
+// SetLocation sets the "location" edge to the Location entity.
+func (wu *WorkitemUpdate) SetLocation(l *Location) *WorkitemUpdate {
+	return wu.SetLocationID(l.ID)
 }
 
 // Mutation returns the WorkitemMutation object of the builder.
@@ -141,25 +155,16 @@ func (wu *WorkitemUpdate) Mutation() *WorkitemMutation {
 	return wu.mutation
 }
 
-// ClearProject clears all "project" edges to the Project entity.
+// ClearProject clears the "project" edge to the Project entity.
 func (wu *WorkitemUpdate) ClearProject() *WorkitemUpdate {
 	wu.mutation.ClearProject()
 	return wu
 }
 
-// RemoveProjectIDs removes the "project" edge to Project entities by IDs.
-func (wu *WorkitemUpdate) RemoveProjectIDs(ids ...uuid.UUID) *WorkitemUpdate {
-	wu.mutation.RemoveProjectIDs(ids...)
+// ClearLocation clears the "location" edge to the Location entity.
+func (wu *WorkitemUpdate) ClearLocation() *WorkitemUpdate {
+	wu.mutation.ClearLocation()
 	return wu
-}
-
-// RemoveProject removes "project" edges to Project entities.
-func (wu *WorkitemUpdate) RemoveProject(p ...*Project) *WorkitemUpdate {
-	ids := make([]uuid.UUID, len(p))
-	for i := range p {
-		ids[i] = p[i].ID
-	}
-	return wu.RemoveProjectIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -189,7 +194,21 @@ func (wu *WorkitemUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (wu *WorkitemUpdate) check() error {
+	if wu.mutation.ProjectCleared() && len(wu.mutation.ProjectIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Workitem.project"`)
+	}
+	if wu.mutation.LocationCleared() && len(wu.mutation.LocationIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Workitem.location"`)
+	}
+	return nil
+}
+
 func (wu *WorkitemUpdate) sqlSave(ctx context.Context) (n int, err error) {
+	if err := wu.check(); err != nil {
+		return n, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(workitem.Table, workitem.Columns, sqlgraph.NewFieldSpec(workitem.FieldID, field.TypeUUID))
 	if ps := wu.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -213,6 +232,9 @@ func (wu *WorkitemUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	if value, ok := wu.mutation.AddedEndTime(); ok {
 		_spec.AddField(workitem.FieldEndTime, field.TypeInt, value)
 	}
+	if wu.mutation.EndTimeCleared() {
+		_spec.ClearField(workitem.FieldEndTime, field.TypeInt)
+	}
 	if value, ok := wu.mutation.Itemtype(); ok {
 		_spec.SetField(workitem.FieldItemtype, field.TypeInt, value)
 	}
@@ -224,10 +246,10 @@ func (wu *WorkitemUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if wu.mutation.ProjectCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   workitem.ProjectTable,
-			Columns: workitem.ProjectPrimaryKey,
+			Columns: []string{workitem.ProjectColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
@@ -235,12 +257,12 @@ func (wu *WorkitemUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := wu.mutation.RemovedProjectIDs(); len(nodes) > 0 && !wu.mutation.ProjectCleared() {
+	if nodes := wu.mutation.ProjectIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   workitem.ProjectTable,
-			Columns: workitem.ProjectPrimaryKey,
+			Columns: []string{workitem.ProjectColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
@@ -249,17 +271,30 @@ func (wu *WorkitemUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if nodes := wu.mutation.ProjectIDs(); len(nodes) > 0 {
+	if wu.mutation.LocationCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   workitem.ProjectTable,
-			Columns: workitem.ProjectPrimaryKey,
+			Table:   workitem.LocationTable,
+			Columns: []string{workitem.LocationColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := wu.mutation.LocationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   workitem.LocationTable,
+			Columns: []string{workitem.LocationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -343,6 +378,12 @@ func (wuo *WorkitemUpdateOne) AddEndTime(i int) *WorkitemUpdateOne {
 	return wuo
 }
 
+// ClearEndTime clears the value of the "end_time" field.
+func (wuo *WorkitemUpdateOne) ClearEndTime() *WorkitemUpdateOne {
+	wuo.mutation.ClearEndTime()
+	return wuo
+}
+
 // SetItemtype sets the "itemtype" field.
 func (wuo *WorkitemUpdateOne) SetItemtype(i int) *WorkitemUpdateOne {
 	wuo.mutation.ResetItemtype()
@@ -378,19 +419,26 @@ func (wuo *WorkitemUpdateOne) SetNillableCreatedAt(t *time.Time) *WorkitemUpdate
 	return wuo
 }
 
-// AddProjectIDs adds the "project" edge to the Project entity by IDs.
-func (wuo *WorkitemUpdateOne) AddProjectIDs(ids ...uuid.UUID) *WorkitemUpdateOne {
-	wuo.mutation.AddProjectIDs(ids...)
+// SetProjectID sets the "project" edge to the Project entity by ID.
+func (wuo *WorkitemUpdateOne) SetProjectID(id uuid.UUID) *WorkitemUpdateOne {
+	wuo.mutation.SetProjectID(id)
 	return wuo
 }
 
-// AddProject adds the "project" edges to the Project entity.
-func (wuo *WorkitemUpdateOne) AddProject(p ...*Project) *WorkitemUpdateOne {
-	ids := make([]uuid.UUID, len(p))
-	for i := range p {
-		ids[i] = p[i].ID
-	}
-	return wuo.AddProjectIDs(ids...)
+// SetProject sets the "project" edge to the Project entity.
+func (wuo *WorkitemUpdateOne) SetProject(p *Project) *WorkitemUpdateOne {
+	return wuo.SetProjectID(p.ID)
+}
+
+// SetLocationID sets the "location" edge to the Location entity by ID.
+func (wuo *WorkitemUpdateOne) SetLocationID(id uuid.UUID) *WorkitemUpdateOne {
+	wuo.mutation.SetLocationID(id)
+	return wuo
+}
+
+// SetLocation sets the "location" edge to the Location entity.
+func (wuo *WorkitemUpdateOne) SetLocation(l *Location) *WorkitemUpdateOne {
+	return wuo.SetLocationID(l.ID)
 }
 
 // Mutation returns the WorkitemMutation object of the builder.
@@ -398,25 +446,16 @@ func (wuo *WorkitemUpdateOne) Mutation() *WorkitemMutation {
 	return wuo.mutation
 }
 
-// ClearProject clears all "project" edges to the Project entity.
+// ClearProject clears the "project" edge to the Project entity.
 func (wuo *WorkitemUpdateOne) ClearProject() *WorkitemUpdateOne {
 	wuo.mutation.ClearProject()
 	return wuo
 }
 
-// RemoveProjectIDs removes the "project" edge to Project entities by IDs.
-func (wuo *WorkitemUpdateOne) RemoveProjectIDs(ids ...uuid.UUID) *WorkitemUpdateOne {
-	wuo.mutation.RemoveProjectIDs(ids...)
+// ClearLocation clears the "location" edge to the Location entity.
+func (wuo *WorkitemUpdateOne) ClearLocation() *WorkitemUpdateOne {
+	wuo.mutation.ClearLocation()
 	return wuo
-}
-
-// RemoveProject removes "project" edges to Project entities.
-func (wuo *WorkitemUpdateOne) RemoveProject(p ...*Project) *WorkitemUpdateOne {
-	ids := make([]uuid.UUID, len(p))
-	for i := range p {
-		ids[i] = p[i].ID
-	}
-	return wuo.RemoveProjectIDs(ids...)
 }
 
 // Where appends a list predicates to the WorkitemUpdate builder.
@@ -459,7 +498,21 @@ func (wuo *WorkitemUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (wuo *WorkitemUpdateOne) check() error {
+	if wuo.mutation.ProjectCleared() && len(wuo.mutation.ProjectIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Workitem.project"`)
+	}
+	if wuo.mutation.LocationCleared() && len(wuo.mutation.LocationIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Workitem.location"`)
+	}
+	return nil
+}
+
 func (wuo *WorkitemUpdateOne) sqlSave(ctx context.Context) (_node *Workitem, err error) {
+	if err := wuo.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(workitem.Table, workitem.Columns, sqlgraph.NewFieldSpec(workitem.FieldID, field.TypeUUID))
 	id, ok := wuo.mutation.ID()
 	if !ok {
@@ -500,6 +553,9 @@ func (wuo *WorkitemUpdateOne) sqlSave(ctx context.Context) (_node *Workitem, err
 	if value, ok := wuo.mutation.AddedEndTime(); ok {
 		_spec.AddField(workitem.FieldEndTime, field.TypeInt, value)
 	}
+	if wuo.mutation.EndTimeCleared() {
+		_spec.ClearField(workitem.FieldEndTime, field.TypeInt)
+	}
 	if value, ok := wuo.mutation.Itemtype(); ok {
 		_spec.SetField(workitem.FieldItemtype, field.TypeInt, value)
 	}
@@ -511,10 +567,10 @@ func (wuo *WorkitemUpdateOne) sqlSave(ctx context.Context) (_node *Workitem, err
 	}
 	if wuo.mutation.ProjectCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   workitem.ProjectTable,
-			Columns: workitem.ProjectPrimaryKey,
+			Columns: []string{workitem.ProjectColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
@@ -522,12 +578,12 @@ func (wuo *WorkitemUpdateOne) sqlSave(ctx context.Context) (_node *Workitem, err
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := wuo.mutation.RemovedProjectIDs(); len(nodes) > 0 && !wuo.mutation.ProjectCleared() {
+	if nodes := wuo.mutation.ProjectIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   workitem.ProjectTable,
-			Columns: workitem.ProjectPrimaryKey,
+			Columns: []string{workitem.ProjectColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
@@ -536,17 +592,30 @@ func (wuo *WorkitemUpdateOne) sqlSave(ctx context.Context) (_node *Workitem, err
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if nodes := wuo.mutation.ProjectIDs(); len(nodes) > 0 {
+	if wuo.mutation.LocationCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   workitem.ProjectTable,
-			Columns: workitem.ProjectPrimaryKey,
+			Table:   workitem.LocationTable,
+			Columns: []string{workitem.LocationColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := wuo.mutation.LocationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   workitem.LocationTable,
+			Columns: []string{workitem.LocationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

@@ -71,6 +71,16 @@ func Workdays(v int) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldWorkdays, v))
 }
 
+// AnonymousUser applies equality check predicate on the "anonymous_user" field. It's identical to AnonymousUserEQ.
+func AnonymousUser(v bool) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldAnonymousUser, v))
+}
+
+// TokenPart applies equality check predicate on the "token_part" field. It's identical to TokenPartEQ.
+func TokenPart(v uuid.UUID) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldTokenPart, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldCreatedAt, v))
@@ -246,6 +256,66 @@ func WorkdaysLTE(v int) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldWorkdays, v))
 }
 
+// AnonymousUserEQ applies the EQ predicate on the "anonymous_user" field.
+func AnonymousUserEQ(v bool) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldAnonymousUser, v))
+}
+
+// AnonymousUserNEQ applies the NEQ predicate on the "anonymous_user" field.
+func AnonymousUserNEQ(v bool) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldAnonymousUser, v))
+}
+
+// TokenPartEQ applies the EQ predicate on the "token_part" field.
+func TokenPartEQ(v uuid.UUID) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldTokenPart, v))
+}
+
+// TokenPartNEQ applies the NEQ predicate on the "token_part" field.
+func TokenPartNEQ(v uuid.UUID) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldTokenPart, v))
+}
+
+// TokenPartIn applies the In predicate on the "token_part" field.
+func TokenPartIn(vs ...uuid.UUID) predicate.User {
+	return predicate.User(sql.FieldIn(FieldTokenPart, vs...))
+}
+
+// TokenPartNotIn applies the NotIn predicate on the "token_part" field.
+func TokenPartNotIn(vs ...uuid.UUID) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldTokenPart, vs...))
+}
+
+// TokenPartGT applies the GT predicate on the "token_part" field.
+func TokenPartGT(v uuid.UUID) predicate.User {
+	return predicate.User(sql.FieldGT(FieldTokenPart, v))
+}
+
+// TokenPartGTE applies the GTE predicate on the "token_part" field.
+func TokenPartGTE(v uuid.UUID) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldTokenPart, v))
+}
+
+// TokenPartLT applies the LT predicate on the "token_part" field.
+func TokenPartLT(v uuid.UUID) predicate.User {
+	return predicate.User(sql.FieldLT(FieldTokenPart, v))
+}
+
+// TokenPartLTE applies the LTE predicate on the "token_part" field.
+func TokenPartLTE(v uuid.UUID) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldTokenPart, v))
+}
+
+// TokenPartIsNil applies the IsNil predicate on the "token_part" field.
+func TokenPartIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldTokenPart))
+}
+
+// TokenPartNotNil applies the NotNil predicate on the "token_part" field.
+func TokenPartNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldTokenPart))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldCreatedAt, v))
@@ -291,7 +361,7 @@ func HasProjects() predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, false, ProjectsTable, ProjectsPrimaryKey...),
+			sqlgraph.Edge(sqlgraph.O2M, false, ProjectsTable, ProjectsColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
@@ -301,6 +371,29 @@ func HasProjects() predicate.User {
 func HasProjectsWith(preds ...predicate.Project) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := newProjectsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasLocations applies the HasEdge predicate on the "locations" edge.
+func HasLocations() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, LocationsTable, LocationsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasLocationsWith applies the HasEdge predicate on the "locations" edge with a given conditions (other predicates).
+func HasLocationsWith(preds ...predicate.Location) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newLocationsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -84,19 +84,15 @@ func (pc *ProjectCreate) AddWorkitems(w ...*Workitem) *ProjectCreate {
 	return pc.AddWorkitemIDs(ids...)
 }
 
-// AddOwnerIDs adds the "owner" edge to the User entity by IDs.
-func (pc *ProjectCreate) AddOwnerIDs(ids ...uuid.UUID) *ProjectCreate {
-	pc.mutation.AddOwnerIDs(ids...)
+// SetOwnerID sets the "owner" edge to the User entity by ID.
+func (pc *ProjectCreate) SetOwnerID(id uuid.UUID) *ProjectCreate {
+	pc.mutation.SetOwnerID(id)
 	return pc
 }
 
-// AddOwner adds the "owner" edges to the User entity.
-func (pc *ProjectCreate) AddOwner(u ...*User) *ProjectCreate {
-	ids := make([]uuid.UUID, len(u))
-	for i := range u {
-		ids[i] = u[i].ID
-	}
-	return pc.AddOwnerIDs(ids...)
+// SetOwner sets the "owner" edge to the User entity.
+func (pc *ProjectCreate) SetOwner(u *User) *ProjectCreate {
+	return pc.SetOwnerID(u.ID)
 }
 
 // Mutation returns the ProjectMutation object of the builder.
@@ -214,10 +210,10 @@ func (pc *ProjectCreate) createSpec() (*Project, *sqlgraph.CreateSpec) {
 	}
 	if nodes := pc.mutation.WorkitemsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   project.WorkitemsTable,
-			Columns: project.WorkitemsPrimaryKey,
+			Columns: []string{project.WorkitemsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workitem.FieldID, field.TypeUUID),
@@ -230,10 +226,10 @@ func (pc *ProjectCreate) createSpec() (*Project, *sqlgraph.CreateSpec) {
 	}
 	if nodes := pc.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   project.OwnerTable,
-			Columns: project.OwnerPrimaryKey,
+			Columns: []string{project.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
@@ -242,6 +238,7 @@ func (pc *ProjectCreate) createSpec() (*Project, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_node.owner = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/boeders/svelte-timer-backend/ent/location"
 	"github.com/boeders/svelte-timer-backend/ent/project"
 	"github.com/boeders/svelte-timer-backend/ent/workitem"
 	"github.com/google/uuid"
@@ -37,6 +38,14 @@ func (wc *WorkitemCreate) SetStartTime(i int) *WorkitemCreate {
 // SetEndTime sets the "end_time" field.
 func (wc *WorkitemCreate) SetEndTime(i int) *WorkitemCreate {
 	wc.mutation.SetEndTime(i)
+	return wc
+}
+
+// SetNillableEndTime sets the "end_time" field if the given value is not nil.
+func (wc *WorkitemCreate) SetNillableEndTime(i *int) *WorkitemCreate {
+	if i != nil {
+		wc.SetEndTime(*i)
+	}
 	return wc
 }
 
@@ -74,19 +83,26 @@ func (wc *WorkitemCreate) SetNillableID(u *uuid.UUID) *WorkitemCreate {
 	return wc
 }
 
-// AddProjectIDs adds the "project" edge to the Project entity by IDs.
-func (wc *WorkitemCreate) AddProjectIDs(ids ...uuid.UUID) *WorkitemCreate {
-	wc.mutation.AddProjectIDs(ids...)
+// SetProjectID sets the "project" edge to the Project entity by ID.
+func (wc *WorkitemCreate) SetProjectID(id uuid.UUID) *WorkitemCreate {
+	wc.mutation.SetProjectID(id)
 	return wc
 }
 
-// AddProject adds the "project" edges to the Project entity.
-func (wc *WorkitemCreate) AddProject(p ...*Project) *WorkitemCreate {
-	ids := make([]uuid.UUID, len(p))
-	for i := range p {
-		ids[i] = p[i].ID
-	}
-	return wc.AddProjectIDs(ids...)
+// SetProject sets the "project" edge to the Project entity.
+func (wc *WorkitemCreate) SetProject(p *Project) *WorkitemCreate {
+	return wc.SetProjectID(p.ID)
+}
+
+// SetLocationID sets the "location" edge to the Location entity by ID.
+func (wc *WorkitemCreate) SetLocationID(id uuid.UUID) *WorkitemCreate {
+	wc.mutation.SetLocationID(id)
+	return wc
+}
+
+// SetLocation sets the "location" edge to the Location entity.
+func (wc *WorkitemCreate) SetLocation(l *Location) *WorkitemCreate {
+	return wc.SetLocationID(l.ID)
 }
 
 // Mutation returns the WorkitemMutation object of the builder.
@@ -142,9 +158,6 @@ func (wc *WorkitemCreate) check() error {
 	if _, ok := wc.mutation.StartTime(); !ok {
 		return &ValidationError{Name: "start_time", err: errors.New(`ent: missing required field "Workitem.start_time"`)}
 	}
-	if _, ok := wc.mutation.EndTime(); !ok {
-		return &ValidationError{Name: "end_time", err: errors.New(`ent: missing required field "Workitem.end_time"`)}
-	}
 	if _, ok := wc.mutation.Itemtype(); !ok {
 		return &ValidationError{Name: "itemtype", err: errors.New(`ent: missing required field "Workitem.itemtype"`)}
 	}
@@ -153,6 +166,9 @@ func (wc *WorkitemCreate) check() error {
 	}
 	if len(wc.mutation.ProjectIDs()) == 0 {
 		return &ValidationError{Name: "project", err: errors.New(`ent: missing required edge "Workitem.project"`)}
+	}
+	if len(wc.mutation.LocationIDs()) == 0 {
+		return &ValidationError{Name: "location", err: errors.New(`ent: missing required edge "Workitem.location"`)}
 	}
 	return nil
 }
@@ -211,10 +227,10 @@ func (wc *WorkitemCreate) createSpec() (*Workitem, *sqlgraph.CreateSpec) {
 	}
 	if nodes := wc.mutation.ProjectIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   workitem.ProjectTable,
-			Columns: workitem.ProjectPrimaryKey,
+			Columns: []string{workitem.ProjectColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
@@ -223,6 +239,24 @@ func (wc *WorkitemCreate) createSpec() (*Workitem, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_node.project = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := wc.mutation.LocationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   workitem.LocationTable,
+			Columns: []string{workitem.LocationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.location = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

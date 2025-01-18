@@ -24,6 +24,10 @@ type User struct {
 	Breaktime string `json:"breaktime,omitempty"`
 	// Workdays holds the value of the "workdays" field.
 	Workdays int `json:"workdays,omitempty"`
+	// AnonymousUser holds the value of the "anonymous_user" field.
+	AnonymousUser bool `json:"anonymous_user,omitempty"`
+	// TokenPart holds the value of the "token_part" field.
+	TokenPart uuid.UUID `json:"token_part,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -36,9 +40,11 @@ type User struct {
 type UserEdges struct {
 	// Projects holds the value of the projects edge.
 	Projects []*Project `json:"projects,omitempty"`
+	// Locations holds the value of the locations edge.
+	Locations []*Location `json:"locations,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // ProjectsOrErr returns the Projects value or an error if the edge
@@ -50,18 +56,29 @@ func (e UserEdges) ProjectsOrErr() ([]*Project, error) {
 	return nil, &NotLoadedError{edge: "projects"}
 }
 
+// LocationsOrErr returns the Locations value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) LocationsOrErr() ([]*Location, error) {
+	if e.loadedTypes[1] {
+		return e.Locations, nil
+	}
+	return nil, &NotLoadedError{edge: "locations"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*User) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case user.FieldAnonymousUser:
+			values[i] = new(sql.NullBool)
 		case user.FieldWorkdays:
 			values[i] = new(sql.NullInt64)
 		case user.FieldWorktime, user.FieldBreaktime:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
-		case user.FieldID:
+		case user.FieldID, user.FieldTokenPart:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -102,6 +119,18 @@ func (u *User) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				u.Workdays = int(value.Int64)
 			}
+		case user.FieldAnonymousUser:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field anonymous_user", values[i])
+			} else if value.Valid {
+				u.AnonymousUser = value.Bool
+			}
+		case user.FieldTokenPart:
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field token_part", values[i])
+			} else if value != nil {
+				u.TokenPart = *value
+			}
 		case user.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -124,6 +153,11 @@ func (u *User) Value(name string) (ent.Value, error) {
 // QueryProjects queries the "projects" edge of the User entity.
 func (u *User) QueryProjects() *ProjectQuery {
 	return NewUserClient(u.config).QueryProjects(u)
+}
+
+// QueryLocations queries the "locations" edge of the User entity.
+func (u *User) QueryLocations() *LocationQuery {
+	return NewUserClient(u.config).QueryLocations(u)
 }
 
 // Update returns a builder for updating this User.
@@ -157,6 +191,12 @@ func (u *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("workdays=")
 	builder.WriteString(fmt.Sprintf("%v", u.Workdays))
+	builder.WriteString(", ")
+	builder.WriteString("anonymous_user=")
+	builder.WriteString(fmt.Sprintf("%v", u.AnonymousUser))
+	builder.WriteString(", ")
+	builder.WriteString("token_part=")
+	builder.WriteString(fmt.Sprintf("%v", u.TokenPart))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(u.CreatedAt.Format(time.ANSIC))

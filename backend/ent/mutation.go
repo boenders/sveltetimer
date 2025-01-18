@@ -11,6 +11,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/boeders/svelte-timer-backend/ent/location"
 	"github.com/boeders/svelte-timer-backend/ent/predicate"
 	"github.com/boeders/svelte-timer-backend/ent/project"
 	"github.com/boeders/svelte-timer-backend/ent/user"
@@ -27,10 +28,711 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
+	TypeLocation = "Location"
 	TypeProject  = "Project"
 	TypeUser     = "User"
 	TypeWorkitem = "Workitem"
 )
+
+// LocationMutation represents an operation that mutates the Location nodes in the graph.
+type LocationMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uuid.UUID
+	name             *string
+	icon             *string
+	color            *string
+	public           *bool
+	created_at       *time.Time
+	clearedFields    map[string]struct{}
+	workitems        map[uuid.UUID]struct{}
+	removedworkitems map[uuid.UUID]struct{}
+	clearedworkitems bool
+	owner            *uuid.UUID
+	clearedowner     bool
+	done             bool
+	oldValue         func(context.Context) (*Location, error)
+	predicates       []predicate.Location
+}
+
+var _ ent.Mutation = (*LocationMutation)(nil)
+
+// locationOption allows management of the mutation configuration using functional options.
+type locationOption func(*LocationMutation)
+
+// newLocationMutation creates new mutation for the Location entity.
+func newLocationMutation(c config, op Op, opts ...locationOption) *LocationMutation {
+	m := &LocationMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLocation,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLocationID sets the ID field of the mutation.
+func withLocationID(id uuid.UUID) locationOption {
+	return func(m *LocationMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Location
+		)
+		m.oldValue = func(ctx context.Context) (*Location, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Location.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLocation sets the old Location of the mutation.
+func withLocation(node *Location) locationOption {
+	return func(m *LocationMutation) {
+		m.oldValue = func(context.Context) (*Location, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LocationMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LocationMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Location entities.
+func (m *LocationMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LocationMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LocationMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Location.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetName sets the "name" field.
+func (m *LocationMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *LocationMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the Location entity.
+// If the Location object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LocationMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *LocationMutation) ResetName() {
+	m.name = nil
+}
+
+// SetIcon sets the "icon" field.
+func (m *LocationMutation) SetIcon(s string) {
+	m.icon = &s
+}
+
+// Icon returns the value of the "icon" field in the mutation.
+func (m *LocationMutation) Icon() (r string, exists bool) {
+	v := m.icon
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIcon returns the old "icon" field's value of the Location entity.
+// If the Location object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LocationMutation) OldIcon(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIcon is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIcon requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIcon: %w", err)
+	}
+	return oldValue.Icon, nil
+}
+
+// ResetIcon resets all changes to the "icon" field.
+func (m *LocationMutation) ResetIcon() {
+	m.icon = nil
+}
+
+// SetColor sets the "color" field.
+func (m *LocationMutation) SetColor(s string) {
+	m.color = &s
+}
+
+// Color returns the value of the "color" field in the mutation.
+func (m *LocationMutation) Color() (r string, exists bool) {
+	v := m.color
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldColor returns the old "color" field's value of the Location entity.
+// If the Location object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LocationMutation) OldColor(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldColor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldColor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldColor: %w", err)
+	}
+	return oldValue.Color, nil
+}
+
+// ResetColor resets all changes to the "color" field.
+func (m *LocationMutation) ResetColor() {
+	m.color = nil
+}
+
+// SetPublic sets the "public" field.
+func (m *LocationMutation) SetPublic(b bool) {
+	m.public = &b
+}
+
+// Public returns the value of the "public" field in the mutation.
+func (m *LocationMutation) Public() (r bool, exists bool) {
+	v := m.public
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPublic returns the old "public" field's value of the Location entity.
+// If the Location object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LocationMutation) OldPublic(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPublic is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPublic requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPublic: %w", err)
+	}
+	return oldValue.Public, nil
+}
+
+// ResetPublic resets all changes to the "public" field.
+func (m *LocationMutation) ResetPublic() {
+	m.public = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *LocationMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *LocationMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Location entity.
+// If the Location object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LocationMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *LocationMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// AddWorkitemIDs adds the "workitems" edge to the Workitem entity by ids.
+func (m *LocationMutation) AddWorkitemIDs(ids ...uuid.UUID) {
+	if m.workitems == nil {
+		m.workitems = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.workitems[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWorkitems clears the "workitems" edge to the Workitem entity.
+func (m *LocationMutation) ClearWorkitems() {
+	m.clearedworkitems = true
+}
+
+// WorkitemsCleared reports if the "workitems" edge to the Workitem entity was cleared.
+func (m *LocationMutation) WorkitemsCleared() bool {
+	return m.clearedworkitems
+}
+
+// RemoveWorkitemIDs removes the "workitems" edge to the Workitem entity by IDs.
+func (m *LocationMutation) RemoveWorkitemIDs(ids ...uuid.UUID) {
+	if m.removedworkitems == nil {
+		m.removedworkitems = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.workitems, ids[i])
+		m.removedworkitems[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWorkitems returns the removed IDs of the "workitems" edge to the Workitem entity.
+func (m *LocationMutation) RemovedWorkitemsIDs() (ids []uuid.UUID) {
+	for id := range m.removedworkitems {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WorkitemsIDs returns the "workitems" edge IDs in the mutation.
+func (m *LocationMutation) WorkitemsIDs() (ids []uuid.UUID) {
+	for id := range m.workitems {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWorkitems resets all changes to the "workitems" edge.
+func (m *LocationMutation) ResetWorkitems() {
+	m.workitems = nil
+	m.clearedworkitems = false
+	m.removedworkitems = nil
+}
+
+// SetOwnerID sets the "owner" edge to the User entity by id.
+func (m *LocationMutation) SetOwnerID(id uuid.UUID) {
+	m.owner = &id
+}
+
+// ClearOwner clears the "owner" edge to the User entity.
+func (m *LocationMutation) ClearOwner() {
+	m.clearedowner = true
+}
+
+// OwnerCleared reports if the "owner" edge to the User entity was cleared.
+func (m *LocationMutation) OwnerCleared() bool {
+	return m.clearedowner
+}
+
+// OwnerID returns the "owner" edge ID in the mutation.
+func (m *LocationMutation) OwnerID() (id uuid.UUID, exists bool) {
+	if m.owner != nil {
+		return *m.owner, true
+	}
+	return
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *LocationMutation) OwnerIDs() (ids []uuid.UUID) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *LocationMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// Where appends a list predicates to the LocationMutation builder.
+func (m *LocationMutation) Where(ps ...predicate.Location) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LocationMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LocationMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Location, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LocationMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LocationMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Location).
+func (m *LocationMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LocationMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.name != nil {
+		fields = append(fields, location.FieldName)
+	}
+	if m.icon != nil {
+		fields = append(fields, location.FieldIcon)
+	}
+	if m.color != nil {
+		fields = append(fields, location.FieldColor)
+	}
+	if m.public != nil {
+		fields = append(fields, location.FieldPublic)
+	}
+	if m.created_at != nil {
+		fields = append(fields, location.FieldCreatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LocationMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case location.FieldName:
+		return m.Name()
+	case location.FieldIcon:
+		return m.Icon()
+	case location.FieldColor:
+		return m.Color()
+	case location.FieldPublic:
+		return m.Public()
+	case location.FieldCreatedAt:
+		return m.CreatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LocationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case location.FieldName:
+		return m.OldName(ctx)
+	case location.FieldIcon:
+		return m.OldIcon(ctx)
+	case location.FieldColor:
+		return m.OldColor(ctx)
+	case location.FieldPublic:
+		return m.OldPublic(ctx)
+	case location.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Location field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LocationMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case location.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case location.FieldIcon:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIcon(v)
+		return nil
+	case location.FieldColor:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetColor(v)
+		return nil
+	case location.FieldPublic:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPublic(v)
+		return nil
+	case location.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Location field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LocationMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LocationMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LocationMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Location numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LocationMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LocationMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LocationMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown Location nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LocationMutation) ResetField(name string) error {
+	switch name {
+	case location.FieldName:
+		m.ResetName()
+		return nil
+	case location.FieldIcon:
+		m.ResetIcon()
+		return nil
+	case location.FieldColor:
+		m.ResetColor()
+		return nil
+	case location.FieldPublic:
+		m.ResetPublic()
+		return nil
+	case location.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Location field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LocationMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.workitems != nil {
+		edges = append(edges, location.EdgeWorkitems)
+	}
+	if m.owner != nil {
+		edges = append(edges, location.EdgeOwner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LocationMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case location.EdgeWorkitems:
+		ids := make([]ent.Value, 0, len(m.workitems))
+		for id := range m.workitems {
+			ids = append(ids, id)
+		}
+		return ids
+	case location.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LocationMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.removedworkitems != nil {
+		edges = append(edges, location.EdgeWorkitems)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LocationMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case location.EdgeWorkitems:
+		ids := make([]ent.Value, 0, len(m.removedworkitems))
+		for id := range m.removedworkitems {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LocationMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedworkitems {
+		edges = append(edges, location.EdgeWorkitems)
+	}
+	if m.clearedowner {
+		edges = append(edges, location.EdgeOwner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LocationMutation) EdgeCleared(name string) bool {
+	switch name {
+	case location.EdgeWorkitems:
+		return m.clearedworkitems
+	case location.EdgeOwner:
+		return m.clearedowner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LocationMutation) ClearEdge(name string) error {
+	switch name {
+	case location.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown Location unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LocationMutation) ResetEdge(name string) error {
+	switch name {
+	case location.EdgeWorkitems:
+		m.ResetWorkitems()
+		return nil
+	case location.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown Location edge %s", name)
+}
 
 // ProjectMutation represents an operation that mutates the Project nodes in the graph.
 type ProjectMutation struct {
@@ -46,8 +748,7 @@ type ProjectMutation struct {
 	workitems        map[uuid.UUID]struct{}
 	removedworkitems map[uuid.UUID]struct{}
 	clearedworkitems bool
-	owner            map[uuid.UUID]struct{}
-	removedowner     map[uuid.UUID]struct{}
+	owner            *uuid.UUID
 	clearedowner     bool
 	done             bool
 	oldValue         func(context.Context) (*Project, error)
@@ -356,14 +1057,9 @@ func (m *ProjectMutation) ResetWorkitems() {
 	m.removedworkitems = nil
 }
 
-// AddOwnerIDs adds the "owner" edge to the User entity by ids.
-func (m *ProjectMutation) AddOwnerIDs(ids ...uuid.UUID) {
-	if m.owner == nil {
-		m.owner = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.owner[ids[i]] = struct{}{}
-	}
+// SetOwnerID sets the "owner" edge to the User entity by id.
+func (m *ProjectMutation) SetOwnerID(id uuid.UUID) {
+	m.owner = &id
 }
 
 // ClearOwner clears the "owner" edge to the User entity.
@@ -376,29 +1072,20 @@ func (m *ProjectMutation) OwnerCleared() bool {
 	return m.clearedowner
 }
 
-// RemoveOwnerIDs removes the "owner" edge to the User entity by IDs.
-func (m *ProjectMutation) RemoveOwnerIDs(ids ...uuid.UUID) {
-	if m.removedowner == nil {
-		m.removedowner = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.owner, ids[i])
-		m.removedowner[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedOwner returns the removed IDs of the "owner" edge to the User entity.
-func (m *ProjectMutation) RemovedOwnerIDs() (ids []uuid.UUID) {
-	for id := range m.removedowner {
-		ids = append(ids, id)
+// OwnerID returns the "owner" edge ID in the mutation.
+func (m *ProjectMutation) OwnerID() (id uuid.UUID, exists bool) {
+	if m.owner != nil {
+		return *m.owner, true
 	}
 	return
 }
 
 // OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
 func (m *ProjectMutation) OwnerIDs() (ids []uuid.UUID) {
-	for id := range m.owner {
-		ids = append(ids, id)
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
 	}
 	return
 }
@@ -407,7 +1094,6 @@ func (m *ProjectMutation) OwnerIDs() (ids []uuid.UUID) {
 func (m *ProjectMutation) ResetOwner() {
 	m.owner = nil
 	m.clearedowner = false
-	m.removedowner = nil
 }
 
 // Where appends a list predicates to the ProjectMutation builder.
@@ -615,11 +1301,9 @@ func (m *ProjectMutation) AddedIDs(name string) []ent.Value {
 		}
 		return ids
 	case project.EdgeOwner:
-		ids := make([]ent.Value, 0, len(m.owner))
-		for id := range m.owner {
-			ids = append(ids, id)
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
 		}
-		return ids
 	}
 	return nil
 }
@@ -629,9 +1313,6 @@ func (m *ProjectMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 2)
 	if m.removedworkitems != nil {
 		edges = append(edges, project.EdgeWorkitems)
-	}
-	if m.removedowner != nil {
-		edges = append(edges, project.EdgeOwner)
 	}
 	return edges
 }
@@ -643,12 +1324,6 @@ func (m *ProjectMutation) RemovedIDs(name string) []ent.Value {
 	case project.EdgeWorkitems:
 		ids := make([]ent.Value, 0, len(m.removedworkitems))
 		for id := range m.removedworkitems {
-			ids = append(ids, id)
-		}
-		return ids
-	case project.EdgeOwner:
-		ids := make([]ent.Value, 0, len(m.removedowner))
-		for id := range m.removedowner {
 			ids = append(ids, id)
 		}
 		return ids
@@ -684,6 +1359,9 @@ func (m *ProjectMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *ProjectMutation) ClearEdge(name string) error {
 	switch name {
+	case project.EdgeOwner:
+		m.ClearOwner()
+		return nil
 	}
 	return fmt.Errorf("unknown Project unique edge %s", name)
 }
@@ -705,21 +1383,26 @@ func (m *ProjectMutation) ResetEdge(name string) error {
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {
 	config
-	op              Op
-	typ             string
-	id              *uuid.UUID
-	worktime        *string
-	breaktime       *string
-	workdays        *int
-	addworkdays     *int
-	created_at      *time.Time
-	clearedFields   map[string]struct{}
-	projects        map[uuid.UUID]struct{}
-	removedprojects map[uuid.UUID]struct{}
-	clearedprojects bool
-	done            bool
-	oldValue        func(context.Context) (*User, error)
-	predicates      []predicate.User
+	op               Op
+	typ              string
+	id               *uuid.UUID
+	worktime         *string
+	breaktime        *string
+	workdays         *int
+	addworkdays      *int
+	anonymous_user   *bool
+	token_part       *uuid.UUID
+	created_at       *time.Time
+	clearedFields    map[string]struct{}
+	projects         map[uuid.UUID]struct{}
+	removedprojects  map[uuid.UUID]struct{}
+	clearedprojects  bool
+	locations        map[uuid.UUID]struct{}
+	removedlocations map[uuid.UUID]struct{}
+	clearedlocations bool
+	done             bool
+	oldValue         func(context.Context) (*User, error)
+	predicates       []predicate.User
 }
 
 var _ ent.Mutation = (*UserMutation)(nil)
@@ -954,6 +1637,91 @@ func (m *UserMutation) ResetWorkdays() {
 	m.addworkdays = nil
 }
 
+// SetAnonymousUser sets the "anonymous_user" field.
+func (m *UserMutation) SetAnonymousUser(b bool) {
+	m.anonymous_user = &b
+}
+
+// AnonymousUser returns the value of the "anonymous_user" field in the mutation.
+func (m *UserMutation) AnonymousUser() (r bool, exists bool) {
+	v := m.anonymous_user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAnonymousUser returns the old "anonymous_user" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldAnonymousUser(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAnonymousUser is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAnonymousUser requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAnonymousUser: %w", err)
+	}
+	return oldValue.AnonymousUser, nil
+}
+
+// ResetAnonymousUser resets all changes to the "anonymous_user" field.
+func (m *UserMutation) ResetAnonymousUser() {
+	m.anonymous_user = nil
+}
+
+// SetTokenPart sets the "token_part" field.
+func (m *UserMutation) SetTokenPart(u uuid.UUID) {
+	m.token_part = &u
+}
+
+// TokenPart returns the value of the "token_part" field in the mutation.
+func (m *UserMutation) TokenPart() (r uuid.UUID, exists bool) {
+	v := m.token_part
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTokenPart returns the old "token_part" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldTokenPart(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTokenPart is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTokenPart requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenPart: %w", err)
+	}
+	return oldValue.TokenPart, nil
+}
+
+// ClearTokenPart clears the value of the "token_part" field.
+func (m *UserMutation) ClearTokenPart() {
+	m.token_part = nil
+	m.clearedFields[user.FieldTokenPart] = struct{}{}
+}
+
+// TokenPartCleared returns if the "token_part" field was cleared in this mutation.
+func (m *UserMutation) TokenPartCleared() bool {
+	_, ok := m.clearedFields[user.FieldTokenPart]
+	return ok
+}
+
+// ResetTokenPart resets all changes to the "token_part" field.
+func (m *UserMutation) ResetTokenPart() {
+	m.token_part = nil
+	delete(m.clearedFields, user.FieldTokenPart)
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *UserMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -1044,6 +1812,60 @@ func (m *UserMutation) ResetProjects() {
 	m.removedprojects = nil
 }
 
+// AddLocationIDs adds the "locations" edge to the Location entity by ids.
+func (m *UserMutation) AddLocationIDs(ids ...uuid.UUID) {
+	if m.locations == nil {
+		m.locations = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.locations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearLocations clears the "locations" edge to the Location entity.
+func (m *UserMutation) ClearLocations() {
+	m.clearedlocations = true
+}
+
+// LocationsCleared reports if the "locations" edge to the Location entity was cleared.
+func (m *UserMutation) LocationsCleared() bool {
+	return m.clearedlocations
+}
+
+// RemoveLocationIDs removes the "locations" edge to the Location entity by IDs.
+func (m *UserMutation) RemoveLocationIDs(ids ...uuid.UUID) {
+	if m.removedlocations == nil {
+		m.removedlocations = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.locations, ids[i])
+		m.removedlocations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedLocations returns the removed IDs of the "locations" edge to the Location entity.
+func (m *UserMutation) RemovedLocationsIDs() (ids []uuid.UUID) {
+	for id := range m.removedlocations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// LocationsIDs returns the "locations" edge IDs in the mutation.
+func (m *UserMutation) LocationsIDs() (ids []uuid.UUID) {
+	for id := range m.locations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetLocations resets all changes to the "locations" edge.
+func (m *UserMutation) ResetLocations() {
+	m.locations = nil
+	m.clearedlocations = false
+	m.removedlocations = nil
+}
+
 // Where appends a list predicates to the UserMutation builder.
 func (m *UserMutation) Where(ps ...predicate.User) {
 	m.predicates = append(m.predicates, ps...)
@@ -1078,7 +1900,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 6)
 	if m.worktime != nil {
 		fields = append(fields, user.FieldWorktime)
 	}
@@ -1087,6 +1909,12 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.workdays != nil {
 		fields = append(fields, user.FieldWorkdays)
+	}
+	if m.anonymous_user != nil {
+		fields = append(fields, user.FieldAnonymousUser)
+	}
+	if m.token_part != nil {
+		fields = append(fields, user.FieldTokenPart)
 	}
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
@@ -1105,6 +1933,10 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.Breaktime()
 	case user.FieldWorkdays:
 		return m.Workdays()
+	case user.FieldAnonymousUser:
+		return m.AnonymousUser()
+	case user.FieldTokenPart:
+		return m.TokenPart()
 	case user.FieldCreatedAt:
 		return m.CreatedAt()
 	}
@@ -1122,6 +1954,10 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldBreaktime(ctx)
 	case user.FieldWorkdays:
 		return m.OldWorkdays(ctx)
+	case user.FieldAnonymousUser:
+		return m.OldAnonymousUser(ctx)
+	case user.FieldTokenPart:
+		return m.OldTokenPart(ctx)
 	case user.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	}
@@ -1153,6 +1989,20 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetWorkdays(v)
+		return nil
+	case user.FieldAnonymousUser:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAnonymousUser(v)
+		return nil
+	case user.FieldTokenPart:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTokenPart(v)
 		return nil
 	case user.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -1205,7 +2055,11 @@ func (m *UserMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *UserMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(user.FieldTokenPart) {
+		fields = append(fields, user.FieldTokenPart)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -1218,6 +2072,11 @@ func (m *UserMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *UserMutation) ClearField(name string) error {
+	switch name {
+	case user.FieldTokenPart:
+		m.ClearTokenPart()
+		return nil
+	}
 	return fmt.Errorf("unknown User nullable field %s", name)
 }
 
@@ -1234,6 +2093,12 @@ func (m *UserMutation) ResetField(name string) error {
 	case user.FieldWorkdays:
 		m.ResetWorkdays()
 		return nil
+	case user.FieldAnonymousUser:
+		m.ResetAnonymousUser()
+		return nil
+	case user.FieldTokenPart:
+		m.ResetTokenPart()
+		return nil
 	case user.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
@@ -1243,9 +2108,12 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.projects != nil {
 		edges = append(edges, user.EdgeProjects)
+	}
+	if m.locations != nil {
+		edges = append(edges, user.EdgeLocations)
 	}
 	return edges
 }
@@ -1260,15 +2128,24 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeLocations:
+		ids := make([]ent.Value, 0, len(m.locations))
+		for id := range m.locations {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.removedprojects != nil {
 		edges = append(edges, user.EdgeProjects)
+	}
+	if m.removedlocations != nil {
+		edges = append(edges, user.EdgeLocations)
 	}
 	return edges
 }
@@ -1283,15 +2160,24 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeLocations:
+		ids := make([]ent.Value, 0, len(m.removedlocations))
+		for id := range m.removedlocations {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedprojects {
 		edges = append(edges, user.EdgeProjects)
+	}
+	if m.clearedlocations {
+		edges = append(edges, user.EdgeLocations)
 	}
 	return edges
 }
@@ -1302,6 +2188,8 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 	switch name {
 	case user.EdgeProjects:
 		return m.clearedprojects
+	case user.EdgeLocations:
+		return m.clearedlocations
 	}
 	return false
 }
@@ -1321,6 +2209,9 @@ func (m *UserMutation) ResetEdge(name string) error {
 	case user.EdgeProjects:
 		m.ResetProjects()
 		return nil
+	case user.EdgeLocations:
+		m.ResetLocations()
+		return nil
 	}
 	return fmt.Errorf("unknown User edge %s", name)
 }
@@ -1328,24 +2219,25 @@ func (m *UserMutation) ResetEdge(name string) error {
 // WorkitemMutation represents an operation that mutates the Workitem nodes in the graph.
 type WorkitemMutation struct {
 	config
-	op             Op
-	typ            string
-	id             *uuid.UUID
-	day            *string
-	start_time     *int
-	addstart_time  *int
-	end_time       *int
-	addend_time    *int
-	itemtype       *int
-	additemtype    *int
-	created_at     *time.Time
-	clearedFields  map[string]struct{}
-	project        map[uuid.UUID]struct{}
-	removedproject map[uuid.UUID]struct{}
-	clearedproject bool
-	done           bool
-	oldValue       func(context.Context) (*Workitem, error)
-	predicates     []predicate.Workitem
+	op              Op
+	typ             string
+	id              *uuid.UUID
+	day             *string
+	start_time      *int
+	addstart_time   *int
+	end_time        *int
+	addend_time     *int
+	itemtype        *int
+	additemtype     *int
+	created_at      *time.Time
+	clearedFields   map[string]struct{}
+	project         *uuid.UUID
+	clearedproject  bool
+	location        *uuid.UUID
+	clearedlocation bool
+	done            bool
+	oldValue        func(context.Context) (*Workitem, error)
+	predicates      []predicate.Workitem
 }
 
 var _ ent.Mutation = (*WorkitemMutation)(nil)
@@ -1594,10 +2486,24 @@ func (m *WorkitemMutation) AddedEndTime() (r int, exists bool) {
 	return *v, true
 }
 
+// ClearEndTime clears the value of the "end_time" field.
+func (m *WorkitemMutation) ClearEndTime() {
+	m.end_time = nil
+	m.addend_time = nil
+	m.clearedFields[workitem.FieldEndTime] = struct{}{}
+}
+
+// EndTimeCleared returns if the "end_time" field was cleared in this mutation.
+func (m *WorkitemMutation) EndTimeCleared() bool {
+	_, ok := m.clearedFields[workitem.FieldEndTime]
+	return ok
+}
+
 // ResetEndTime resets all changes to the "end_time" field.
 func (m *WorkitemMutation) ResetEndTime() {
 	m.end_time = nil
 	m.addend_time = nil
+	delete(m.clearedFields, workitem.FieldEndTime)
 }
 
 // SetItemtype sets the "itemtype" field.
@@ -1692,14 +2598,9 @@ func (m *WorkitemMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
-// AddProjectIDs adds the "project" edge to the Project entity by ids.
-func (m *WorkitemMutation) AddProjectIDs(ids ...uuid.UUID) {
-	if m.project == nil {
-		m.project = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		m.project[ids[i]] = struct{}{}
-	}
+// SetProjectID sets the "project" edge to the Project entity by id.
+func (m *WorkitemMutation) SetProjectID(id uuid.UUID) {
+	m.project = &id
 }
 
 // ClearProject clears the "project" edge to the Project entity.
@@ -1712,29 +2613,20 @@ func (m *WorkitemMutation) ProjectCleared() bool {
 	return m.clearedproject
 }
 
-// RemoveProjectIDs removes the "project" edge to the Project entity by IDs.
-func (m *WorkitemMutation) RemoveProjectIDs(ids ...uuid.UUID) {
-	if m.removedproject == nil {
-		m.removedproject = make(map[uuid.UUID]struct{})
-	}
-	for i := range ids {
-		delete(m.project, ids[i])
-		m.removedproject[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedProject returns the removed IDs of the "project" edge to the Project entity.
-func (m *WorkitemMutation) RemovedProjectIDs() (ids []uuid.UUID) {
-	for id := range m.removedproject {
-		ids = append(ids, id)
+// ProjectID returns the "project" edge ID in the mutation.
+func (m *WorkitemMutation) ProjectID() (id uuid.UUID, exists bool) {
+	if m.project != nil {
+		return *m.project, true
 	}
 	return
 }
 
 // ProjectIDs returns the "project" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ProjectID instead. It exists only for internal usage by the builders.
 func (m *WorkitemMutation) ProjectIDs() (ids []uuid.UUID) {
-	for id := range m.project {
-		ids = append(ids, id)
+	if id := m.project; id != nil {
+		ids = append(ids, *id)
 	}
 	return
 }
@@ -1743,7 +2635,45 @@ func (m *WorkitemMutation) ProjectIDs() (ids []uuid.UUID) {
 func (m *WorkitemMutation) ResetProject() {
 	m.project = nil
 	m.clearedproject = false
-	m.removedproject = nil
+}
+
+// SetLocationID sets the "location" edge to the Location entity by id.
+func (m *WorkitemMutation) SetLocationID(id uuid.UUID) {
+	m.location = &id
+}
+
+// ClearLocation clears the "location" edge to the Location entity.
+func (m *WorkitemMutation) ClearLocation() {
+	m.clearedlocation = true
+}
+
+// LocationCleared reports if the "location" edge to the Location entity was cleared.
+func (m *WorkitemMutation) LocationCleared() bool {
+	return m.clearedlocation
+}
+
+// LocationID returns the "location" edge ID in the mutation.
+func (m *WorkitemMutation) LocationID() (id uuid.UUID, exists bool) {
+	if m.location != nil {
+		return *m.location, true
+	}
+	return
+}
+
+// LocationIDs returns the "location" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// LocationID instead. It exists only for internal usage by the builders.
+func (m *WorkitemMutation) LocationIDs() (ids []uuid.UUID) {
+	if id := m.location; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetLocation resets all changes to the "location" edge.
+func (m *WorkitemMutation) ResetLocation() {
+	m.location = nil
+	m.clearedlocation = false
 }
 
 // Where appends a list predicates to the WorkitemMutation builder.
@@ -1945,7 +2875,11 @@ func (m *WorkitemMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *WorkitemMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(workitem.FieldEndTime) {
+		fields = append(fields, workitem.FieldEndTime)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -1958,6 +2892,11 @@ func (m *WorkitemMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *WorkitemMutation) ClearField(name string) error {
+	switch name {
+	case workitem.FieldEndTime:
+		m.ClearEndTime()
+		return nil
+	}
 	return fmt.Errorf("unknown Workitem nullable field %s", name)
 }
 
@@ -1986,9 +2925,12 @@ func (m *WorkitemMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *WorkitemMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.project != nil {
 		edges = append(edges, workitem.EdgeProject)
+	}
+	if m.location != nil {
+		edges = append(edges, workitem.EdgeLocation)
 	}
 	return edges
 }
@@ -1998,43 +2940,37 @@ func (m *WorkitemMutation) AddedEdges() []string {
 func (m *WorkitemMutation) AddedIDs(name string) []ent.Value {
 	switch name {
 	case workitem.EdgeProject:
-		ids := make([]ent.Value, 0, len(m.project))
-		for id := range m.project {
-			ids = append(ids, id)
+		if id := m.project; id != nil {
+			return []ent.Value{*id}
 		}
-		return ids
+	case workitem.EdgeLocation:
+		if id := m.location; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *WorkitemMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.removedproject != nil {
-		edges = append(edges, workitem.EdgeProject)
-	}
+	edges := make([]string, 0, 2)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *WorkitemMutation) RemovedIDs(name string) []ent.Value {
-	switch name {
-	case workitem.EdgeProject:
-		ids := make([]ent.Value, 0, len(m.removedproject))
-		for id := range m.removedproject {
-			ids = append(ids, id)
-		}
-		return ids
-	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *WorkitemMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedproject {
 		edges = append(edges, workitem.EdgeProject)
+	}
+	if m.clearedlocation {
+		edges = append(edges, workitem.EdgeLocation)
 	}
 	return edges
 }
@@ -2045,6 +2981,8 @@ func (m *WorkitemMutation) EdgeCleared(name string) bool {
 	switch name {
 	case workitem.EdgeProject:
 		return m.clearedproject
+	case workitem.EdgeLocation:
+		return m.clearedlocation
 	}
 	return false
 }
@@ -2053,6 +2991,12 @@ func (m *WorkitemMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *WorkitemMutation) ClearEdge(name string) error {
 	switch name {
+	case workitem.EdgeProject:
+		m.ClearProject()
+		return nil
+	case workitem.EdgeLocation:
+		m.ClearLocation()
+		return nil
 	}
 	return fmt.Errorf("unknown Workitem unique edge %s", name)
 }
@@ -2063,6 +3007,9 @@ func (m *WorkitemMutation) ResetEdge(name string) error {
 	switch name {
 	case workitem.EdgeProject:
 		m.ResetProject()
+		return nil
+	case workitem.EdgeLocation:
+		m.ResetLocation()
 		return nil
 	}
 	return fmt.Errorf("unknown Workitem edge %s", name)

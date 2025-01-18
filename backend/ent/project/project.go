@@ -29,16 +29,20 @@ const (
 	EdgeOwner = "owner"
 	// Table holds the table name of the project in the database.
 	Table = "projects"
-	// WorkitemsTable is the table that holds the workitems relation/edge. The primary key declared below.
-	WorkitemsTable = "project_workitems"
+	// WorkitemsTable is the table that holds the workitems relation/edge.
+	WorkitemsTable = "workitems"
 	// WorkitemsInverseTable is the table name for the Workitem entity.
 	// It exists in this package in order to avoid circular dependency with the "workitem" package.
 	WorkitemsInverseTable = "workitems"
-	// OwnerTable is the table that holds the owner relation/edge. The primary key declared below.
-	OwnerTable = "user_projects"
+	// WorkitemsColumn is the table column denoting the workitems relation/edge.
+	WorkitemsColumn = "project"
+	// OwnerTable is the table that holds the owner relation/edge.
+	OwnerTable = "projects"
 	// OwnerInverseTable is the table name for the User entity.
 	// It exists in this package in order to avoid circular dependency with the "user" package.
 	OwnerInverseTable = "users"
+	// OwnerColumn is the table column denoting the owner relation/edge.
+	OwnerColumn = "owner"
 )
 
 // Columns holds all SQL columns for project fields.
@@ -50,19 +54,21 @@ var Columns = []string{
 	FieldCreatedAt,
 }
 
-var (
-	// WorkitemsPrimaryKey and WorkitemsColumn2 are the table columns denoting the
-	// primary key for the workitems relation (M2M).
-	WorkitemsPrimaryKey = []string{"project_id", "workitem_id"}
-	// OwnerPrimaryKey and OwnerColumn2 are the table columns denoting the
-	// primary key for the owner relation (M2M).
-	OwnerPrimaryKey = []string{"user_id", "project_id"}
-)
+// ForeignKeys holds the SQL foreign-keys that are owned by the "projects"
+// table and are not defined as standalone fields in the schema.
+var ForeignKeys = []string{
+	"owner",
+}
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for i := range ForeignKeys {
+		if column == ForeignKeys[i] {
 			return true
 		}
 	}
@@ -118,30 +124,23 @@ func ByWorkitems(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByOwnerCount orders the results by owner count.
-func ByOwnerCount(opts ...sql.OrderTermOption) OrderOption {
+// ByOwnerField orders the results by owner field.
+func ByOwnerField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newOwnerStep(), opts...)
-	}
-}
-
-// ByOwner orders the results by owner terms.
-func ByOwner(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newOwnerStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newOwnerStep(), sql.OrderByField(field, opts...))
 	}
 }
 func newWorkitemsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(WorkitemsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2M, false, WorkitemsTable, WorkitemsPrimaryKey...),
+		sqlgraph.Edge(sqlgraph.O2M, false, WorkitemsTable, WorkitemsColumn),
 	)
 }
 func newOwnerStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(OwnerInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2M, true, OwnerTable, OwnerPrimaryKey...),
+		sqlgraph.Edge(sqlgraph.M2O, true, OwnerTable, OwnerColumn),
 	)
 }

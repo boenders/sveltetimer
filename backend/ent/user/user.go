@@ -21,17 +21,32 @@ const (
 	FieldBreaktime = "breaktime"
 	// FieldWorkdays holds the string denoting the workdays field in the database.
 	FieldWorkdays = "workdays"
+	// FieldAnonymousUser holds the string denoting the anonymous_user field in the database.
+	FieldAnonymousUser = "anonymous_user"
+	// FieldTokenPart holds the string denoting the token_part field in the database.
+	FieldTokenPart = "token_part"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// EdgeProjects holds the string denoting the projects edge name in mutations.
 	EdgeProjects = "projects"
+	// EdgeLocations holds the string denoting the locations edge name in mutations.
+	EdgeLocations = "locations"
 	// Table holds the table name of the user in the database.
 	Table = "users"
-	// ProjectsTable is the table that holds the projects relation/edge. The primary key declared below.
-	ProjectsTable = "user_projects"
+	// ProjectsTable is the table that holds the projects relation/edge.
+	ProjectsTable = "projects"
 	// ProjectsInverseTable is the table name for the Project entity.
 	// It exists in this package in order to avoid circular dependency with the "project" package.
 	ProjectsInverseTable = "projects"
+	// ProjectsColumn is the table column denoting the projects relation/edge.
+	ProjectsColumn = "owner"
+	// LocationsTable is the table that holds the locations relation/edge.
+	LocationsTable = "locations"
+	// LocationsInverseTable is the table name for the Location entity.
+	// It exists in this package in order to avoid circular dependency with the "location" package.
+	LocationsInverseTable = "locations"
+	// LocationsColumn is the table column denoting the locations relation/edge.
+	LocationsColumn = "owner"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -40,14 +55,10 @@ var Columns = []string{
 	FieldWorktime,
 	FieldBreaktime,
 	FieldWorkdays,
+	FieldAnonymousUser,
+	FieldTokenPart,
 	FieldCreatedAt,
 }
-
-var (
-	// ProjectsPrimaryKey and ProjectsColumn2 are the table columns denoting the
-	// primary key for the projects relation (M2M).
-	ProjectsPrimaryKey = []string{"user_id", "project_id"}
-)
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
@@ -89,6 +100,16 @@ func ByWorkdays(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWorkdays, opts...).ToFunc()
 }
 
+// ByAnonymousUser orders the results by the anonymous_user field.
+func ByAnonymousUser(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAnonymousUser, opts...).ToFunc()
+}
+
+// ByTokenPart orders the results by the token_part field.
+func ByTokenPart(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTokenPart, opts...).ToFunc()
+}
+
 // ByCreatedAt orders the results by the created_at field.
 func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
@@ -107,10 +128,31 @@ func ByProjects(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newProjectsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByLocationsCount orders the results by locations count.
+func ByLocationsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newLocationsStep(), opts...)
+	}
+}
+
+// ByLocations orders the results by locations terms.
+func ByLocations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newLocationsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newProjectsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ProjectsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2M, false, ProjectsTable, ProjectsPrimaryKey...),
+		sqlgraph.Edge(sqlgraph.O2M, false, ProjectsTable, ProjectsColumn),
+	)
+}
+func newLocationsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(LocationsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, LocationsTable, LocationsColumn),
 	)
 }

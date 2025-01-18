@@ -4,8 +4,8 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
-  "entgo.io/ent/schema/edge"
 	"github.com/google/uuid"
 )
 
@@ -17,21 +17,24 @@ type User struct {
 // Fields of the User.
 func (User) Fields() []ent.Field {
 	return []ent.Field{
-    field.UUID("id", uuid.UUID{}).
-      Default(uuid.New),
-    field.String("worktime"),
-    field.String("breaktime"),
-    field.Int("workdays"),
-    field.Bool("anonymous_user"),
+		field.UUID("id", uuid.UUID{}).
+			Default(uuid.New),
+		field.String("worktime"),
+		field.String("breaktime"),
+		field.Int("workdays"),
+		field.Bool("anonymous_user"),
 
-    field.UUID("token_part", uuid.UUID{}).Optional(),
-    field.Time("created_at").Default(time.Now),
-  }
+		field.UUID("token_part", uuid.UUID{}).Optional(),
+		field.Time("created_at").Default(time.Now),
+	}
 }
 
 // Edges of the User.
 func (User) Edges() []ent.Edge {
-  return []ent.Edge{
-    edge.To("projects", Project.Type),
-  }
+	return []ent.Edge{
+		edge.To("projects", Project.Type).
+			StorageKey(edge.Column("owner")),
+		edge.To("locations", Location.Type).
+			StorageKey(edge.Column("owner")),
+	}
 }

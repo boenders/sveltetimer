@@ -30,9 +30,11 @@ func (Project) Fields() []ent.Field {
 // Edges of the Project.
 func (Project) Edges() []ent.Edge {
   return []ent.Edge{
-    edge.To("workitems", Workitem.Type),
+    edge.To("workitems", Workitem.Type).
+      StorageKey(edge.Column("project")),
     edge.From("owner", User.Type).
       Ref("projects").
+      Unique().
       Required(),
   }
 }

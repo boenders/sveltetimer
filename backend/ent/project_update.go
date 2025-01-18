@@ -102,19 +102,15 @@ func (pu *ProjectUpdate) AddWorkitems(w ...*Workitem) *ProjectUpdate {
 	return pu.AddWorkitemIDs(ids...)
 }
 
-// AddOwnerIDs adds the "owner" edge to the User entity by IDs.
-func (pu *ProjectUpdate) AddOwnerIDs(ids ...uuid.UUID) *ProjectUpdate {
-	pu.mutation.AddOwnerIDs(ids...)
+// SetOwnerID sets the "owner" edge to the User entity by ID.
+func (pu *ProjectUpdate) SetOwnerID(id uuid.UUID) *ProjectUpdate {
+	pu.mutation.SetOwnerID(id)
 	return pu
 }
 
-// AddOwner adds the "owner" edges to the User entity.
-func (pu *ProjectUpdate) AddOwner(u ...*User) *ProjectUpdate {
-	ids := make([]uuid.UUID, len(u))
-	for i := range u {
-		ids[i] = u[i].ID
-	}
-	return pu.AddOwnerIDs(ids...)
+// SetOwner sets the "owner" edge to the User entity.
+func (pu *ProjectUpdate) SetOwner(u *User) *ProjectUpdate {
+	return pu.SetOwnerID(u.ID)
 }
 
 // Mutation returns the ProjectMutation object of the builder.
@@ -143,25 +139,10 @@ func (pu *ProjectUpdate) RemoveWorkitems(w ...*Workitem) *ProjectUpdate {
 	return pu.RemoveWorkitemIDs(ids...)
 }
 
-// ClearOwner clears all "owner" edges to the User entity.
+// ClearOwner clears the "owner" edge to the User entity.
 func (pu *ProjectUpdate) ClearOwner() *ProjectUpdate {
 	pu.mutation.ClearOwner()
 	return pu
-}
-
-// RemoveOwnerIDs removes the "owner" edge to User entities by IDs.
-func (pu *ProjectUpdate) RemoveOwnerIDs(ids ...uuid.UUID) *ProjectUpdate {
-	pu.mutation.RemoveOwnerIDs(ids...)
-	return pu
-}
-
-// RemoveOwner removes "owner" edges to User entities.
-func (pu *ProjectUpdate) RemoveOwner(u ...*User) *ProjectUpdate {
-	ids := make([]uuid.UUID, len(u))
-	for i := range u {
-		ids[i] = u[i].ID
-	}
-	return pu.RemoveOwnerIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -191,7 +172,18 @@ func (pu *ProjectUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (pu *ProjectUpdate) check() error {
+	if pu.mutation.OwnerCleared() && len(pu.mutation.OwnerIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Project.owner"`)
+	}
+	return nil
+}
+
 func (pu *ProjectUpdate) sqlSave(ctx context.Context) (n int, err error) {
+	if err := pu.check(); err != nil {
+		return n, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(project.Table, project.Columns, sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID))
 	if ps := pu.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -214,10 +206,10 @@ func (pu *ProjectUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if pu.mutation.WorkitemsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   project.WorkitemsTable,
-			Columns: project.WorkitemsPrimaryKey,
+			Columns: []string{project.WorkitemsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workitem.FieldID, field.TypeUUID),
@@ -227,10 +219,10 @@ func (pu *ProjectUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if nodes := pu.mutation.RemovedWorkitemsIDs(); len(nodes) > 0 && !pu.mutation.WorkitemsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   project.WorkitemsTable,
-			Columns: project.WorkitemsPrimaryKey,
+			Columns: []string{project.WorkitemsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workitem.FieldID, field.TypeUUID),
@@ -243,10 +235,10 @@ func (pu *ProjectUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if nodes := pu.mutation.WorkitemsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   project.WorkitemsTable,
-			Columns: project.WorkitemsPrimaryKey,
+			Columns: []string{project.WorkitemsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workitem.FieldID, field.TypeUUID),
@@ -259,39 +251,23 @@ func (pu *ProjectUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if pu.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   project.OwnerTable,
-			Columns: project.OwnerPrimaryKey,
+			Columns: []string{project.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
 			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := pu.mutation.RemovedOwnerIDs(); len(nodes) > 0 && !pu.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
-			Inverse: true,
-			Table:   project.OwnerTable,
-			Columns: project.OwnerPrimaryKey,
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := pu.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   project.OwnerTable,
-			Columns: project.OwnerPrimaryKey,
+			Columns: []string{project.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
@@ -393,19 +369,15 @@ func (puo *ProjectUpdateOne) AddWorkitems(w ...*Workitem) *ProjectUpdateOne {
 	return puo.AddWorkitemIDs(ids...)
 }
 
-// AddOwnerIDs adds the "owner" edge to the User entity by IDs.
-func (puo *ProjectUpdateOne) AddOwnerIDs(ids ...uuid.UUID) *ProjectUpdateOne {
-	puo.mutation.AddOwnerIDs(ids...)
+// SetOwnerID sets the "owner" edge to the User entity by ID.
+func (puo *ProjectUpdateOne) SetOwnerID(id uuid.UUID) *ProjectUpdateOne {
+	puo.mutation.SetOwnerID(id)
 	return puo
 }
 
-// AddOwner adds the "owner" edges to the User entity.
-func (puo *ProjectUpdateOne) AddOwner(u ...*User) *ProjectUpdateOne {
-	ids := make([]uuid.UUID, len(u))
-	for i := range u {
-		ids[i] = u[i].ID
-	}
-	return puo.AddOwnerIDs(ids...)
+// SetOwner sets the "owner" edge to the User entity.
+func (puo *ProjectUpdateOne) SetOwner(u *User) *ProjectUpdateOne {
+	return puo.SetOwnerID(u.ID)
 }
 
 // Mutation returns the ProjectMutation object of the builder.
@@ -434,25 +406,10 @@ func (puo *ProjectUpdateOne) RemoveWorkitems(w ...*Workitem) *ProjectUpdateOne {
 	return puo.RemoveWorkitemIDs(ids...)
 }
 
-// ClearOwner clears all "owner" edges to the User entity.
+// ClearOwner clears the "owner" edge to the User entity.
 func (puo *ProjectUpdateOne) ClearOwner() *ProjectUpdateOne {
 	puo.mutation.ClearOwner()
 	return puo
-}
-
-// RemoveOwnerIDs removes the "owner" edge to User entities by IDs.
-func (puo *ProjectUpdateOne) RemoveOwnerIDs(ids ...uuid.UUID) *ProjectUpdateOne {
-	puo.mutation.RemoveOwnerIDs(ids...)
-	return puo
-}
-
-// RemoveOwner removes "owner" edges to User entities.
-func (puo *ProjectUpdateOne) RemoveOwner(u ...*User) *ProjectUpdateOne {
-	ids := make([]uuid.UUID, len(u))
-	for i := range u {
-		ids[i] = u[i].ID
-	}
-	return puo.RemoveOwnerIDs(ids...)
 }
 
 // Where appends a list predicates to the ProjectUpdate builder.
@@ -495,7 +452,18 @@ func (puo *ProjectUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (puo *ProjectUpdateOne) check() error {
+	if puo.mutation.OwnerCleared() && len(puo.mutation.OwnerIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Project.owner"`)
+	}
+	return nil
+}
+
 func (puo *ProjectUpdateOne) sqlSave(ctx context.Context) (_node *Project, err error) {
+	if err := puo.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(project.Table, project.Columns, sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID))
 	id, ok := puo.mutation.ID()
 	if !ok {
@@ -535,10 +503,10 @@ func (puo *ProjectUpdateOne) sqlSave(ctx context.Context) (_node *Project, err e
 	}
 	if puo.mutation.WorkitemsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   project.WorkitemsTable,
-			Columns: project.WorkitemsPrimaryKey,
+			Columns: []string{project.WorkitemsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workitem.FieldID, field.TypeUUID),
@@ -548,10 +516,10 @@ func (puo *ProjectUpdateOne) sqlSave(ctx context.Context) (_node *Project, err e
 	}
 	if nodes := puo.mutation.RemovedWorkitemsIDs(); len(nodes) > 0 && !puo.mutation.WorkitemsCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   project.WorkitemsTable,
-			Columns: project.WorkitemsPrimaryKey,
+			Columns: []string{project.WorkitemsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workitem.FieldID, field.TypeUUID),
@@ -564,10 +532,10 @@ func (puo *ProjectUpdateOne) sqlSave(ctx context.Context) (_node *Project, err e
 	}
 	if nodes := puo.mutation.WorkitemsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
 			Table:   project.WorkitemsTable,
-			Columns: project.WorkitemsPrimaryKey,
+			Columns: []string{project.WorkitemsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workitem.FieldID, field.TypeUUID),
@@ -580,39 +548,23 @@ func (puo *ProjectUpdateOne) sqlSave(ctx context.Context) (_node *Project, err e
 	}
 	if puo.mutation.OwnerCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   project.OwnerTable,
-			Columns: project.OwnerPrimaryKey,
+			Columns: []string{project.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
 			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := puo.mutation.RemovedOwnerIDs(); len(nodes) > 0 && !puo.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
-			Inverse: true,
-			Table:   project.OwnerTable,
-			Columns: project.OwnerPrimaryKey,
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
 	if nodes := puo.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   project.OwnerTable,
-			Columns: project.OwnerPrimaryKey,
+			Columns: []string{project.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),

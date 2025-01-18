@@ -9,6 +9,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/boeders/svelte-timer-backend/ent/location"
+	"github.com/boeders/svelte-timer-backend/ent/project"
 	"github.com/boeders/svelte-timer-backend/ent/workitem"
 	"github.com/google/uuid"
 )
@@ -31,25 +33,42 @@ type Workitem struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WorkitemQuery when eager-loading is set.
 	Edges        WorkitemEdges `json:"edges"`
+	location     *uuid.UUID
+	project      *uuid.UUID
 	selectValues sql.SelectValues
 }
 
 // WorkitemEdges holds the relations/edges for other nodes in the graph.
 type WorkitemEdges struct {
 	// Project holds the value of the project edge.
-	Project []*Project `json:"project,omitempty"`
+	Project *Project `json:"project,omitempty"`
+	// Location holds the value of the location edge.
+	Location *Location `json:"location,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // ProjectOrErr returns the Project value or an error if the edge
-// was not loaded in eager-loading.
-func (e WorkitemEdges) ProjectOrErr() ([]*Project, error) {
-	if e.loadedTypes[0] {
+// was not loaded in eager-loading, or loaded but was not found.
+func (e WorkitemEdges) ProjectOrErr() (*Project, error) {
+	if e.Project != nil {
 		return e.Project, nil
+	} else if e.loadedTypes[0] {
+		return nil, &NotFoundError{label: project.Label}
 	}
 	return nil, &NotLoadedError{edge: "project"}
+}
+
+// LocationOrErr returns the Location value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e WorkitemEdges) LocationOrErr() (*Location, error) {
+	if e.Location != nil {
+		return e.Location, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: location.Label}
+	}
+	return nil, &NotLoadedError{edge: "location"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -65,6 +84,10 @@ func (*Workitem) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case workitem.FieldID:
 			values[i] = new(uuid.UUID)
+		case workitem.ForeignKeys[0]: // location
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case workitem.ForeignKeys[1]: // project
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -116,6 +139,20 @@ func (w *Workitem) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				w.CreatedAt = value.Time
 			}
+		case workitem.ForeignKeys[0]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field location", values[i])
+			} else if value.Valid {
+				w.location = new(uuid.UUID)
+				*w.location = *value.S.(*uuid.UUID)
+			}
+		case workitem.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field project", values[i])
+			} else if value.Valid {
+				w.project = new(uuid.UUID)
+				*w.project = *value.S.(*uuid.UUID)
+			}
 		default:
 			w.selectValues.Set(columns[i], values[i])
 		}
@@ -132,6 +169,11 @@ func (w *Workitem) Value(name string) (ent.Value, error) {
 // QueryProject queries the "project" edge of the Workitem entity.
 func (w *Workitem) QueryProject() *ProjectQuery {
 	return NewWorkitemClient(w.config).QueryProject(w)
+}
+
+// QueryLocation queries the "location" edge of the Workitem entity.
+func (w *Workitem) QueryLocation() *LocationQuery {
+	return NewWorkitemClient(w.config).QueryLocation(w)
 }
 
 // Update returns a builder for updating this Workitem.

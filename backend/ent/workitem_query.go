@@ -4,7 +4,6 @@ package ent
 
 import (
 	"context"
-	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -12,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/boeders/svelte-timer-backend/ent/location"
 	"github.com/boeders/svelte-timer-backend/ent/predicate"
 	"github.com/boeders/svelte-timer-backend/ent/project"
 	"github.com/boeders/svelte-timer-backend/ent/workitem"
@@ -21,11 +21,13 @@ import (
 // WorkitemQuery is the builder for querying Workitem entities.
 type WorkitemQuery struct {
 	config
-	ctx         *QueryContext
-	order       []workitem.OrderOption
-	inters      []Interceptor
-	predicates  []predicate.Workitem
-	withProject *ProjectQuery
+	ctx          *QueryContext
+	order        []workitem.OrderOption
+	inters       []Interceptor
+	predicates   []predicate.Workitem
+	withProject  *ProjectQuery
+	withLocation *LocationQuery
+	withFKs      bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -76,7 +78,29 @@ func (wq *WorkitemQuery) QueryProject() *ProjectQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(workitem.Table, workitem.FieldID, selector),
 			sqlgraph.To(project.Table, project.FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, true, workitem.ProjectTable, workitem.ProjectPrimaryKey...),
+			sqlgraph.Edge(sqlgraph.M2O, true, workitem.ProjectTable, workitem.ProjectColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(wq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryLocation chains the current query on the "location" edge.
+func (wq *WorkitemQuery) QueryLocation() *LocationQuery {
+	query := (&LocationClient{config: wq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := wq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := wq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workitem.Table, workitem.FieldID, selector),
+			sqlgraph.To(location.Table, location.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, workitem.LocationTable, workitem.LocationColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(wq.driver.Dialect(), step)
 		return fromU, nil
@@ -271,12 +295,13 @@ func (wq *WorkitemQuery) Clone() *WorkitemQuery {
 		return nil
 	}
 	return &WorkitemQuery{
-		config:      wq.config,
-		ctx:         wq.ctx.Clone(),
-		order:       append([]workitem.OrderOption{}, wq.order...),
-		inters:      append([]Interceptor{}, wq.inters...),
-		predicates:  append([]predicate.Workitem{}, wq.predicates...),
-		withProject: wq.withProject.Clone(),
+		config:       wq.config,
+		ctx:          wq.ctx.Clone(),
+		order:        append([]workitem.OrderOption{}, wq.order...),
+		inters:       append([]Interceptor{}, wq.inters...),
+		predicates:   append([]predicate.Workitem{}, wq.predicates...),
+		withProject:  wq.withProject.Clone(),
+		withLocation: wq.withLocation.Clone(),
 		// clone intermediate query.
 		sql:  wq.sql.Clone(),
 		path: wq.path,
@@ -291,6 +316,17 @@ func (wq *WorkitemQuery) WithProject(opts ...func(*ProjectQuery)) *WorkitemQuery
 		opt(query)
 	}
 	wq.withProject = query
+	return wq
+}
+
+// WithLocation tells the query-builder to eager-load the nodes that are connected to
+// the "location" edge. The optional arguments are used to configure the query builder of the edge.
+func (wq *WorkitemQuery) WithLocation(opts ...func(*LocationQuery)) *WorkitemQuery {
+	query := (&LocationClient{config: wq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	wq.withLocation = query
 	return wq
 }
 
@@ -371,11 +407,19 @@ func (wq *WorkitemQuery) prepareQuery(ctx context.Context) error {
 func (wq *WorkitemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Workitem, error) {
 	var (
 		nodes       = []*Workitem{}
+		withFKs     = wq.withFKs
 		_spec       = wq.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [2]bool{
 			wq.withProject != nil,
+			wq.withLocation != nil,
 		}
 	)
+	if wq.withProject != nil || wq.withLocation != nil {
+		withFKs = true
+	}
+	if withFKs {
+		_spec.Node.Columns = append(_spec.Node.Columns, workitem.ForeignKeys...)
+	}
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*Workitem).scanValues(nil, columns)
 	}
@@ -395,9 +439,14 @@ func (wq *WorkitemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wor
 		return nodes, nil
 	}
 	if query := wq.withProject; query != nil {
-		if err := wq.loadProject(ctx, query, nodes,
-			func(n *Workitem) { n.Edges.Project = []*Project{} },
-			func(n *Workitem, e *Project) { n.Edges.Project = append(n.Edges.Project, e) }); err != nil {
+		if err := wq.loadProject(ctx, query, nodes, nil,
+			func(n *Workitem, e *Project) { n.Edges.Project = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := wq.withLocation; query != nil {
+		if err := wq.loadLocation(ctx, query, nodes, nil,
+			func(n *Workitem, e *Location) { n.Edges.Location = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -405,62 +454,65 @@ func (wq *WorkitemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wor
 }
 
 func (wq *WorkitemQuery) loadProject(ctx context.Context, query *ProjectQuery, nodes []*Workitem, init func(*Workitem), assign func(*Workitem, *Project)) error {
-	edgeIDs := make([]driver.Value, len(nodes))
-	byID := make(map[uuid.UUID]*Workitem)
-	nids := make(map[uuid.UUID]map[*Workitem]struct{})
-	for i, node := range nodes {
-		edgeIDs[i] = node.ID
-		byID[node.ID] = node
-		if init != nil {
-			init(node)
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Workitem)
+	for i := range nodes {
+		if nodes[i].project == nil {
+			continue
 		}
+		fk := *nodes[i].project
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
 	}
-	query.Where(func(s *sql.Selector) {
-		joinT := sql.Table(workitem.ProjectTable)
-		s.Join(joinT).On(s.C(project.FieldID), joinT.C(workitem.ProjectPrimaryKey[0]))
-		s.Where(sql.InValues(joinT.C(workitem.ProjectPrimaryKey[1]), edgeIDs...))
-		columns := s.SelectedColumns()
-		s.Select(joinT.C(workitem.ProjectPrimaryKey[1]))
-		s.AppendSelect(columns...)
-		s.SetDistinct(false)
-	})
-	if err := query.prepareQuery(ctx); err != nil {
-		return err
+	if len(ids) == 0 {
+		return nil
 	}
-	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
-		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
-			assign := spec.Assign
-			values := spec.ScanValues
-			spec.ScanValues = func(columns []string) ([]any, error) {
-				values, err := values(columns[1:])
-				if err != nil {
-					return nil, err
-				}
-				return append([]any{new(uuid.UUID)}, values...), nil
-			}
-			spec.Assign = func(columns []string, values []any) error {
-				outValue := *values[0].(*uuid.UUID)
-				inValue := *values[1].(*uuid.UUID)
-				if nids[inValue] == nil {
-					nids[inValue] = map[*Workitem]struct{}{byID[outValue]: {}}
-					return assign(columns[1:], values[1:])
-				}
-				nids[inValue][byID[outValue]] = struct{}{}
-				return nil
-			}
-		})
-	})
-	neighbors, err := withInterceptors[[]*Project](ctx, query, qr, query.inters)
+	query.Where(project.IDIn(ids...))
+	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, n := range neighbors {
-		nodes, ok := nids[n.ID]
+		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected "project" node returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "project" returned %v`, n.ID)
 		}
-		for kn := range nodes {
-			assign(kn, n)
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (wq *WorkitemQuery) loadLocation(ctx context.Context, query *LocationQuery, nodes []*Workitem, init func(*Workitem), assign func(*Workitem, *Location)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*Workitem)
+	for i := range nodes {
+		if nodes[i].location == nil {
+			continue
+		}
+		fk := *nodes[i].location
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(location.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "location" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
 		}
 	}
 	return nil

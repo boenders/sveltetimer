@@ -316,7 +316,7 @@ func HasWorkitems() predicate.Project {
 	return predicate.Project(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, false, WorkitemsTable, WorkitemsPrimaryKey...),
+			sqlgraph.Edge(sqlgraph.O2M, false, WorkitemsTable, WorkitemsColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
@@ -339,7 +339,7 @@ func HasOwner() predicate.Project {
 	return predicate.Project(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, true, OwnerTable, OwnerPrimaryKey...),
+			sqlgraph.Edge(sqlgraph.M2O, true, OwnerTable, OwnerColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})

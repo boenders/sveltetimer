@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/boeders/svelte-timer-backend/ent/project"
+	"github.com/boeders/svelte-timer-backend/ent/user"
 	"github.com/google/uuid"
 )
 
@@ -29,6 +30,7 @@ type Project struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ProjectQuery when eager-loading is set.
 	Edges        ProjectEdges `json:"edges"`
+	owner        *uuid.UUID
 	selectValues sql.SelectValues
 }
 
@@ -37,7 +39,7 @@ type ProjectEdges struct {
 	// Workitems holds the value of the workitems edge.
 	Workitems []*Workitem `json:"workitems,omitempty"`
 	// Owner holds the value of the owner edge.
-	Owner []*User `json:"owner,omitempty"`
+	Owner *User `json:"owner,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [2]bool
@@ -53,10 +55,12 @@ func (e ProjectEdges) WorkitemsOrErr() ([]*Workitem, error) {
 }
 
 // OwnerOrErr returns the Owner value or an error if the edge
-// was not loaded in eager-loading.
-func (e ProjectEdges) OwnerOrErr() ([]*User, error) {
-	if e.loadedTypes[1] {
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ProjectEdges) OwnerOrErr() (*User, error) {
+	if e.Owner != nil {
 		return e.Owner, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "owner"}
 }
@@ -72,6 +76,8 @@ func (*Project) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case project.FieldID:
 			values[i] = new(uuid.UUID)
+		case project.ForeignKeys[0]: // owner
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -116,6 +122,13 @@ func (pr *Project) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
 				pr.CreatedAt = value.Time
+			}
+		case project.ForeignKeys[0]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field owner", values[i])
+			} else if value.Valid {
+				pr.owner = new(uuid.UUID)
+				*pr.owner = *value.S.(*uuid.UUID)
 			}
 		default:
 			pr.selectValues.Set(columns[i], values[i])
