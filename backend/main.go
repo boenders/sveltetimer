@@ -1,0 +1,78 @@
+package main
+
+import (
+	"context"
+	"database/sql"
+	"log"
+	"os"
+
+	"github.com/gofiber/fiber/v2"
+
+	"github.com/boeders/svelte-timer-backend/ent"
+	"github.com/boeders/svelte-timer-backend/ent/migrate"
+	usersapi "github.com/boeders/svelte-timer-backend/internal/users_api"
+	projectsapi "github.com/boeders/svelte-timer-backend/internal/projects_api"
+  workitemsapi "github.com/boeders/svelte-timer-backend/internal/workitems_api"
+
+	"entgo.io/ent/dialect"
+	entsql "entgo.io/ent/dialect/sql"
+	_ "github.com/jackc/pgx/v5/stdlib"
+
+	"github.com/joho/godotenv"
+)
+
+func main() {
+
+
+  // Prepare environment variables.
+  godotenv.Load()
+  postgresDsn, envFound := os.LookupEnv("POSTGRES_DSN")
+  if !envFound {
+    log.Fatalln("Could not find environment variable containing postgres connection string")
+    os.Exit(-1)
+  }
+
+  // Prepare db client.
+  client := openConnection(postgresDsn)
+  defer client.Close()
+//  updateDBSchema(client)
+
+  // Prepare http api client.
+  app := fiber.New() 
+
+  // Attach http routes to the api client.
+  usersGroup := app.Group("/api/v1/users")
+  projectsGroup := usersGroup.Group("/:userid/projects")
+  workItemsGroup := usersGroup.Group("/:userid/workitems")
+  usersapi.New(usersGroup)
+  projectsapi.New(projectsGroup)
+  workitemsapi.New(workItemsGroup)
+
+
+  app.Listen(":8080")
+}
+
+// Open an ent database client using a postgres connection string.
+// The ent client will be using a custom sql driver using PGX/V5.
+func openConnection(databaseUrl string) *ent.Client {
+  db, err := sql.Open("pgx", databaseUrl)
+  if err != nil {
+    log.Fatal(err)
+  }
+  drv := entsql.OpenDB(dialect.Postgres, db)
+  return ent.NewClient(ent.Driver(drv))
+}
+
+// Update the schema in the database used by the ent Client.
+func updateDBSchema(client *ent.Client) {
+  ctx := context.Background()
+  err := client.Schema.Create(
+    ctx,
+    migrate.WithDropIndex(true),
+    migrate.WithDropColumn(true),
+  )
+  log.Println("Updated schema for db")
+  if err != nil {
+    log.Fatalf("failed creating schema resources: %v", err)
+  }
+}
