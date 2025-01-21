@@ -18,7 +18,7 @@ type workitemRepositoryImpl struct {
 	entClient *ent.Client
 }
 
-func (r workitemRepositoryImpl) createWorkItem(workitem workItemModel) (*ent.Workitem, error) {
+func (r workitemRepositoryImpl) createWorkItem(ctx context.Context, workitem workItemModel) (*ent.Workitem, error) {
 	creationBuilder := r.entClient.Workitem.
 		Create().
 		SetDay(workitem.Day).
@@ -30,22 +30,22 @@ func (r workitemRepositoryImpl) createWorkItem(workitem workItemModel) (*ent.Wor
 		creationBuilder.SetEndTime(workitem.EndTime)
 	}
 	return creationBuilder.
-		Save(context.Background())
+		Save(ctx)
 }
 
-func (r workitemRepositoryImpl) getWorkItems(userid uuid.UUID, start int, count int) ([]*ent.Workitem, error) {
+func (r workitemRepositoryImpl) getWorkItems(ctx context.Context, userid uuid.UUID, start int, count int) ([]*ent.Workitem, error) {
 	return r.entClient.Workitem.Query().
 		Where(workitem.HasProjectWith(project.HasOwnerWith(user.ID(userid)))).
 		Offset(start).
 		Limit(count).
-		All(context.Background())
+		All(ctx)
 }
 
-func (r workitemRepositoryImpl) getWorkItem(workitemid uuid.UUID) (*ent.Workitem, error) {
-	return r.entClient.Workitem.Get(context.Background(), workitemid)
+func (r workitemRepositoryImpl) getWorkItem(ctx context.Context, workitemid uuid.UUID) (*ent.Workitem, error) {
+	return r.entClient.Workitem.Get(ctx, workitemid)
 }
 
-func (r workitemRepositoryImpl) modifyWorkItem(workitem workItemModel) (*ent.Workitem, error) {
+func (r workitemRepositoryImpl) modifyWorkItem(ctx context.Context, workitem workItemModel) (*ent.Workitem, error) {
 	updateBuilder := r.entClient.Workitem.UpdateOneID(workitem.ID)
 	if workitem.Day != "" {
 		updateBuilder = updateBuilder.SetDay(workitem.Day)
@@ -62,9 +62,9 @@ func (r workitemRepositoryImpl) modifyWorkItem(workitem workItemModel) (*ent.Wor
 	if (workitem.Project != uuid.UUID{}) {
 		updateBuilder = updateBuilder.SetProjectID(workitem.Project)
 	}
-	return updateBuilder.Save(context.Background())
+	return updateBuilder.Save(ctx)
 }
 
-func (r workitemRepositoryImpl) deleteWorkItem(workitemid uuid.UUID) error {
-	return r.entClient.Workitem.DeleteOneID(workitemid).Exec(context.Background())
+func (r workitemRepositoryImpl) deleteWorkItem(ctx context.Context, workitemid uuid.UUID) error {
+	return r.entClient.Workitem.DeleteOneID(workitemid).Exec(ctx)
 }

@@ -1,6 +1,7 @@
 package projectsapi
 
 import (
+	"context"
 	"log"
 
 	"github.com/boeders/svelte-timer-backend/ent"
@@ -28,7 +29,7 @@ func (p projectsApi) getProjects(c *fiber.Ctx) error {
 		log.Println("Could not parse userid to uuid", c.Params("userid"), err)
 		return err
 	}
-	projects, err := p.repository.getProjects(userid)
+	projects, err := p.repository.getProjects(c.Context(), userid)
 	if err != nil {
 		log.Println("Could not retrieve projects from database for user", c.Params("userid"), err)
 		return err
@@ -43,7 +44,7 @@ func (p projectsApi) createProject(c *fiber.Ctx) error {
 		return err
 	}
 
-	projectEntity, err := p.repository.createProject(project)
+	projectEntity, err := p.repository.createProject(c.Context(), project)
 	if err != nil {
 		log.Println("Could not create new project", project, err)
 		return err
@@ -58,7 +59,7 @@ func (p projectsApi) getProject(c *fiber.Ctx) error {
 		log.Println("Could not parse projectid to uuid", c.Params("projectid"), err)
 		return err
 	}
-	project, err := p.repository.getProject(projectid)
+	project, err := p.repository.getProject(c.Context(), projectid)
 	if err != nil {
 		log.Println("Could not retrieve project by id", projectid, err)
 		return err
@@ -80,7 +81,7 @@ func (p projectsApi) modifyProject(c *fiber.Ctx) error {
 
 	project.ID = projectid
 	log.Println("Current updated values")
-	projectEntity, err := p.repository.modifyProject(project)
+	projectEntity, err := p.repository.modifyProject(c.Context(), project)
 	if err != nil {
 		log.Println("Could not modify project", project, err)
 		return err
@@ -95,7 +96,7 @@ func (p projectsApi) removeProject(c *fiber.Ctx) error {
 		return err
 	}
 
-	if err = p.repository.deleteProject(projectid); err != nil {
+	if err = p.repository.deleteProject(c.Context(), projectid); err != nil {
 		log.Println("Could not delete project", projectid, err)
 		return err
 	}
@@ -111,9 +112,9 @@ type projectModel struct {
 }
 
 type projectRepository interface {
-	createProject(project projectModel) (*ent.Project, error)
-	getProjects(userid uuid.UUID) ([]*ent.Project, error)
-	getProject(projectid uuid.UUID) (*ent.Project, error)
-	modifyProject(project projectModel) (*ent.Project, error)
-	deleteProject(projectid uuid.UUID) error
+	createProject(ctx context.Context, project projectModel) (*ent.Project, error)
+	getProjects(ctx context.Context, userid uuid.UUID) ([]*ent.Project, error)
+	getProject(ctx context.Context, projectid uuid.UUID) (*ent.Project, error)
+	modifyProject(ctx context.Context, project projectModel) (*ent.Project, error)
+	deleteProject(ctx context.Context, projectid uuid.UUID) error
 }

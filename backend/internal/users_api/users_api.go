@@ -1,6 +1,7 @@
 package usersapi
 
 import (
+	"context"
 	"log"
 
 	"github.com/boeders/svelte-timer-backend/ent"
@@ -28,7 +29,7 @@ func (u usersApi) createUser(c *fiber.Ctx) error {
 		return err
 	}
 
-	userEntity, err := u.repository.createUser(user)
+	userEntity, err := u.repository.createUser(c.Context(), user)
 	if err != nil {
 		log.Println("Could not create net user", user, err)
 	}
@@ -41,7 +42,7 @@ func (u usersApi) getUser(c *fiber.Ctx) error {
 		log.Println("Could not parse userid to uuid", c.Params("userid"), err)
 		return err
 	}
-	user, err := u.repository.getUser(userid)
+	user, err := u.repository.getUser(c.Context(), userid)
 	if err != nil {
 		log.Println("Could not retrieve user by id", userid, err)
 		return err
@@ -61,7 +62,7 @@ func (u usersApi) modifyUser(c *fiber.Ctx) error {
 		return err
 	}
 	user.ID = userid
-	userEntity, err := u.repository.modifyUser(user)
+	userEntity, err := u.repository.modifyUser(c.Context(), user)
 	if err != nil {
 		log.Println("Could not modify user by id", user, err)
 		return err
@@ -75,7 +76,7 @@ func (u usersApi) deleteUser(c *fiber.Ctx) error {
 		log.Println("Could not parse userid to uuid", c.Params("userid"), err)
 		return err
 	}
-	if err = u.repository.deleteUser(userid); err != nil {
+	if err = u.repository.deleteUser(c.Context(), userid); err != nil {
 		log.Println("Could not delete user", userid, err)
 		return err
 	}
@@ -83,10 +84,10 @@ func (u usersApi) deleteUser(c *fiber.Ctx) error {
 }
 
 type userRepository interface {
-	createUser(user userModel) (*ent.User, error)
-	getUser(userid uuid.UUID) (*ent.User, error)
-	modifyUser(user userModel) (*ent.User, error)
-	deleteUser(userid uuid.UUID) error
+	createUser(ctx context.Context, user userModel) (*ent.User, error)
+	getUser(ctx context.Context, userid uuid.UUID) (*ent.User, error)
+	modifyUser(ctx context.Context, user userModel) (*ent.User, error)
+	deleteUser(ctx context.Context, userid uuid.UUID) error
 }
 
 type userModel struct {

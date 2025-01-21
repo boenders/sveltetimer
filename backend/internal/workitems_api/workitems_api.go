@@ -1,6 +1,7 @@
 package workitemsapi
 
 import (
+	"context"
 	"log"
 	"strconv"
 
@@ -39,7 +40,7 @@ func (w workItemsApi) getWorkItems(c *fiber.Ctx) error {
 		log.Println("Could not parse count to int", c.Query("count"))
 		return err
 	}
-	workitems, err := w.repository.getWorkItems(userid, startindex, count)
+	workitems, err := w.repository.getWorkItems(c.Context(), userid, startindex, count)
 	if err != nil {
 		log.Println("Could not retrieve workitems for user", userid, err)
 		return err
@@ -52,7 +53,7 @@ func (w workItemsApi) createWorkItem(c *fiber.Ctx) error {
 		log.Println("Could not parse workitem", workitem, err)
 		return err
 	}
-	workitemEntity, err := w.repository.createWorkItem(workitem)
+	workitemEntity, err := w.repository.createWorkItem(c.Context(), workitem)
 	if err != nil {
 		log.Println("Could not create new workitem", workitem, err)
 		return err
@@ -65,7 +66,7 @@ func (w workItemsApi) getWorkItem(c *fiber.Ctx) error {
 		log.Println("Could not parse workitemid to uuid", c.Params("workitemid"), err)
 		return err
 	}
-	workitem, err := w.repository.getWorkItem(workitemid)
+	workitem, err := w.repository.getWorkItem(c.Context(), workitemid)
 	if err != nil {
 		log.Println("Could not retrieve workitem by id", workitemid, err)
 		return err
@@ -84,7 +85,7 @@ func (w workItemsApi) modifyWorkItem(c *fiber.Ctx) error {
 		return err
 	}
 	workitem.ID = workitemid
-	workitemEntity, err := w.repository.modifyWorkItem(workitem)
+	workitemEntity, err := w.repository.modifyWorkItem(c.Context(), workitem)
 	if err != nil {
 		log.Println("Could not modify workitem", workitem, err)
 		return err
@@ -97,7 +98,7 @@ func (w workItemsApi) deleteWorkItem(c *fiber.Ctx) error {
 		log.Println("Could not parse workitemid to uuid", c.Params("workitemid"), err)
 		return err
 	}
-	if err = w.repository.deleteWorkItem(workitemid); err != nil {
+	if err = w.repository.deleteWorkItem(c.Context(), workitemid); err != nil {
 		log.Println("Could not delete workitem", workitemid, err)
 		return err
 	}
@@ -105,11 +106,11 @@ func (w workItemsApi) deleteWorkItem(c *fiber.Ctx) error {
 }
 
 type workitemRepository interface {
-	createWorkItem(workitem workItemModel) (*ent.Workitem, error)
-	getWorkItems(userid uuid.UUID, start int, count int) ([]*ent.Workitem, error)
-	getWorkItem(workitemid uuid.UUID) (*ent.Workitem, error)
-	modifyWorkItem(workitem workItemModel) (*ent.Workitem, error)
-	deleteWorkItem(workitemid uuid.UUID) error
+	createWorkItem(ctx context.Context, workitem workItemModel) (*ent.Workitem, error)
+	getWorkItems(ctx context.Context, userid uuid.UUID, start int, count int) ([]*ent.Workitem, error)
+	getWorkItem(ctx context.Context, workitemid uuid.UUID) (*ent.Workitem, error)
+	modifyWorkItem(ctx context.Context, workitem workItemModel) (*ent.Workitem, error)
+	deleteWorkItem(ctx context.Context, workitemid uuid.UUID) error
 }
 
 type workItemModel struct {

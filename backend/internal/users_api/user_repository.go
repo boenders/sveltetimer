@@ -15,21 +15,21 @@ type userRepositoryImpl struct {
 	entClient *ent.Client
 }
 
-func (r userRepositoryImpl) createUser(user userModel) (*ent.User, error) {
+func (r userRepositoryImpl) createUser(ctx context.Context, user userModel) (*ent.User, error) {
 	return r.entClient.User.
 		Create().
 		SetWorktime(user.Worktime).
 		SetBreaktime(user.Breaktime).
 		SetWorkdays(user.Workdays).
 		SetAnonymousUser(user.AnonymousUser).
-		Save(context.Background())
+		Save(ctx)
 }
 
-func (r userRepositoryImpl) getUser(userid uuid.UUID) (*ent.User, error) {
-	return r.entClient.User.Get(context.Background(), userid)
+func (r userRepositoryImpl) getUser(ctx context.Context, userid uuid.UUID) (*ent.User, error) {
+	return r.entClient.User.Get(ctx, userid)
 }
 
-func (r userRepositoryImpl) modifyUser(user userModel) (*ent.User, error) {
+func (r userRepositoryImpl) modifyUser(ctx context.Context, user userModel) (*ent.User, error) {
 	updateBuilder := r.entClient.User.UpdateOneID(user.ID)
 	if user.Worktime != "" {
 		updateBuilder = updateBuilder.SetWorktime(user.Worktime)
@@ -40,9 +40,9 @@ func (r userRepositoryImpl) modifyUser(user userModel) (*ent.User, error) {
 	if user.Workdays != 0 {
 		updateBuilder = updateBuilder.SetWorkdays(user.Workdays)
 	}
-	return updateBuilder.Save(context.Background())
+	return updateBuilder.Save(ctx)
 }
 
-func (r userRepositoryImpl) deleteUser(userid uuid.UUID) error {
-	return r.entClient.User.DeleteOneID(userid).Exec(context.Background())
+func (r userRepositoryImpl) deleteUser(ctx context.Context, userid uuid.UUID) error {
+	return r.entClient.User.DeleteOneID(userid).Exec(ctx)
 }

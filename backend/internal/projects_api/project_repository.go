@@ -17,24 +17,24 @@ type projectRepositoryImpl struct {
 	entClient *ent.Client
 }
 
-func (r projectRepositoryImpl) createProject(project projectModel) (*ent.Project, error) {
+func (r projectRepositoryImpl) createProject(ctx context.Context, project projectModel) (*ent.Project, error) {
 	return r.entClient.Project.
 		Create().
 		SetName(project.Name).
 		SetColor(project.Color).
 		SetIcon(project.Icon).
 		SetOwnerID(project.Owner).
-		Save(context.Background())
+		Save(ctx)
 }
-func (r projectRepositoryImpl) getProjects(userid uuid.UUID) ([]*ent.Project, error) {
+func (r projectRepositoryImpl) getProjects(ctx context.Context, userid uuid.UUID) ([]*ent.Project, error) {
 	return r.entClient.Project.Query().
 		Where(project.HasOwnerWith(user.ID(userid))).
-		All(context.Background())
+		All(ctx)
 }
-func (r projectRepositoryImpl) getProject(projectid uuid.UUID) (*ent.Project, error) {
-	return r.entClient.Project.Get(context.Background(), projectid)
+func (r projectRepositoryImpl) getProject(ctx context.Context, projectid uuid.UUID) (*ent.Project, error) {
+	return r.entClient.Project.Get(ctx, projectid)
 }
-func (r projectRepositoryImpl) modifyProject(project projectModel) (*ent.Project, error) {
+func (r projectRepositoryImpl) modifyProject(ctx context.Context, project projectModel) (*ent.Project, error) {
 	updateBuilder := r.entClient.Project.UpdateOneID(project.ID)
 	if project.Name != "" {
 		updateBuilder = updateBuilder.SetName(project.Name)
@@ -45,8 +45,8 @@ func (r projectRepositoryImpl) modifyProject(project projectModel) (*ent.Project
 	if project.Icon != "" {
 		updateBuilder = updateBuilder.SetIcon(project.Icon)
 	}
-	return updateBuilder.Save(context.Background())
+	return updateBuilder.Save(ctx)
 }
-func (r projectRepositoryImpl) deleteProject(projectid uuid.UUID) error {
-	return r.entClient.Project.DeleteOneID(projectid).Exec(context.Background())
+func (r projectRepositoryImpl) deleteProject(ctx context.Context, projectid uuid.UUID) error {
+	return r.entClient.Project.DeleteOneID(projectid).Exec(ctx)
 }
