@@ -5,6 +5,9 @@ import (
 	"log"
 
 	"github.com/boeders/svelte-timer-backend/ent"
+
+	"github.com/clerk/clerk-sdk-go/v2"
+
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -37,6 +40,9 @@ func (u usersApi) createUser(c *fiber.Ctx) error {
 }
 
 func (u usersApi) getUser(c *fiber.Ctx) error {
+	_, ok := clerk.SessionClaimsFromContext(c.Context())
+	log.Printf("Current clerk context %v\n", ok)
+
 	userid, err := uuid.Parse(c.Params("userid"))
 	if err != nil {
 		log.Println("Could not parse userid to uuid", c.Params("userid"), err)
