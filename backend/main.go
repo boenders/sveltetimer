@@ -6,7 +6,12 @@ import (
 	"log"
 	"os"
 
+	"github.com/clerk/clerk-sdk-go/v2"
+	clerkhttp "github.com/clerk/clerk-sdk-go/v2/http"
+
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/adaptor"
+	"github.com/gofiber/fiber/v2/middleware/cors"
 
 	"github.com/boeders/svelte-timer-backend/ent"
 	"github.com/boeders/svelte-timer-backend/ent/migrate"
@@ -22,14 +27,22 @@ import (
 )
 
 func main() {
-
 	// Prepare environment variables.
 	godotenv.Load()
+	clerkKey, envFound := os.LookupEnv("CLERK_KEY")
+	if !envFound {
+		log.Fatalln("Could not find environment variable containing clerk api key string")
+		os.Exit(-1)
+	}
+
 	postgresDsn, envFound := os.LookupEnv("POSTGRES_DSN")
 	if !envFound {
 		log.Fatalln("Could not find environment variable containing postgres connection string")
 		os.Exit(-1)
 	}
+
+	// Prepare clerk client
+	clerk.SetKey(clerkKey)
 
 	// Prepare db client.
 	client := openConnection(postgresDsn)
@@ -38,9 +51,14 @@ func main() {
 
 	// Prepare http api client.
 	app := fiber.New()
+	app.Use(cors.New())
 
 	// Attach http routes to the api client.
 	baseGroup := app.Group("/api/v1")
+	// authGroup := baseGroup.Group("/auth")
+	// authService := authapi.NewService()
+	// authapi.New(authGroup, authService)
+	baseGroup.Use(adaptor.HTTPMiddleware(clerkhttp.WithHeaderAuthorization()))
 	usersGroup := baseGroup.Group("/users")
 	projectsGroup := usersGroup.Group("/:userid/projects")
 	workItemsGroup := usersGroup.Group("/:userid/workitems")
