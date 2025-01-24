@@ -1,0 +1,19 @@
+meta {
+  name: getToken
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8080/api/v1/auth/token
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "userid": "3ed7c809-a34a-4983-8d13-68e75d26bd08",
+    "cnonce": "UipDzAJmxDKkBgxuzjdPDw==",
+    "chash": "SZyyygVueL0t7aBimNMXTAoZ3PW2Fp8p/h6FbN9pWjY="
+  }
+}
