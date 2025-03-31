@@ -1,2 +1,40 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
+
+@theme {
+	--color-*: initial;
+	--color-white: #ffffff;
+	--color-black: #000000;
+	--color-neutral-gray: #b2bec3;
+	--color-primary: #6c5ce7;
+	--color-primary-35: #26205e;
+	--color-secondary: #a29bfe;
+	--color-complementary: #38b2ac;
+	--color-complementary-35: #203d3c;
+	--color-success: #00cec9;
+	--color-warning: #fdcb6e;
+	--color-negative: #ff7675;
+
+	--color-background-dark: #151819;
+	--color-background-secondary-dark: #2d3436;
+	--color-primary-text-dark: #f7f7ff;
+	--color-secondary-text-dark: #a0b0c9;
+	--color-tertiary-text-dark: #64748b;
+
+	--color-background-light: #f7f7ff;
+	--color-background-secondary-light: #d0d0dc;
+	--color-primary-text-light: #2d3436;
+	--color-secondary-text-light: #64748b;
+	--color-tertiary-text-light: #a0aec0;
+
+	--text-*: initial;
+	--text-5xl: 8rem;
+	--text-4xl: 3rem;
+	--text-3xl: 3rem;
+	--text-2xl: 2rem;
+	--text-xl: 1.6rem;
+	--text-lg: 1.25rem;
+	--text-body: 1rem;
+	--text-sm: 0.875rem;
+	--text-xs: 0.75rem;
+}
