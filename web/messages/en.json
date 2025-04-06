@@ -1,4 +1,8 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
-	"hello_world": "Hello, {name} from en!"
+	"hello_world": "Hello, {name} from en!",
+	"app_name": "Svelte Timer",
+	"app_subtitle": "A calmer way to keep track of time",
+	"get_started": "Get started",
+	"log_in": "Log in"
 }

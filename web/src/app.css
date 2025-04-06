@@ -38,3 +38,8 @@
 	--text-sm: 0.875rem;
 	--text-xs: 0.75rem;
 }
+
+@theme static {
+	--color-neutral-gray: #b2bec3;
+	--color-background-secondary-dark: #2d3436;
+}
