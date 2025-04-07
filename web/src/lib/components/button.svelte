@@ -10,7 +10,7 @@ should be visible at one time to the user.
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import TransparentCard from './transparent-card.svelte';
 
-	type ButtonType = 'primary' | 'secondary';
+	type ButtonType = 'primary' | 'secondary' | 'icon-circular';
 
 	let props: HTMLButtonAttributes & { children: Snippet; buttonType: ButtonType } = $props();
 </script>
@@ -24,12 +24,18 @@ should be visible at one time to the user.
 			{@render props.children()}
 		</button>
 	</div>
-{:else}
-	<TransparentCard class={props.class ?? undefined}>
+{:else if props.buttonType === 'secondary'}
+	<TransparentCard>
 		<button
 			class="text-primary cursor-pointer px-8 py-4 text-2xl font-bold"
 			onclick={props.onclick}
 		>
+			{@render props.children()}
+		</button>
+	</TransparentCard>
+{:else}
+	<TransparentCard width={12} height={12} circular={true}>
+		<button class="text-primary-text cursor-pointer p-1" onclick={props.onclick}>
 			{@render props.children()}
 		</button>
 	</TransparentCard>

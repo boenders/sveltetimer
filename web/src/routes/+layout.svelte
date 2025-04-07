@@ -3,8 +3,14 @@
 	let { children } = $props();
 </script>
 
-{@render children()}
+<!-- Page content -->
+<div class="flex items-start justify-center">
+	<div class="box-border w-screen p-4 xl:w-7xl">
+		{@render children()}
+	</div>
+</div>
 
+<!-- Application background image-->
 <img
 	src="/background.svg"
 	alt="background"

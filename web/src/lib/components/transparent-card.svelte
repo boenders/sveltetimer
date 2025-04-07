@@ -11,13 +11,23 @@ circular gradient based border.
 	import { onMount } from 'svelte';
 	import { on } from 'svelte/events';
 
-	const props: { children: Snippet; class: ClassValue | undefined } = $props();
+	const {
+		children,
+		circular = false,
+		width,
+		height
+	}: {
+		children: Snippet;
+		circular?: boolean;
+		width?: number;
+		height?: number;
+	} = $props();
 
 	let card: HTMLDivElement | undefined;
 	let leftOffset = $state(0);
 	let topOffset = $state(0);
-	let width = $state(1920);
-	let height = $state(1080);
+	let screenWidth = $state(1920);
+	let screenHeight = $state(1080);
 
 	$effect(() => {
 		updatePosition();
@@ -34,37 +44,41 @@ circular gradient based border.
 
 		const boundingRect = card.getBoundingClientRect();
 		if (window.innerWidth / 16 >= window.innerHeight / 9) {
-			width = window.innerWidth;
-			height = (window.innerWidth / 16) * 9;
+			screenWidth = window.innerWidth;
+			screenHeight = (window.innerWidth / 16) * 9;
 
-			leftOffset = width / 2 - (window.innerWidth / 2 - boundingRect.left);
-			topOffset = height / 2 - (window.innerHeight / 2 - boundingRect.top);
+			leftOffset = screenWidth / 2 - (window.innerWidth / 2 - boundingRect.left);
+			topOffset = screenHeight / 2 - (window.innerHeight / 2 - boundingRect.top);
 		} else {
-			width = (window.innerHeight / 9) * 16;
-			height = window.innerHeight;
+			screenWidth = (window.innerHeight / 9) * 16;
+			screenHeight = window.innerHeight;
 
-			leftOffset = width / 2 - (window.innerWidth / 2 - boundingRect.left);
-			topOffset = height / 2 - (window.innerHeight / 2 - boundingRect.top);
+			leftOffset = screenWidth / 2 - (window.innerWidth / 2 - boundingRect.left);
+			topOffset = screenHeight / 2 - (window.innerHeight / 2 - boundingRect.top);
 		}
 	};
+
+	let radius = $derived(() => (circular ? 'rounded-full' : 'rounded-2xl'));
+	let derivedWidth = $derived(() => (width ? `w-${width}` : undefined));
+	let derivedHeight = $derived(() => (height ? `h-${height}` : undefined));
 </script>
 
-<div class="bg-gradient box-border rounded-2xl p-0.5">
+<div class={[radius(), derivedWidth(), derivedHeight(), 'bg-gradient box-border p-0.5']}>
 	<div
 		bind:this={card}
-		class="bg-image box-border rounded-2xl"
+		class={[radius(), 'bg-image box-border h-full w-full']}
 		style:--left-offset={-leftOffset + 'px'}
 		style:--top-offset={-topOffset + 'px'}
-		style:--bg-width={width + 'px'}
-		style:--bg-height={height + 'px'}
+		style:--bg-width={screenWidth + 'px'}
+		style:--bg-height={screenHeight + 'px'}
 	>
 		<div
 			class={[
-				props.class,
-				'box-border flex grow items-center justify-center rounded-2xl bg-[#272E2F]/50 backdrop-blur-sm'
+				radius(),
+				'box-border flex h-full w-full grow items-center justify-center  bg-[#272E2F]/25 backdrop-blur-md'
 			]}
 		>
-			{@render props.children()}
+			{@render children()}
 		</div>
 	</div>
 </div>
