@@ -4,5 +4,11 @@
 	"app_name": "Svelte Timer",
 	"app_subtitle": "A calmer way to keep track of time",
 	"get_started": "Get started",
-	"log_in": "Log in"
+	"log_in": "Log in",
+	"login": "Login.",
+	"cancel": "Cancel",
+	"confirm": "Confirm",
+	"email": "E-Mail",
+	"password": "Password",
+	"to_your_page": "To your page"
 }
