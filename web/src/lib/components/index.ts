@@ -1,2 +1,2 @@
-export { default as TransparentCard } from './transparent-card.svelte';
+export * from './gradient-border';
 export { default as Button } from './button.svelte';

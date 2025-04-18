@@ -18,10 +18,10 @@
 	</h1>
 	<h3 class="text-primary-text-dark/40 text-3xl font-bold">{m.app_subtitle()}</h3>
 	<div class="flex items-center justify-center space-x-8 pt-[2vh]">
-		<Button buttonType="primary" class="w-72" onclick={gotoGettingStarted}>
+		<Button type="primary" class="min-w-72" onclick={gotoGettingStarted}>
 			{m.get_started()}
 		</Button>
-		<Button buttonType="secondary" class="w-72" onclick={gotoLogin}>
+		<Button class="min-w-72" onclick={gotoLogin}>
 			{m.log_in()}
 		</Button>
 	</div>

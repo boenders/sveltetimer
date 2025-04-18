@@ -7,36 +7,62 @@ should be visible at one time to the user.
 -->
 <script lang="ts">
 	import { type Snippet } from 'svelte';
-	import type { HTMLButtonAttributes } from 'svelte/elements';
-	import TransparentCard from './transparent-card.svelte';
+	import type { ClassValue } from 'svelte/elements';
+	import { GradientBorder } from './gradient-border';
 
 	type ButtonType = 'primary' | 'secondary' | 'icon-circular';
 
-	let props: HTMLButtonAttributes & { children: Snippet; buttonType: ButtonType } = $props();
+	let {
+		children,
+		type = 'secondary',
+		onclick = () => {},
+		class: classList
+	}: {
+		children: Snippet;
+		type?: ButtonType;
+		onclick?: () => void;
+		class?: ClassValue | null;
+	} = $props();
 </script>
 
-{#if props.buttonType === 'primary'}
-	<div class={['flex', props.class]}>
-		<button
-			class="bg-primary text-primary-text-light dark:text-primary-text-dark box-border grow cursor-pointer rounded-2xl px-8 py-4 text-2xl font-bold"
-			onclick={props.onclick}
-		>
-			{@render props.children()}
-		</button>
-	</div>
-{:else if props.buttonType === 'secondary'}
-	<TransparentCard>
-		<button
-			class="text-primary cursor-pointer px-8 py-4 text-2xl font-bold"
-			onclick={props.onclick}
-		>
-			{@render props.children()}
-		</button>
-	</TransparentCard>
+{#if type === 'primary'}
+	<button
+		class={[
+			classList,
+			'bg-primary text-primary-text-light dark:text-primary-text-dark ' +
+				'box-border cursor-pointer rounded-2xl px-8 py-4 text-2xl font-bold'
+		]}
+		{onclick}
+	>
+		{@render children()}
+	</button>
+{:else if type === 'secondary'}
+	<GradientBorder.Gradient class={[classList, 'rounded-xl']}>
+		<GradientBorder.BackgroundOverlay class="flex items-center justify-center rounded-xl">
+			<button
+				class={[
+					'text-primary cursor-pointer px-8 py-4 text-2xl font-bold',
+					'bg-background-dark/25 box-border h-full w-full backdrop-blur-md',
+					'rounded-xl'
+				]}
+				{onclick}
+			>
+				{@render children()}
+			</button>
+		</GradientBorder.BackgroundOverlay>
+	</GradientBorder.Gradient>
 {:else}
-	<TransparentCard width={12} height={12} circular={true}>
-		<button class="text-primary-text cursor-pointer p-1" onclick={props.onclick}>
-			{@render props.children()}
-		</button>
-	</TransparentCard>
+	<GradientBorder.Gradient class={[classList, 'rounded-full']}>
+		<GradientBorder.BackgroundOverlay class="flex items-center justify-center rounded-full">
+			<button
+				class={[
+					'text-primary-text box-border h-full w-full cursor-pointer p-2',
+					'bg-background-dark/25 rounded-full backdrop-blur-md'
+				]}
+				{onclick}
+			>
+				{@render children()}
+			</button>
+		</GradientBorder.BackgroundOverlay>
+	</GradientBorder.Gradient>
 {/if}
