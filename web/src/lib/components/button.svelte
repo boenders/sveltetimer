@@ -43,7 +43,7 @@ should be visible at one time to the user.
 				class={[
 					'text-primary cursor-pointer px-8 py-4 text-2xl font-bold',
 					'bg-background-dark/25 box-border h-full w-full backdrop-blur-md',
-					'rounded-xl'
+					'hover:bg-background-secondary-dark/45 rounded-xl'
 				]}
 				{onclick}
 			>
@@ -57,7 +57,8 @@ should be visible at one time to the user.
 			<button
 				class={[
 					'text-primary-text box-border h-full w-full cursor-pointer p-2',
-					'bg-background-dark/25 rounded-full backdrop-blur-md'
+					'bg-background-dark/25 rounded-full backdrop-blur-md',
+					'hover:bg-background-secondary-dark/45'
 				]}
 				{onclick}
 			>

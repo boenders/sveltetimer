@@ -4,20 +4,4 @@
 </script>
 
 <!-- Home page header -->
-<div class="sticky top-0 left-0 flex h-12 w-full items-center justify-between">
-	<h1 class="text-primary-text-dark text-3xl font-bold">
-		{m.app_name()}
-	</h1>
-
-	<Button type="icon-circular">
-		<svg
-			xmlns="http://www.w3.org/2000/svg"
-			viewBox="0 0 448 512"
-			class="fill-primary-text-dark h-6 w-6"
-		>
-			<path
-				d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512l388.6 0c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304l-91.4 0z"
-			/>
-		</svg>
-	</Button>
-</div>
+<div class="sticky top-0 left-0 flex h-12 w-full items-center justify-between"></div>

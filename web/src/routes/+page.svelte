@@ -30,7 +30,6 @@
 	})();
 </script>
 
-<p>Empty page</p>
 <div class="flex flex-col items-center">
 	<h1 class="text-primary-text-dark/55 pt-[25vh] pb-[8vh] text-5xl font-bold tracking-[-0.15rem]">
 		{m.app_name()}

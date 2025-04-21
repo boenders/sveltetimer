@@ -6,6 +6,7 @@
 	let email = $state('');
 	let password = $state('');
 	let errorMessage = $state('');
+	let loginInProcess = $state(false);
 
 	let {
 		opened = $bindable(false)
@@ -39,9 +40,10 @@
 	const login = async () => {
 		const clerk = window.Clerk;
 		// Should display an Error if it fails
-		if (clerk == null || clerk.client == null) return;
+		if (clerk == null || clerk.client == null || loginInProcess) return;
 
 		try {
+			loginInProcess = true;
 			const signInAttempt = await clerk.client.signIn.create({
 				identifier: email,
 				password
@@ -68,6 +70,8 @@
 			) {
 				errorMessage = errorObject.errors[0].message as string;
 			}
+		} finally {
+			loginInProcess = false;
 		}
 	};
 </script>
