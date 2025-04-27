@@ -2,7 +2,7 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import { GradientBorder } from '.';
 
-	const props: HTMLInputAttributes = $props();
+	const { value = $bindable(), ...props }: HTMLInputAttributes = $props();
 	const reducedProps = $derived(() => {
 		const classlessProps = { ...props };
 		delete classlessProps.class;
