@@ -35,7 +35,7 @@
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Portal>
 		<DropdownMenu.Content class="cursor-pointer pt-2">
-			<GradientBorder.Gradient class="rounded-xl p-[1px]">
+			<GradientBorder borderRadius={16}>
 				<div class="bg-background-dark rounded-xl p-2">
 					<DropdownMenu.Item
 						class={[
@@ -68,8 +68,8 @@
 							<p class="pr-8 pl-4">Colorscheme</p>
 							<span class="icon-[fluent--chevron-right-16-filled] text-lg"></span>
 						</DropdownMenu.SubTrigger>
-						<DropdownMenu.SubContent class="cursor-pointer pl-4">
-							<GradientBorder.Gradient class="rounded-xl p-[1px]">
+						<DropdownMenu.SubContent class="cursor-pointer p-4">
+							<GradientBorder borderRadius={16}>
 								<div class="bg-background-dark rounded-xl p-2">
 									<DropdownMenu.RadioGroup class="text-secondary-text-dark">
 										<DropdownMenu.RadioItem
@@ -95,11 +95,11 @@
 										</DropdownMenu.RadioItem>
 									</DropdownMenu.RadioGroup>
 								</div>
-							</GradientBorder.Gradient>
+							</GradientBorder>
 						</DropdownMenu.SubContent>
 					</DropdownMenu.Sub>
 				</div>
-			</GradientBorder.Gradient>
+			</GradientBorder>
 		</DropdownMenu.Content>
 	</DropdownMenu.Portal>
 </DropdownMenu.Root>

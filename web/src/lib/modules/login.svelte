@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { GradientBorder, TextInput } from '$lib/components';
+	import { Button, GradientBorder, TextInput } from '$lib/components';
 	import { m } from '$lib/paraglide/messages';
 
 	let dialog: HTMLDialogElement;
@@ -21,7 +21,6 @@
 	});
 
 	const handleKeydown = (event: KeyboardEvent) => {
-		console.log('Received keydown event');
 		if (event.key === 'Enter' && email.length !== 0 && password.length !== 0) {
 			login();
 		} else if (event.key === 'Escape') {
@@ -79,13 +78,12 @@
 <dialog
 	bind:this={dialog}
 	class="top-4/12 left-[calc(1/24*100%)] w-11/12 origin-center bg-transparent md:left-[calc(50%-12rem)] md:w-96"
-	onkeydown={handleKeydown}
 >
-	<GradientBorder.Gradient class="box-border rounded-2xl">
+	<GradientBorder class="box-border rounded-2xl">
 		<div
 			class={[
-				'bg-background-dark box-border rounded-2xl p-8',
-				'flex flex-col items-center justify-start'
+				'bg-background-dark/75 box-border rounded-2xl p-8',
+				'flex flex-col items-center justify-start backdrop-blur-2xl'
 			]}
 		>
 			<h3 class="text-primary-text-dark self-start pt-2 pb-8 text-2xl font-semibold">
@@ -93,18 +91,14 @@
 			</h3>
 			<p class="text-secondary-text-dark self-start pb-2">{m.email()}</p>
 			<TextInput
-				onchange={(newValue) => {
-					email = newValue.currentTarget.value;
-				}}
+				bind:value={email}
 				type="text"
 				placeholder="your@email.com"
 				onkeydown={handleKeydown}
 			/>
 			<p class="text-secondary-text-dark self-start pt-4 pb-2">{m.password()}</p>
 			<TextInput
-				onchange={(newValue) => {
-					password = newValue.currentTarget.value;
-				}}
+				bind:value={password}
 				onkeydown={handleKeydown}
 				type="password"
 				placeholder="******"
@@ -112,16 +106,19 @@
 			{#if errorMessage.length !== 0}
 				<p class="text-negative pt-4">{errorMessage}</p>
 			{/if}
-			<div class="text-primary-text-dark flex w-full flex-row justify-evenly pt-8 pb-2 text-lg">
-				<button class="cursor-pointer" onclick={close}>{m.cancel()}</button>
-				<button
-					class="cursor-pointer"
+			<div class="text-primary-text-dark flex w-full flex-row justify-evenly pt-8 pb-2">
+				<Button type="no-border" onclick={close}>
+					{m.cancel()}
+				</Button>
+				<Button
+					type="no-border"
 					onclick={login}
 					disabled={email.length === 0 || password.length === 0}
+					loading={true}
 				>
 					{m.confirm()}
-				</button>
+				</Button>
 			</div>
 		</div>
-	</GradientBorder.Gradient>
+	</GradientBorder>
 </dialog>
