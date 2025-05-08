@@ -1,13 +1,17 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
-	import { Button } from '$lib/components';
-	import { Login } from '$lib/modules';
+	import { Button, GradientBorder } from '$lib/components';
+	import { Login, SignUp } from '$lib/modules';
 	import { m } from '$lib/paraglide/messages';
 
 	let loginOpened = $state(false);
+	let signUpOpened = $state(false);
 
-	const gotoGettingStarted = () => {};
+	const gotoGettingStarted = () => {
+		signUpOpened = true;
+		setTimeout(() => (signUpOpened = false), 100);
+	};
 	const gotoLogin = () => {
 		loginOpened = true;
 		setTimeout(() => (loginOpened = false), 100);
@@ -54,3 +58,4 @@
 </div>
 
 <Login bind:opened={loginOpened} />
+<SignUp bind:opened={signUpOpened} />
