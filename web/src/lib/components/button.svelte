@@ -19,6 +19,7 @@ should be visible at one time to the user.
 		type = 'secondary',
 		onclick = () => {},
 		class: classList,
+		large = false,
 		loading = false,
 		disabled = false
 	}: {
@@ -26,6 +27,7 @@ should be visible at one time to the user.
 		type?: ButtonType;
 		onclick?: () => void;
 		class?: ClassValue | null;
+		large?: boolean;
 		loading?: boolean;
 		disabled?: boolean;
 	} = $props();
@@ -47,11 +49,12 @@ should be visible at one time to the user.
 {#if type === 'primary'}
 	<button
 		class={[
-			classList,
 			'text-primary-text-light bg-primary',
 			'dark:text-primary-text-dark',
 			'hover:bg-primary/95',
-			'box-border cursor-pointer rounded-2xl px-8 py-4 text-2xl font-bold'
+			'box-border cursor-pointer rounded-2xl',
+			large ? 'px-8 py-2 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+			classList
 		]}
 		onmousedown={mouseClicked}
 		ontouchstart={touchStarted}
@@ -65,12 +68,14 @@ should be visible at one time to the user.
 		{/if}
 	</button>
 {:else if type === 'secondary'}
-	<GradientBorder class={[classList, 'rounded-xl']}>
+	<GradientBorder class={['rounded-xl']}>
 		<button
 			class={[
-				'text-primary cursor-pointer rounded-xl px-8 py-4 text-2xl font-bold',
+				'text-primary cursor-pointer rounded-xl',
 				'bg-background-dark/25 box-border h-full w-full backdrop-blur-md',
-				'hover:bg-background-secondary-dark/45'
+				'hover:bg-background-secondary-dark/45',
+				large ? 'px-8 py-2 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+				classList
 			]}
 			onmousedown={mouseClicked}
 			ontouchstart={touchStarted}
@@ -85,9 +90,10 @@ should be visible at one time to the user.
 		</button>
 	</GradientBorder>
 {:else if type === 'icon-circular'}
-	<GradientBorder circular={true} class={[classList, 'rounded-full']}>
+	<GradientBorder circular={true} class="rounded-full">
 		<button
 			class={[
+				classList,
 				'text-primary-text box-border h-full w-full cursor-pointer p-2',
 				'bg-background-dark/25 rounded-full backdrop-blur-md',
 				'hover:bg-background-secondary-dark/45'
@@ -104,8 +110,8 @@ should be visible at one time to the user.
 	<button
 		class={[
 			classList,
-			'text-primary-text dark:text-primary-text  box-border flex cursor-pointer items-center',
-			'justify-center px-8 py-4 text-xl font-bold'
+			'text-primary-text-light dark:text-primary-text-dark  box-border flex cursor-pointer items-center',
+			'justify-center px-4 py-2 text-lg font-bold'
 		]}
 		onmousedown={mouseClicked}
 		ontouchstart={touchStarted}

@@ -38,14 +38,14 @@
 	<div class="flex items-center justify-center space-x-8 pt-[2vh]">
 		{#await clerkPromise then loggedIn}
 			{#if loggedIn}
-				<Button type="primary" class="min-w-72" onclick={gotoYourPage}>
+				<Button type="primary" large class="min-w-72" onclick={gotoYourPage}>
 					{m.to_your_page()}
 				</Button>
 			{:else}
-				<Button type="primary" class="min-w-72" onclick={gotoGettingStarted}>
+				<Button type="primary" large class="min-w-72" onclick={gotoGettingStarted}>
 					{m.get_started()}
 				</Button>
-				<Button class="min-w-72" onclick={gotoLogin}>
+				<Button type="secondary" large class="min-w-72" onclick={gotoLogin}>
 					{m.log_in()}
 				</Button>
 			{/if}
