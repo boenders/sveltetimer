@@ -7,6 +7,7 @@
 	let password = $state('');
 	let errorMessage = $state('');
 	let loginInProcess = $state(false);
+	let loginSuccessfull = $state(false);
 
 	let {
 		opened = $bindable(false)
@@ -52,8 +53,11 @@
 				console.log('Sign In successfull');
 				await clerk.setActive({ session: signInAttempt.createdSessionId });
 
-				location.reload();
-				close();
+				loginInProcess = false;
+				loginSuccessfull = true;
+				setTimeout(() => {
+					location.reload();
+				}, 500);
 			} else {
 				// Should display an error to the user.
 				console.error(signInAttempt.status);
@@ -106,17 +110,22 @@
 			{#if errorMessage.length !== 0}
 				<p class="text-negative pt-4">{errorMessage}</p>
 			{/if}
-			<div class="text-primary-text-dark flex w-full flex-row justify-evenly pt-8 pb-2">
-				<Button type="no-border" onclick={close}>
+			<div class="flex w-full flex-row justify-evenly pt-8 pb-2">
+				<Button class="min-w-32" type="tertiary" onclick={close}>
 					{m.cancel()}
 				</Button>
 				<Button
-					type="no-border"
+					type="tertiary"
+					class="min-w-32"
 					onclick={login}
 					disabled={email.length === 0 || password.length === 0}
-					loading={true}
+					loading={loginInProcess}
 				>
-					{m.confirm()}
+					{#if loginSuccessfull}
+						<span class="icon-[ph--check-fat-fill] text-xl"></span>
+					{:else}
+						{m.confirm()}
+					{/if}
 				</Button>
 			</div>
 		</div>

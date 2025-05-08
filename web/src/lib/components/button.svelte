@@ -10,7 +10,7 @@ should be visible at one time to the user.
 	import type { ClassValue } from 'svelte/elements';
 	import { GradientBorder } from '.';
 
-	type ButtonType = 'primary' | 'secondary' | 'icon-circular' | 'no-border';
+	type ButtonType = 'primary' | 'secondary' | 'tertiary' | 'icon-circular' | 'no-border';
 
 	let touched = $state(false);
 
@@ -52,8 +52,8 @@ should be visible at one time to the user.
 			'text-primary-text-light bg-primary',
 			'dark:text-primary-text-dark',
 			'hover:bg-primary/95',
-			'box-border cursor-pointer rounded-2xl',
-			large ? 'px-8 py-2 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+			'box-border flex cursor-pointer items-center justify-center rounded-2xl',
+			large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
 			classList
 		]}
 		onmousedown={mouseClicked}
@@ -62,7 +62,8 @@ should be visible at one time to the user.
 		disabled={disabled || loading}
 	>
 		{#if loading}
-			<span class="loading loading-spinner loading-sm"></span>
+			<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
+			{@render children()}
 		{:else}
 			{@render children()}
 		{/if}
@@ -71,10 +72,10 @@ should be visible at one time to the user.
 	<GradientBorder class={['rounded-xl']}>
 		<button
 			class={[
-				'text-primary cursor-pointer rounded-xl',
+				'text-primary flex cursor-pointer items-center justify-center rounded-xl',
 				'bg-background-dark/25 box-border h-full w-full backdrop-blur-md',
 				'hover:bg-background-secondary-dark/45',
-				large ? 'px-8 py-2 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+				large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
 				classList
 			]}
 			onmousedown={mouseClicked}
@@ -83,7 +84,31 @@ should be visible at one time to the user.
 			disabled={disabled || loading}
 		>
 			{#if loading}
-				<span class="loading loading-spinner loading-sm"></span>
+				<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
+				{@render children()}
+			{:else}
+				{@render children()}
+			{/if}
+		</button>
+	</GradientBorder>
+{:else if type === 'tertiary'}
+	<GradientBorder class={['rounded-xl']}>
+		<button
+			class={[
+				'text-primary-text-dark flex cursor-pointer items-center justify-center rounded-xl',
+				'bg-background-secondary-dark box-border h-full w-full',
+				'hover:bg-background-secondary-dark/45',
+				large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+				classList
+			]}
+			onmousedown={mouseClicked}
+			ontouchstart={touchStarted}
+			onclick={clicked}
+			disabled={disabled || loading}
+		>
+			{#if loading}
+				<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
+				{@render children()}
 			{:else}
 				{@render children()}
 			{/if}
@@ -106,23 +131,4 @@ should be visible at one time to the user.
 			{@render children()}
 		</button>
 	</GradientBorder>
-{:else}
-	<button
-		class={[
-			classList,
-			'text-primary-text-light dark:text-primary-text-dark  box-border flex cursor-pointer items-center',
-			'justify-center px-4 py-2 text-lg font-bold'
-		]}
-		onmousedown={mouseClicked}
-		ontouchstart={touchStarted}
-		onclick={clicked}
-		disabled={disabled || loading}
-	>
-		{#if loading}
-			<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
-			{@render children()}
-		{:else}
-			{@render children()}
-		{/if}
-	</button>
 {/if}
