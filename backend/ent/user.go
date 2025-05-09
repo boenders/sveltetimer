@@ -25,11 +25,11 @@ type User struct {
 	// Workdays holds the value of the "workdays" field.
 	Workdays int `json:"workdays,omitempty"`
 	// AnonymousUser holds the value of the "anonymous_user" field.
-	AnonymousUser bool `json:"anonymous_user,omitempty"`
+	AnonymousUser bool `json:"anonymous_user,omitempty" json:"anonymousUser,omitempty`
 	// TokenPart holds the value of the "token_part" field.
-	TokenPart uuid.UUID `json:"token_part,omitempty"`
+	TokenPart uuid.UUID `json:"tokenPart,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
-	CreatedAt time.Time `json:"created_at,omitempty"`
+	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UserQuery when eager-loading is set.
 	Edges        UserEdges `json:"edges"`

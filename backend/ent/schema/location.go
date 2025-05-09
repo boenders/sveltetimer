@@ -24,7 +24,8 @@ func (Location) Fields() []ent.Field {
 		field.String("color"),
 		field.Bool("public"),
 
-		field.Time("created_at").Default(time.Now),
+		field.Time("created_at").Default(time.Now).
+		StructTag(`json:"-"`),
 	}
 }
 

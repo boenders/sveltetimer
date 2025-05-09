@@ -22,10 +22,13 @@ func (User) Fields() []ent.Field {
 		field.String("worktime"),
 		field.String("breaktime"),
 		field.Int("workdays"),
-		field.Bool("anonymous_user"),
+		field.Bool("anonymous_user").
+			StructTag(`json:"anonymousUser,omitempty`),
 
-		field.UUID("token_part", uuid.UUID{}).Optional(),
-		field.Time("created_at").Default(time.Now),
+		field.UUID("token_part", uuid.UUID{}).Optional().
+			StructTag(`json:"tokenPart,omitempty"`),
+		field.Time("created_at").Default(time.Now).
+			StructTag(`json:"-"`),
 	}
 }
 

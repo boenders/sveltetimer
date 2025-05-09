@@ -1,12 +1,12 @@
 package schema
 
 import (
-  "time"
+	"time"
 
-  "entgo.io/ent"
-  "entgo.io/ent/schema/field"
-  "entgo.io/ent/schema/edge"
-  "github.com/google/uuid"
+	"entgo.io/ent"
+	"entgo.io/ent/schema/edge"
+	"entgo.io/ent/schema/field"
+	"github.com/google/uuid"
 )
 
 // Project holds the schema definition for the Project entity.
@@ -23,7 +23,8 @@ func (Project) Fields() []ent.Field {
     field.String("color"),
     field.String("icon"),
 
-    field.Time("created_at").Default(time.Now),
+    field.Time("created_at").Default(time.Now).
+		StructTag(`json:"-"`),
   }
 }
 

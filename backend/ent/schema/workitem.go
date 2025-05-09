@@ -20,12 +20,14 @@ func (Workitem) Fields() []ent.Field {
 		field.UUID("id", uuid.UUID{}).
 			Default(uuid.New),
 		field.String("day"),
-		field.Int("start_time"),
+		field.Int("start_time").
+			StructTag(`json:"startTime,omitempty"`),
 		field.Int("end_time").
-			Optional(),
+			Optional().
+			StructTag(`json:"endTime,omitempty"`),
 		field.Int("itemtype"),
-
-		field.Time("created_at").Default(time.Now),
+		field.Time("created_at").Default(time.Now).
+			StructTag(`json:"-"`),
 	}
 }
 

@@ -23,13 +23,13 @@ type Workitem struct {
 	// Day holds the value of the "day" field.
 	Day string `json:"day,omitempty"`
 	// StartTime holds the value of the "start_time" field.
-	StartTime int `json:"start_time,omitempty"`
+	StartTime int `json:"startTime,omitempty"`
 	// EndTime holds the value of the "end_time" field.
-	EndTime int `json:"end_time,omitempty"`
+	EndTime int `json:"endTime,omitempty"`
 	// Itemtype holds the value of the "itemtype" field.
 	Itemtype int `json:"itemtype,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
-	CreatedAt time.Time `json:"created_at,omitempty"`
+	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WorkitemQuery when eager-loading is set.
 	Edges        WorkitemEdges `json:"edges"`
