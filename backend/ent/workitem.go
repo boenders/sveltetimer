@@ -27,7 +27,7 @@ type Workitem struct {
 	// EndTime holds the value of the "end_time" field.
 	EndTime int `json:"endTime,omitempty"`
 	// Itemtype holds the value of the "itemtype" field.
-	Itemtype int `json:"itemtype,omitempty"`
+	Itemtype workitem.Itemtype `json:"itemtype,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -76,9 +76,9 @@ func (*Workitem) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case workitem.FieldStartTime, workitem.FieldEndTime, workitem.FieldItemtype:
+		case workitem.FieldStartTime, workitem.FieldEndTime:
 			values[i] = new(sql.NullInt64)
-		case workitem.FieldDay:
+		case workitem.FieldDay, workitem.FieldItemtype:
 			values[i] = new(sql.NullString)
 		case workitem.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -128,10 +128,10 @@ func (w *Workitem) assignValues(columns []string, values []any) error {
 				w.EndTime = int(value.Int64)
 			}
 		case workitem.FieldItemtype:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
+			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field itemtype", values[i])
 			} else if value.Valid {
-				w.Itemtype = int(value.Int64)
+				w.Itemtype = workitem.Itemtype(value.String)
 			}
 		case workitem.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {

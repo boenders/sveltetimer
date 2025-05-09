@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/boeders/svelte-timer-backend/ent"
+	"github.com/boeders/svelte-timer-backend/ent/workitem"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -118,7 +119,7 @@ type workItemModel struct {
 	Day       string
 	StartTime int
 	EndTime   int
-	ItemType  int
+	ItemType  workitem.Itemtype
 	Location  uuid.UUID
 	Project   uuid.UUID
 }

@@ -77,7 +77,7 @@ var (
 		{Name: "day", Type: field.TypeString},
 		{Name: "start_time", Type: field.TypeInt},
 		{Name: "end_time", Type: field.TypeInt, Nullable: true},
-		{Name: "itemtype", Type: field.TypeInt},
+		{Name: "itemtype", Type: field.TypeEnum, Enums: []string{"work", "break"}},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "location", Type: field.TypeUUID},
 		{Name: "project", Type: field.TypeUUID},

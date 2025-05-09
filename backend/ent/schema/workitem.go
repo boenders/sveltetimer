@@ -25,7 +25,8 @@ func (Workitem) Fields() []ent.Field {
 		field.Int("end_time").
 			Optional().
 			StructTag(`json:"endTime,omitempty"`),
-		field.Int("itemtype"),
+		field.Enum("itemtype").
+			Values("work", "break"),
 		field.Time("created_at").Default(time.Now).
 			StructTag(`json:"-"`),
 	}

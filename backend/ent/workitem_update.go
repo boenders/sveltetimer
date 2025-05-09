@@ -94,23 +94,16 @@ func (wu *WorkitemUpdate) ClearEndTime() *WorkitemUpdate {
 }
 
 // SetItemtype sets the "itemtype" field.
-func (wu *WorkitemUpdate) SetItemtype(i int) *WorkitemUpdate {
-	wu.mutation.ResetItemtype()
-	wu.mutation.SetItemtype(i)
+func (wu *WorkitemUpdate) SetItemtype(w workitem.Itemtype) *WorkitemUpdate {
+	wu.mutation.SetItemtype(w)
 	return wu
 }
 
 // SetNillableItemtype sets the "itemtype" field if the given value is not nil.
-func (wu *WorkitemUpdate) SetNillableItemtype(i *int) *WorkitemUpdate {
-	if i != nil {
-		wu.SetItemtype(*i)
+func (wu *WorkitemUpdate) SetNillableItemtype(w *workitem.Itemtype) *WorkitemUpdate {
+	if w != nil {
+		wu.SetItemtype(*w)
 	}
-	return wu
-}
-
-// AddItemtype adds i to the "itemtype" field.
-func (wu *WorkitemUpdate) AddItemtype(i int) *WorkitemUpdate {
-	wu.mutation.AddItemtype(i)
 	return wu
 }
 
@@ -196,6 +189,11 @@ func (wu *WorkitemUpdate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (wu *WorkitemUpdate) check() error {
+	if v, ok := wu.mutation.Itemtype(); ok {
+		if err := workitem.ItemtypeValidator(v); err != nil {
+			return &ValidationError{Name: "itemtype", err: fmt.Errorf(`ent: validator failed for field "Workitem.itemtype": %w`, err)}
+		}
+	}
 	if wu.mutation.ProjectCleared() && len(wu.mutation.ProjectIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Workitem.project"`)
 	}
@@ -236,10 +234,7 @@ func (wu *WorkitemUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		_spec.ClearField(workitem.FieldEndTime, field.TypeInt)
 	}
 	if value, ok := wu.mutation.Itemtype(); ok {
-		_spec.SetField(workitem.FieldItemtype, field.TypeInt, value)
-	}
-	if value, ok := wu.mutation.AddedItemtype(); ok {
-		_spec.AddField(workitem.FieldItemtype, field.TypeInt, value)
+		_spec.SetField(workitem.FieldItemtype, field.TypeEnum, value)
 	}
 	if value, ok := wu.mutation.CreatedAt(); ok {
 		_spec.SetField(workitem.FieldCreatedAt, field.TypeTime, value)
@@ -385,23 +380,16 @@ func (wuo *WorkitemUpdateOne) ClearEndTime() *WorkitemUpdateOne {
 }
 
 // SetItemtype sets the "itemtype" field.
-func (wuo *WorkitemUpdateOne) SetItemtype(i int) *WorkitemUpdateOne {
-	wuo.mutation.ResetItemtype()
-	wuo.mutation.SetItemtype(i)
+func (wuo *WorkitemUpdateOne) SetItemtype(w workitem.Itemtype) *WorkitemUpdateOne {
+	wuo.mutation.SetItemtype(w)
 	return wuo
 }
 
 // SetNillableItemtype sets the "itemtype" field if the given value is not nil.
-func (wuo *WorkitemUpdateOne) SetNillableItemtype(i *int) *WorkitemUpdateOne {
-	if i != nil {
-		wuo.SetItemtype(*i)
+func (wuo *WorkitemUpdateOne) SetNillableItemtype(w *workitem.Itemtype) *WorkitemUpdateOne {
+	if w != nil {
+		wuo.SetItemtype(*w)
 	}
-	return wuo
-}
-
-// AddItemtype adds i to the "itemtype" field.
-func (wuo *WorkitemUpdateOne) AddItemtype(i int) *WorkitemUpdateOne {
-	wuo.mutation.AddItemtype(i)
 	return wuo
 }
 
@@ -500,6 +488,11 @@ func (wuo *WorkitemUpdateOne) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (wuo *WorkitemUpdateOne) check() error {
+	if v, ok := wuo.mutation.Itemtype(); ok {
+		if err := workitem.ItemtypeValidator(v); err != nil {
+			return &ValidationError{Name: "itemtype", err: fmt.Errorf(`ent: validator failed for field "Workitem.itemtype": %w`, err)}
+		}
+	}
 	if wuo.mutation.ProjectCleared() && len(wuo.mutation.ProjectIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Workitem.project"`)
 	}
@@ -557,10 +550,7 @@ func (wuo *WorkitemUpdateOne) sqlSave(ctx context.Context) (_node *Workitem, err
 		_spec.ClearField(workitem.FieldEndTime, field.TypeInt)
 	}
 	if value, ok := wuo.mutation.Itemtype(); ok {
-		_spec.SetField(workitem.FieldItemtype, field.TypeInt, value)
-	}
-	if value, ok := wuo.mutation.AddedItemtype(); ok {
-		_spec.AddField(workitem.FieldItemtype, field.TypeInt, value)
+		_spec.SetField(workitem.FieldItemtype, field.TypeEnum, value)
 	}
 	if value, ok := wuo.mutation.CreatedAt(); ok {
 		_spec.SetField(workitem.FieldCreatedAt, field.TypeTime, value)

@@ -50,8 +50,8 @@ func (wc *WorkitemCreate) SetNillableEndTime(i *int) *WorkitemCreate {
 }
 
 // SetItemtype sets the "itemtype" field.
-func (wc *WorkitemCreate) SetItemtype(i int) *WorkitemCreate {
-	wc.mutation.SetItemtype(i)
+func (wc *WorkitemCreate) SetItemtype(w workitem.Itemtype) *WorkitemCreate {
+	wc.mutation.SetItemtype(w)
 	return wc
 }
 
@@ -161,6 +161,11 @@ func (wc *WorkitemCreate) check() error {
 	if _, ok := wc.mutation.Itemtype(); !ok {
 		return &ValidationError{Name: "itemtype", err: errors.New(`ent: missing required field "Workitem.itemtype"`)}
 	}
+	if v, ok := wc.mutation.Itemtype(); ok {
+		if err := workitem.ItemtypeValidator(v); err != nil {
+			return &ValidationError{Name: "itemtype", err: fmt.Errorf(`ent: validator failed for field "Workitem.itemtype": %w`, err)}
+		}
+	}
 	if _, ok := wc.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Workitem.created_at"`)}
 	}
@@ -218,7 +223,7 @@ func (wc *WorkitemCreate) createSpec() (*Workitem, *sqlgraph.CreateSpec) {
 		_node.EndTime = value
 	}
 	if value, ok := wc.mutation.Itemtype(); ok {
-		_spec.SetField(workitem.FieldItemtype, field.TypeInt, value)
+		_spec.SetField(workitem.FieldItemtype, field.TypeEnum, value)
 		_node.Itemtype = value
 	}
 	if value, ok := wc.mutation.CreatedAt(); ok {

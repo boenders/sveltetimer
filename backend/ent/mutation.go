@@ -2227,8 +2227,7 @@ type WorkitemMutation struct {
 	addstart_time   *int
 	end_time        *int
 	addend_time     *int
-	itemtype        *int
-	additemtype     *int
+	itemtype        *workitem.Itemtype
 	created_at      *time.Time
 	clearedFields   map[string]struct{}
 	project         *uuid.UUID
@@ -2507,13 +2506,12 @@ func (m *WorkitemMutation) ResetEndTime() {
 }
 
 // SetItemtype sets the "itemtype" field.
-func (m *WorkitemMutation) SetItemtype(i int) {
-	m.itemtype = &i
-	m.additemtype = nil
+func (m *WorkitemMutation) SetItemtype(w workitem.Itemtype) {
+	m.itemtype = &w
 }
 
 // Itemtype returns the value of the "itemtype" field in the mutation.
-func (m *WorkitemMutation) Itemtype() (r int, exists bool) {
+func (m *WorkitemMutation) Itemtype() (r workitem.Itemtype, exists bool) {
 	v := m.itemtype
 	if v == nil {
 		return
@@ -2524,7 +2522,7 @@ func (m *WorkitemMutation) Itemtype() (r int, exists bool) {
 // OldItemtype returns the old "itemtype" field's value of the Workitem entity.
 // If the Workitem object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WorkitemMutation) OldItemtype(ctx context.Context) (v int, err error) {
+func (m *WorkitemMutation) OldItemtype(ctx context.Context) (v workitem.Itemtype, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldItemtype is only allowed on UpdateOne operations")
 	}
@@ -2538,28 +2536,9 @@ func (m *WorkitemMutation) OldItemtype(ctx context.Context) (v int, err error) {
 	return oldValue.Itemtype, nil
 }
 
-// AddItemtype adds i to the "itemtype" field.
-func (m *WorkitemMutation) AddItemtype(i int) {
-	if m.additemtype != nil {
-		*m.additemtype += i
-	} else {
-		m.additemtype = &i
-	}
-}
-
-// AddedItemtype returns the value that was added to the "itemtype" field in this mutation.
-func (m *WorkitemMutation) AddedItemtype() (r int, exists bool) {
-	v := m.additemtype
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
 // ResetItemtype resets all changes to the "itemtype" field.
 func (m *WorkitemMutation) ResetItemtype() {
 	m.itemtype = nil
-	m.additemtype = nil
 }
 
 // SetCreatedAt sets the "created_at" field.
@@ -2794,7 +2773,7 @@ func (m *WorkitemMutation) SetField(name string, value ent.Value) error {
 		m.SetEndTime(v)
 		return nil
 	case workitem.FieldItemtype:
-		v, ok := value.(int)
+		v, ok := value.(workitem.Itemtype)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -2821,9 +2800,6 @@ func (m *WorkitemMutation) AddedFields() []string {
 	if m.addend_time != nil {
 		fields = append(fields, workitem.FieldEndTime)
 	}
-	if m.additemtype != nil {
-		fields = append(fields, workitem.FieldItemtype)
-	}
 	return fields
 }
 
@@ -2836,8 +2812,6 @@ func (m *WorkitemMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedStartTime()
 	case workitem.FieldEndTime:
 		return m.AddedEndTime()
-	case workitem.FieldItemtype:
-		return m.AddedItemtype()
 	}
 	return nil, false
 }
@@ -2860,13 +2834,6 @@ func (m *WorkitemMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddEndTime(v)
-		return nil
-	case workitem.FieldItemtype:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddItemtype(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Workitem numeric field %s", name)

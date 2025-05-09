@@ -3,6 +3,7 @@
 package workitem
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -85,6 +86,29 @@ var (
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
+
+// Itemtype defines the type for the "itemtype" enum field.
+type Itemtype string
+
+// Itemtype values.
+const (
+	ItemtypeWork  Itemtype = "work"
+	ItemtypeBreak Itemtype = "break"
+)
+
+func (i Itemtype) String() string {
+	return string(i)
+}
+
+// ItemtypeValidator is a validator for the "itemtype" field enum values. It is called by the builders before save.
+func ItemtypeValidator(i Itemtype) error {
+	switch i {
+	case ItemtypeWork, ItemtypeBreak:
+		return nil
+	default:
+		return fmt.Errorf("workitem: invalid enum value for itemtype field: %q", i)
+	}
+}
 
 // OrderOption defines the ordering options for the Workitem queries.
 type OrderOption func(*sql.Selector)

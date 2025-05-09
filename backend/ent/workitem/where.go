@@ -71,11 +71,6 @@ func EndTime(v int) predicate.Workitem {
 	return predicate.Workitem(sql.FieldEQ(FieldEndTime, v))
 }
 
-// Itemtype applies equality check predicate on the "itemtype" field. It's identical to ItemtypeEQ.
-func Itemtype(v int) predicate.Workitem {
-	return predicate.Workitem(sql.FieldEQ(FieldItemtype, v))
-}
-
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.Workitem {
 	return predicate.Workitem(sql.FieldEQ(FieldCreatedAt, v))
@@ -237,43 +232,23 @@ func EndTimeNotNil() predicate.Workitem {
 }
 
 // ItemtypeEQ applies the EQ predicate on the "itemtype" field.
-func ItemtypeEQ(v int) predicate.Workitem {
+func ItemtypeEQ(v Itemtype) predicate.Workitem {
 	return predicate.Workitem(sql.FieldEQ(FieldItemtype, v))
 }
 
 // ItemtypeNEQ applies the NEQ predicate on the "itemtype" field.
-func ItemtypeNEQ(v int) predicate.Workitem {
+func ItemtypeNEQ(v Itemtype) predicate.Workitem {
 	return predicate.Workitem(sql.FieldNEQ(FieldItemtype, v))
 }
 
 // ItemtypeIn applies the In predicate on the "itemtype" field.
-func ItemtypeIn(vs ...int) predicate.Workitem {
+func ItemtypeIn(vs ...Itemtype) predicate.Workitem {
 	return predicate.Workitem(sql.FieldIn(FieldItemtype, vs...))
 }
 
 // ItemtypeNotIn applies the NotIn predicate on the "itemtype" field.
-func ItemtypeNotIn(vs ...int) predicate.Workitem {
+func ItemtypeNotIn(vs ...Itemtype) predicate.Workitem {
 	return predicate.Workitem(sql.FieldNotIn(FieldItemtype, vs...))
-}
-
-// ItemtypeGT applies the GT predicate on the "itemtype" field.
-func ItemtypeGT(v int) predicate.Workitem {
-	return predicate.Workitem(sql.FieldGT(FieldItemtype, v))
-}
-
-// ItemtypeGTE applies the GTE predicate on the "itemtype" field.
-func ItemtypeGTE(v int) predicate.Workitem {
-	return predicate.Workitem(sql.FieldGTE(FieldItemtype, v))
-}
-
-// ItemtypeLT applies the LT predicate on the "itemtype" field.
-func ItemtypeLT(v int) predicate.Workitem {
-	return predicate.Workitem(sql.FieldLT(FieldItemtype, v))
-}
-
-// ItemtypeLTE applies the LTE predicate on the "itemtype" field.
-func ItemtypeLTE(v int) predicate.Workitem {
-	return predicate.Workitem(sql.FieldLTE(FieldItemtype, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
