@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -31,7 +32,7 @@ type Location struct {
 	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the LocationQuery when eager-loading is set.
-	Edges        LocationEdges `json:"edges"`
+	Edges        LocationEdges `json:"-"`
 	owner        *uuid.UUID
 	selectValues sql.SelectValues
 }
@@ -202,6 +203,18 @@ func (l *Location) String() string {
 	builder.WriteString(l.CreatedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
+}
+
+// MarshalJSON implements the json.Marshaler interface.
+func (l *Location) MarshalJSON() ([]byte, error) {
+	type Alias Location
+	return json.Marshal(&struct {
+		*Alias
+		LocationEdges
+	}{
+		Alias:         (*Alias)(l),
+		LocationEdges: l.Edges,
+	})
 }
 
 // Locations is a parsable slice of Location.

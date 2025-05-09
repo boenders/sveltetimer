@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -29,7 +30,7 @@ type Project struct {
 	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ProjectQuery when eager-loading is set.
-	Edges        ProjectEdges `json:"edges"`
+	Edges        ProjectEdges `json:"-"`
 	owner        *uuid.UUID
 	selectValues sql.SelectValues
 }
@@ -189,6 +190,18 @@ func (pr *Project) String() string {
 	builder.WriteString(pr.CreatedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
+}
+
+// MarshalJSON implements the json.Marshaler interface.
+func (pr *Project) MarshalJSON() ([]byte, error) {
+	type Alias Project
+	return json.Marshal(&struct {
+		*Alias
+		ProjectEdges
+	}{
+		Alias:        (*Alias)(pr),
+		ProjectEdges: pr.Edges,
+	})
 }
 
 // Projects is a parsable slice of Project.

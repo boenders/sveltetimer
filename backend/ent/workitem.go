@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -32,7 +33,7 @@ type Workitem struct {
 	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WorkitemQuery when eager-loading is set.
-	Edges        WorkitemEdges `json:"edges"`
+	Edges        WorkitemEdges `json:"-"`
 	location     *uuid.UUID
 	project      *uuid.UUID
 	selectValues sql.SelectValues
@@ -215,6 +216,18 @@ func (w *Workitem) String() string {
 	builder.WriteString(w.CreatedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
+}
+
+// MarshalJSON implements the json.Marshaler interface.
+func (w *Workitem) MarshalJSON() ([]byte, error) {
+	type Alias Workitem
+	return json.Marshal(&struct {
+		*Alias
+		WorkitemEdges
+	}{
+		Alias:         (*Alias)(w),
+		WorkitemEdges: w.Edges,
+	})
 }
 
 // Workitems is a parsable slice of Workitem.
