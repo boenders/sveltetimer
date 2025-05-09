@@ -7,13 +7,17 @@
 		class: classList,
 		borderWidth = 2,
 		borderRadius = 16,
-		circular = false
+		circular = false,
+		accentColor = '--color-background-secondary-dark',
+		baseColor = '--color-neutral-gray'
 	}: {
 		children: Snippet;
 		class?: ClassValue | null;
 		borderWidth?: number;
 		borderRadius?: number;
 		circular?: boolean;
+		accentColor?: string;
+		baseColor?: string;
 	} = $props();
 </script>
 
@@ -22,6 +26,8 @@
 		class={['bg-gradient', circular ? 'circular-stencil' : 'rounded-stencil']}
 		style:--border-width={`${borderWidth}px`}
 		style:--corner-radius={`${borderRadius}px`}
+		style:--accent-color={`var(${accentColor})`}
+		style:--base-color={`var(${baseColor})`}
 	></div>
 	{@render children()}
 </div>
@@ -29,12 +35,12 @@
 <style lang="scss">
 	.bg-gradient {
 		background-image: conic-gradient(
-			var(--color-background-secondary-dark) 0deg,
-			var(--color-neutral-gray) 60deg,
-			var(--color-background-secondary-dark) 110deg,
-			var(--color-background-secondary-dark) 180deg,
-			var(--color-neutral-gray) 245deg,
-			var(--color-background-secondary-dark) 285deg
+			var(--accent-color) 0deg,
+			var(--base-color) 60deg,
+			var(--accent-color) 110deg,
+			var(--accent-color) 180deg,
+			var(--base-color) 245deg,
+			var(--accent-color) 285deg
 		);
 		background-size: cover;
 	}
