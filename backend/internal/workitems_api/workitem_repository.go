@@ -33,7 +33,7 @@ func (r workitemRepositoryImpl) createWorkItem(ctx context.Context, workitem wor
 		Save(ctx)
 }
 
-func (r workitemRepositoryImpl) getWorkItems(ctx context.Context, userid uuid.UUID, start int, count int) ([]*ent.Workitem, error) {
+func (r workitemRepositoryImpl) getWorkItems(ctx context.Context, userid string, start int, count int) ([]*ent.Workitem, error) {
 	return r.entClient.Workitem.Query().
 		Where(workitem.HasProjectWith(project.HasOwnerWith(user.ID(userid)))).
 		Offset(start).

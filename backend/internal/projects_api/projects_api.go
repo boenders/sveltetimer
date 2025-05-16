@@ -24,11 +24,7 @@ type projectsApi struct {
 }
 
 func (p projectsApi) getProjects(c *fiber.Ctx) error {
-	userid, err := uuid.Parse(c.Params("userid"))
-	if err != nil {
-		log.Println("Could not parse userid to uuid", c.Params("userid"), err)
-		return err
-	}
+	userid := c.Params("userid")
 	projects, err := p.repository.getProjects(c.Context(), userid)
 	if err != nil {
 		log.Println("Could not retrieve projects from database for user", c.Params("userid"), err)
@@ -108,12 +104,12 @@ type projectModel struct {
 	Name  string    `json:"name,omitempty"`
 	Color string    `json:"color,omitempty"`
 	Icon  string    `json:"icon,omitempty"`
-	Owner uuid.UUID `json:"owner,omitempty"`
+	Owner string    `json:"owner,omitempty"`
 }
 
 type projectRepository interface {
 	createProject(ctx context.Context, project projectModel) (*ent.Project, error)
-	getProjects(ctx context.Context, userid uuid.UUID) ([]*ent.Project, error)
+	getProjects(ctx context.Context, userid string) ([]*ent.Project, error)
 	getProject(ctx context.Context, projectid uuid.UUID) (*ent.Project, error)
 	modifyProject(ctx context.Context, project projectModel) (*ent.Project, error)
 	deleteProject(ctx context.Context, projectid uuid.UUID) error
