@@ -62,9 +62,13 @@ func main() {
 	usersGroup := baseGroup.Group("/users")
 	projectsGroup := usersGroup.Group("/:userid/projects")
 	workItemsGroup := usersGroup.Group("/:userid/workitems")
-	usersapi.New(usersGroup, usersapi.NewRepository(client))
+	usersRepository := usersapi.NewRepository((client))
+	usersapi.New(usersGroup, usersRepository)
 	projectsapi.New(projectsGroup, projectsapi.NewRepository(client))
 	workitemsapi.New(workItemsGroup, workitemsapi.NewRepository(client))
+
+	webhookGroup := app.Group("/api/v1/webhooks")
+	usersapi.NewWebhooksApi(webhookGroup, usersRepository)
 
 	app.Listen(":8080")
 }

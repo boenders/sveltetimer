@@ -9,7 +9,6 @@ import (
 	"github.com/clerk/clerk-sdk-go/v2"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/google/uuid"
 )
 
 func New(r fiber.Router, repository userRepository) usersApi {
@@ -26,13 +25,16 @@ type usersApi struct {
 }
 
 func (u usersApi) createUser(c *fiber.Ctx) error {
-	user := userModel{}
+	type newUser struct {
+		ID string
+	}
+	user := newUser{}
 	if err := c.BodyParser(&user); err != nil {
 		log.Println("Could not parse user", user, err)
 		return err
 	}
 
-	userEntity, err := u.repository.createUser(c.Context(), user)
+	userEntity, err := u.repository.createUser(c.Context(), user.ID)
 	if err != nil {
 		log.Println("Could not create net user", user, err)
 	}
@@ -43,11 +45,7 @@ func (u usersApi) getUser(c *fiber.Ctx) error {
 	_, ok := clerk.SessionClaimsFromContext(c.Context())
 	log.Printf("Current clerk context %v\n", ok)
 
-	userid, err := uuid.Parse(c.Params("userid"))
-	if err != nil {
-		log.Println("Could not parse userid to uuid", c.Params("userid"), err)
-		return err
-	}
+	userid := c.Params("userid")
 	user, err := u.repository.getUser(c.Context(), userid)
 	if err != nil {
 		log.Println("Could not retrieve user by id", userid, err)
@@ -57,11 +55,7 @@ func (u usersApi) getUser(c *fiber.Ctx) error {
 }
 
 func (u usersApi) modifyUser(c *fiber.Ctx) error {
-	userid, err := uuid.Parse(c.Params("userid"))
-	if err != nil {
-		log.Println("Could not parse userid to uuid", c.Params("userid"), err)
-		return err
-	}
+	userid := c.Params("userid")
 	user := userModel{}
 	if err := c.BodyParser(&user); err != nil {
 		log.Println("Could not parse user", userid, err)
@@ -77,12 +71,8 @@ func (u usersApi) modifyUser(c *fiber.Ctx) error {
 }
 
 func (u usersApi) deleteUser(c *fiber.Ctx) error {
-	userid, err := uuid.Parse(c.Params("userid"))
-	if err != nil {
-		log.Println("Could not parse userid to uuid", c.Params("userid"), err)
-		return err
-	}
-	if err = u.repository.deleteUser(c.Context(), userid); err != nil {
+	userid := c.Params("userid")
+	if err := u.repository.deleteUser(c.Context(), userid); err != nil {
 		log.Println("Could not delete user", userid, err)
 		return err
 	}
@@ -90,14 +80,14 @@ func (u usersApi) deleteUser(c *fiber.Ctx) error {
 }
 
 type userRepository interface {
-	createUser(ctx context.Context, user userModel) (*ent.User, error)
-	getUser(ctx context.Context, userid uuid.UUID) (*ent.User, error)
+	createUser(ctx context.Context, userid string) (*ent.User, error)
+	getUser(ctx context.Context, userid string) (*ent.User, error)
 	modifyUser(ctx context.Context, user userModel) (*ent.User, error)
-	deleteUser(ctx context.Context, userid uuid.UUID) error
+	deleteUser(ctx context.Context, userid string) error
 }
 
 type userModel struct {
-	ID            uuid.UUID
+	ID            string
 	Worktime      string
 	Breaktime     string
 	Workdays      int

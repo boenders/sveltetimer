@@ -2,12 +2,15 @@ package usersapi
 
 import (
 	"context"
+	"log"
 
 	"github.com/boeders/svelte-timer-backend/ent"
-	"github.com/google/uuid"
 )
 
-func NewRepository(client *ent.Client) userRepository {
+func NewRepository(client *ent.Client) interface {
+	userRepository
+	verifiableUserRepository
+} {
 	return userRepositoryImpl{client}
 }
 
@@ -15,17 +18,85 @@ type userRepositoryImpl struct {
 	entClient *ent.Client
 }
 
-func (r userRepositoryImpl) createUser(ctx context.Context, user userModel) (*ent.User, error) {
-	return r.entClient.User.
+func (r userRepositoryImpl) createUser(ctx context.Context, userid string) (*ent.User, error) {
+	transaction, err := r.entClient.Tx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	client := transaction.Client()
+
+	log.Println("Beginning user creation transaction")
+
+	_, err = client.User.
 		Create().
-		SetWorktime(user.Worktime).
-		SetBreaktime(user.Breaktime).
-		SetWorkdays(user.Workdays).
-		SetAnonymousUser(user.AnonymousUser).
+		SetID(userid).
+		SetWorktime("08:00").
+		SetBreaktime("00:30").
+		SetWorkdays(5).
+		SetAnonymousUser(true).
 		Save(ctx)
+
+	if err != nil {
+		transaction.Rollback()
+		return nil, err
+	}
+
+	log.Println("Created initial user")
+
+	project, err := client.Project.Create().
+		SetName("Default").
+		SetColor("550000").
+		SetIcon("work.suitcase").
+		SetOwnerID(userid).
+		Save(ctx)
+
+	if err != nil {
+		transaction.Rollback()
+		return nil, err
+	}
+
+	log.Println("Created initial project")
+
+	location, err := client.Location.Create().
+		SetName("Office").
+		SetColor("550000").
+		SetIcon("building.office").
+		SetPublic(false).
+		SetOwnerID(userid).
+		Save(ctx)
+
+	if err != nil {
+		transaction.Rollback()
+		return nil, err
+	}
+
+	log.Println("Created initial location")
+
+	user, err := client.User.UpdateOneID(userid).
+		SetCurrentProject(project).
+		SetCurrentLocation(location).
+		Save(ctx)
+
+	if err != nil {
+		transaction.Rollback()
+		return nil, err
+	}
+
+	log.Println("Completed user creation")
+
+	err = transaction.Commit()
+	if err != nil {
+		return nil, err
+	}
+	return user, nil
 }
 
-func (r userRepositoryImpl) getUser(ctx context.Context, userid uuid.UUID) (*ent.User, error) {
+func (r userRepositoryImpl) verifyUser(ctx context.Context, userid string) error {
+	_, err := r.entClient.User.UpdateOneID(userid).SetAnonymousUser(false).Save(ctx)
+	return err
+}
+
+func (r userRepositoryImpl) getUser(ctx context.Context, userid string) (*ent.User, error) {
 	return r.entClient.User.Get(ctx, userid)
 }
 
@@ -43,6 +114,6 @@ func (r userRepositoryImpl) modifyUser(ctx context.Context, user userModel) (*en
 	return updateBuilder.Save(ctx)
 }
 
-func (r userRepositoryImpl) deleteUser(ctx context.Context, userid uuid.UUID) error {
+func (r userRepositoryImpl) deleteUser(ctx context.Context, userid string) error {
 	return r.entClient.User.DeleteOneID(userid).Exec(ctx)
 }

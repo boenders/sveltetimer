@@ -26,11 +26,7 @@ type workItemsApi struct {
 }
 
 func (w workItemsApi) getWorkItems(c *fiber.Ctx) error {
-	userid, err := uuid.Parse(c.Params("userid"))
-	if err != nil {
-		log.Println("Could not parse userid to uuid", c.Params("userid"), err)
-		return err
-	}
+	userid := c.Params("userid")
 	startindex, err := strconv.Atoi(c.Query("startindex", "0"))
 	if err != nil {
 		log.Println("Could not parse startindex to int", c.Query("startindex"))
@@ -108,7 +104,7 @@ func (w workItemsApi) deleteWorkItem(c *fiber.Ctx) error {
 
 type workitemRepository interface {
 	createWorkItem(ctx context.Context, workitem workItemModel) (*ent.Workitem, error)
-	getWorkItems(ctx context.Context, userid uuid.UUID, start int, count int) ([]*ent.Workitem, error)
+	getWorkItems(ctx context.Context, userid string, start int, count int) ([]*ent.Workitem, error)
 	getWorkItem(ctx context.Context, workitemid uuid.UUID) (*ent.Workitem, error)
 	modifyWorkItem(ctx context.Context, workitem workItemModel) (*ent.Workitem, error)
 	deleteWorkItem(ctx context.Context, workitemid uuid.UUID) error

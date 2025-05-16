@@ -26,7 +26,7 @@ func (r projectRepositoryImpl) createProject(ctx context.Context, project projec
 		SetOwnerID(project.Owner).
 		Save(ctx)
 }
-func (r projectRepositoryImpl) getProjects(ctx context.Context, userid uuid.UUID) ([]*ent.Project, error) {
+func (r projectRepositoryImpl) getProjects(ctx context.Context, userid string) ([]*ent.Project, error) {
 	return r.entClient.Project.Query().
 		Where(project.HasOwnerWith(user.ID(userid))).
 		All(ctx)
