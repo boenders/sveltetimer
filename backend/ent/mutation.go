@@ -49,7 +49,7 @@ type LocationMutation struct {
 	workitems        map[uuid.UUID]struct{}
 	removedworkitems map[uuid.UUID]struct{}
 	clearedworkitems bool
-	owner            *uuid.UUID
+	owner            *string
 	clearedowner     bool
 	done             bool
 	oldValue         func(context.Context) (*Location, error)
@@ -395,7 +395,7 @@ func (m *LocationMutation) ResetWorkitems() {
 }
 
 // SetOwnerID sets the "owner" edge to the User entity by id.
-func (m *LocationMutation) SetOwnerID(id uuid.UUID) {
+func (m *LocationMutation) SetOwnerID(id string) {
 	m.owner = &id
 }
 
@@ -410,7 +410,7 @@ func (m *LocationMutation) OwnerCleared() bool {
 }
 
 // OwnerID returns the "owner" edge ID in the mutation.
-func (m *LocationMutation) OwnerID() (id uuid.UUID, exists bool) {
+func (m *LocationMutation) OwnerID() (id string, exists bool) {
 	if m.owner != nil {
 		return *m.owner, true
 	}
@@ -420,7 +420,7 @@ func (m *LocationMutation) OwnerID() (id uuid.UUID, exists bool) {
 // OwnerIDs returns the "owner" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // OwnerID instead. It exists only for internal usage by the builders.
-func (m *LocationMutation) OwnerIDs() (ids []uuid.UUID) {
+func (m *LocationMutation) OwnerIDs() (ids []string) {
 	if id := m.owner; id != nil {
 		ids = append(ids, *id)
 	}
@@ -748,7 +748,7 @@ type ProjectMutation struct {
 	workitems        map[uuid.UUID]struct{}
 	removedworkitems map[uuid.UUID]struct{}
 	clearedworkitems bool
-	owner            *uuid.UUID
+	owner            *string
 	clearedowner     bool
 	done             bool
 	oldValue         func(context.Context) (*Project, error)
@@ -1058,7 +1058,7 @@ func (m *ProjectMutation) ResetWorkitems() {
 }
 
 // SetOwnerID sets the "owner" edge to the User entity by id.
-func (m *ProjectMutation) SetOwnerID(id uuid.UUID) {
+func (m *ProjectMutation) SetOwnerID(id string) {
 	m.owner = &id
 }
 
@@ -1073,7 +1073,7 @@ func (m *ProjectMutation) OwnerCleared() bool {
 }
 
 // OwnerID returns the "owner" edge ID in the mutation.
-func (m *ProjectMutation) OwnerID() (id uuid.UUID, exists bool) {
+func (m *ProjectMutation) OwnerID() (id string, exists bool) {
 	if m.owner != nil {
 		return *m.owner, true
 	}
@@ -1083,7 +1083,7 @@ func (m *ProjectMutation) OwnerID() (id uuid.UUID, exists bool) {
 // OwnerIDs returns the "owner" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // OwnerID instead. It exists only for internal usage by the builders.
-func (m *ProjectMutation) OwnerIDs() (ids []uuid.UUID) {
+func (m *ProjectMutation) OwnerIDs() (ids []string) {
 	if id := m.owner; id != nil {
 		ids = append(ids, *id)
 	}
@@ -1383,26 +1383,30 @@ func (m *ProjectMutation) ResetEdge(name string) error {
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *uuid.UUID
-	worktime         *string
-	breaktime        *string
-	workdays         *int
-	addworkdays      *int
-	anonymous_user   *bool
-	token_part       *uuid.UUID
-	created_at       *time.Time
-	clearedFields    map[string]struct{}
-	projects         map[uuid.UUID]struct{}
-	removedprojects  map[uuid.UUID]struct{}
-	clearedprojects  bool
-	locations        map[uuid.UUID]struct{}
-	removedlocations map[uuid.UUID]struct{}
-	clearedlocations bool
-	done             bool
-	oldValue         func(context.Context) (*User, error)
-	predicates       []predicate.User
+	op                      Op
+	typ                     string
+	id                      *string
+	worktime                *string
+	breaktime               *string
+	workdays                *int
+	addworkdays             *int
+	anonymous_user          *bool
+	token_part              *uuid.UUID
+	created_at              *time.Time
+	clearedFields           map[string]struct{}
+	projects                map[uuid.UUID]struct{}
+	removedprojects         map[uuid.UUID]struct{}
+	clearedprojects         bool
+	current_project         *uuid.UUID
+	clearedcurrent_project  bool
+	locations               map[uuid.UUID]struct{}
+	removedlocations        map[uuid.UUID]struct{}
+	clearedlocations        bool
+	current_location        *uuid.UUID
+	clearedcurrent_location bool
+	done                    bool
+	oldValue                func(context.Context) (*User, error)
+	predicates              []predicate.User
 }
 
 var _ ent.Mutation = (*UserMutation)(nil)
@@ -1425,7 +1429,7 @@ func newUserMutation(c config, op Op, opts ...userOption) *UserMutation {
 }
 
 // withUserID sets the ID field of the mutation.
-func withUserID(id uuid.UUID) userOption {
+func withUserID(id string) userOption {
 	return func(m *UserMutation) {
 		var (
 			err   error
@@ -1477,13 +1481,13 @@ func (m UserMutation) Tx() (*Tx, error) {
 
 // SetID sets the value of the id field. Note that this
 // operation is only accepted on creation of User entities.
-func (m *UserMutation) SetID(id uuid.UUID) {
+func (m *UserMutation) SetID(id string) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *UserMutation) ID() (id uuid.UUID, exists bool) {
+func (m *UserMutation) ID() (id string, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -1494,12 +1498,12 @@ func (m *UserMutation) ID() (id uuid.UUID, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *UserMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+func (m *UserMutation) IDs(ctx context.Context) ([]string, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []uuid.UUID{id}, nil
+			return []string{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
@@ -1812,6 +1816,45 @@ func (m *UserMutation) ResetProjects() {
 	m.removedprojects = nil
 }
 
+// SetCurrentProjectID sets the "current_project" edge to the Project entity by id.
+func (m *UserMutation) SetCurrentProjectID(id uuid.UUID) {
+	m.current_project = &id
+}
+
+// ClearCurrentProject clears the "current_project" edge to the Project entity.
+func (m *UserMutation) ClearCurrentProject() {
+	m.clearedcurrent_project = true
+}
+
+// CurrentProjectCleared reports if the "current_project" edge to the Project entity was cleared.
+func (m *UserMutation) CurrentProjectCleared() bool {
+	return m.clearedcurrent_project
+}
+
+// CurrentProjectID returns the "current_project" edge ID in the mutation.
+func (m *UserMutation) CurrentProjectID() (id uuid.UUID, exists bool) {
+	if m.current_project != nil {
+		return *m.current_project, true
+	}
+	return
+}
+
+// CurrentProjectIDs returns the "current_project" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CurrentProjectID instead. It exists only for internal usage by the builders.
+func (m *UserMutation) CurrentProjectIDs() (ids []uuid.UUID) {
+	if id := m.current_project; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCurrentProject resets all changes to the "current_project" edge.
+func (m *UserMutation) ResetCurrentProject() {
+	m.current_project = nil
+	m.clearedcurrent_project = false
+}
+
 // AddLocationIDs adds the "locations" edge to the Location entity by ids.
 func (m *UserMutation) AddLocationIDs(ids ...uuid.UUID) {
 	if m.locations == nil {
@@ -1864,6 +1907,45 @@ func (m *UserMutation) ResetLocations() {
 	m.locations = nil
 	m.clearedlocations = false
 	m.removedlocations = nil
+}
+
+// SetCurrentLocationID sets the "current_location" edge to the Location entity by id.
+func (m *UserMutation) SetCurrentLocationID(id uuid.UUID) {
+	m.current_location = &id
+}
+
+// ClearCurrentLocation clears the "current_location" edge to the Location entity.
+func (m *UserMutation) ClearCurrentLocation() {
+	m.clearedcurrent_location = true
+}
+
+// CurrentLocationCleared reports if the "current_location" edge to the Location entity was cleared.
+func (m *UserMutation) CurrentLocationCleared() bool {
+	return m.clearedcurrent_location
+}
+
+// CurrentLocationID returns the "current_location" edge ID in the mutation.
+func (m *UserMutation) CurrentLocationID() (id uuid.UUID, exists bool) {
+	if m.current_location != nil {
+		return *m.current_location, true
+	}
+	return
+}
+
+// CurrentLocationIDs returns the "current_location" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CurrentLocationID instead. It exists only for internal usage by the builders.
+func (m *UserMutation) CurrentLocationIDs() (ids []uuid.UUID) {
+	if id := m.current_location; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCurrentLocation resets all changes to the "current_location" edge.
+func (m *UserMutation) ResetCurrentLocation() {
+	m.current_location = nil
+	m.clearedcurrent_location = false
 }
 
 // Where appends a list predicates to the UserMutation builder.
@@ -2108,12 +2190,18 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 4)
 	if m.projects != nil {
 		edges = append(edges, user.EdgeProjects)
 	}
+	if m.current_project != nil {
+		edges = append(edges, user.EdgeCurrentProject)
+	}
 	if m.locations != nil {
 		edges = append(edges, user.EdgeLocations)
+	}
+	if m.current_location != nil {
+		edges = append(edges, user.EdgeCurrentLocation)
 	}
 	return edges
 }
@@ -2128,19 +2216,27 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeCurrentProject:
+		if id := m.current_project; id != nil {
+			return []ent.Value{*id}
+		}
 	case user.EdgeLocations:
 		ids := make([]ent.Value, 0, len(m.locations))
 		for id := range m.locations {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeCurrentLocation:
+		if id := m.current_location; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 4)
 	if m.removedprojects != nil {
 		edges = append(edges, user.EdgeProjects)
 	}
@@ -2172,12 +2268,18 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 4)
 	if m.clearedprojects {
 		edges = append(edges, user.EdgeProjects)
 	}
+	if m.clearedcurrent_project {
+		edges = append(edges, user.EdgeCurrentProject)
+	}
 	if m.clearedlocations {
 		edges = append(edges, user.EdgeLocations)
+	}
+	if m.clearedcurrent_location {
+		edges = append(edges, user.EdgeCurrentLocation)
 	}
 	return edges
 }
@@ -2188,8 +2290,12 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 	switch name {
 	case user.EdgeProjects:
 		return m.clearedprojects
+	case user.EdgeCurrentProject:
+		return m.clearedcurrent_project
 	case user.EdgeLocations:
 		return m.clearedlocations
+	case user.EdgeCurrentLocation:
+		return m.clearedcurrent_location
 	}
 	return false
 }
@@ -2198,6 +2304,12 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *UserMutation) ClearEdge(name string) error {
 	switch name {
+	case user.EdgeCurrentProject:
+		m.ClearCurrentProject()
+		return nil
+	case user.EdgeCurrentLocation:
+		m.ClearCurrentLocation()
+		return nil
 	}
 	return fmt.Errorf("unknown User unique edge %s", name)
 }
@@ -2209,8 +2321,14 @@ func (m *UserMutation) ResetEdge(name string) error {
 	case user.EdgeProjects:
 		m.ResetProjects()
 		return nil
+	case user.EdgeCurrentProject:
+		m.ResetCurrentProject()
+		return nil
 	case user.EdgeLocations:
 		m.ResetLocations()
+		return nil
+	case user.EdgeCurrentLocation:
+		m.ResetCurrentLocation()
 		return nil
 	}
 	return fmt.Errorf("unknown User edge %s", name)

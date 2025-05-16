@@ -91,16 +91,8 @@ func (lc *LocationCreate) AddWorkitems(w ...*Workitem) *LocationCreate {
 }
 
 // SetOwnerID sets the "owner" edge to the User entity by ID.
-func (lc *LocationCreate) SetOwnerID(id uuid.UUID) *LocationCreate {
+func (lc *LocationCreate) SetOwnerID(id string) *LocationCreate {
 	lc.mutation.SetOwnerID(id)
-	return lc
-}
-
-// SetNillableOwnerID sets the "owner" edge to the User entity by ID if the given value is not nil.
-func (lc *LocationCreate) SetNillableOwnerID(id *uuid.UUID) *LocationCreate {
-	if id != nil {
-		lc = lc.SetOwnerID(*id)
-	}
 	return lc
 }
 
@@ -170,6 +162,9 @@ func (lc *LocationCreate) check() error {
 	}
 	if _, ok := lc.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Location.created_at"`)}
+	}
+	if len(lc.mutation.OwnerIDs()) == 0 {
+		return &ValidationError{Name: "owner", err: errors.New(`ent: missing required edge "Location.owner"`)}
 	}
 	return nil
 }
@@ -250,13 +245,13 @@ func (lc *LocationCreate) createSpec() (*Location, *sqlgraph.CreateSpec) {
 			Columns: []string{location.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.owner = &nodes[0]
+		_node.user_locations = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

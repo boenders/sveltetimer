@@ -117,16 +117,8 @@ func (lu *LocationUpdate) AddWorkitems(w ...*Workitem) *LocationUpdate {
 }
 
 // SetOwnerID sets the "owner" edge to the User entity by ID.
-func (lu *LocationUpdate) SetOwnerID(id uuid.UUID) *LocationUpdate {
+func (lu *LocationUpdate) SetOwnerID(id string) *LocationUpdate {
 	lu.mutation.SetOwnerID(id)
-	return lu
-}
-
-// SetNillableOwnerID sets the "owner" edge to the User entity by ID if the given value is not nil.
-func (lu *LocationUpdate) SetNillableOwnerID(id *uuid.UUID) *LocationUpdate {
-	if id != nil {
-		lu = lu.SetOwnerID(*id)
-	}
 	return lu
 }
 
@@ -194,7 +186,18 @@ func (lu *LocationUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (lu *LocationUpdate) check() error {
+	if lu.mutation.OwnerCleared() && len(lu.mutation.OwnerIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Location.owner"`)
+	}
+	return nil
+}
+
 func (lu *LocationUpdate) sqlSave(ctx context.Context) (n int, err error) {
+	if err := lu.check(); err != nil {
+		return n, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(location.Table, location.Columns, sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID))
 	if ps := lu.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -271,7 +274,7 @@ func (lu *LocationUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Columns: []string{location.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -284,7 +287,7 @@ func (lu *LocationUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Columns: []string{location.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -398,16 +401,8 @@ func (luo *LocationUpdateOne) AddWorkitems(w ...*Workitem) *LocationUpdateOne {
 }
 
 // SetOwnerID sets the "owner" edge to the User entity by ID.
-func (luo *LocationUpdateOne) SetOwnerID(id uuid.UUID) *LocationUpdateOne {
+func (luo *LocationUpdateOne) SetOwnerID(id string) *LocationUpdateOne {
 	luo.mutation.SetOwnerID(id)
-	return luo
-}
-
-// SetNillableOwnerID sets the "owner" edge to the User entity by ID if the given value is not nil.
-func (luo *LocationUpdateOne) SetNillableOwnerID(id *uuid.UUID) *LocationUpdateOne {
-	if id != nil {
-		luo = luo.SetOwnerID(*id)
-	}
 	return luo
 }
 
@@ -488,7 +483,18 @@ func (luo *LocationUpdateOne) ExecX(ctx context.Context) {
 	}
 }
 
+// check runs all checks and user-defined validators on the builder.
+func (luo *LocationUpdateOne) check() error {
+	if luo.mutation.OwnerCleared() && len(luo.mutation.OwnerIDs()) > 0 {
+		return errors.New(`ent: clearing a required unique edge "Location.owner"`)
+	}
+	return nil
+}
+
 func (luo *LocationUpdateOne) sqlSave(ctx context.Context) (_node *Location, err error) {
+	if err := luo.check(); err != nil {
+		return _node, err
+	}
 	_spec := sqlgraph.NewUpdateSpec(location.Table, location.Columns, sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID))
 	id, ok := luo.mutation.ID()
 	if !ok {
@@ -582,7 +588,7 @@ func (luo *LocationUpdateOne) sqlSave(ctx context.Context) (_node *Location, err
 			Columns: []string{location.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -595,7 +601,7 @@ func (luo *LocationUpdateOne) sqlSave(ctx context.Context) (_node *Location, err
 			Columns: []string{location.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

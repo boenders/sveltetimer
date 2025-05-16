@@ -32,9 +32,9 @@ type Location struct {
 	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the LocationQuery when eager-loading is set.
-	Edges        LocationEdges `json:"-"`
-	owner        *uuid.UUID
-	selectValues sql.SelectValues
+	Edges          LocationEdges `json:"-"`
+	user_locations *string
+	selectValues   sql.SelectValues
 }
 
 // LocationEdges holds the relations/edges for other nodes in the graph.
@@ -81,8 +81,8 @@ func (*Location) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case location.FieldID:
 			values[i] = new(uuid.UUID)
-		case location.ForeignKeys[0]: // owner
-			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case location.ForeignKeys[0]: // user_locations
+			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -135,11 +135,11 @@ func (l *Location) assignValues(columns []string, values []any) error {
 				l.CreatedAt = value.Time
 			}
 		case location.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field owner", values[i])
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_locations", values[i])
 			} else if value.Valid {
-				l.owner = new(uuid.UUID)
-				*l.owner = *value.S.(*uuid.UUID)
+				l.user_locations = new(string)
+				*l.user_locations = value.String
 			}
 		default:
 			l.selectValues.Set(columns[i], values[i])

@@ -38,14 +38,14 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "project" package.
 	ProjectInverseTable = "projects"
 	// ProjectColumn is the table column denoting the project relation/edge.
-	ProjectColumn = "project"
+	ProjectColumn = "project_workitems"
 	// LocationTable is the table that holds the location relation/edge.
 	LocationTable = "workitems"
 	// LocationInverseTable is the table name for the Location entity.
 	// It exists in this package in order to avoid circular dependency with the "location" package.
 	LocationInverseTable = "locations"
 	// LocationColumn is the table column denoting the location relation/edge.
-	LocationColumn = "location"
+	LocationColumn = "location_workitems"
 )
 
 // Columns holds all SQL columns for workitem fields.
@@ -61,8 +61,8 @@ var Columns = []string{
 // ForeignKeys holds the SQL foreign-keys that are owned by the "workitems"
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
-	"location",
-	"project",
+	"location_workitems",
+	"project_workitems",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).

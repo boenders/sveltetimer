@@ -85,7 +85,7 @@ func (pc *ProjectCreate) AddWorkitems(w ...*Workitem) *ProjectCreate {
 }
 
 // SetOwnerID sets the "owner" edge to the User entity by ID.
-func (pc *ProjectCreate) SetOwnerID(id uuid.UUID) *ProjectCreate {
+func (pc *ProjectCreate) SetOwnerID(id string) *ProjectCreate {
 	pc.mutation.SetOwnerID(id)
 	return pc
 }
@@ -232,13 +232,13 @@ func (pc *ProjectCreate) createSpec() (*Project, *sqlgraph.CreateSpec) {
 			Columns: []string{project.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.owner = &nodes[0]
+		_node.user_projects = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

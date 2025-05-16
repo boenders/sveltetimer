@@ -17,25 +17,24 @@ type Project struct {
 // Fields of the Project.
 func (Project) Fields() []ent.Field {
 	return []ent.Field{
-    field.UUID("id", uuid.UUID{}).
-      Default(uuid.New),
-    field.String("name"),
-    field.String("color"),
-    field.String("icon"),
+		field.UUID("id", uuid.UUID{}).
+			Default(uuid.New),
+		field.String("name"),
+		field.String("color"),
+		field.String("icon"),
 
-    field.Time("created_at").Default(time.Now).
-		StructTag(`json:"-"`),
-  }
+		field.Time("created_at").Default(time.Now).
+			StructTag(`json:"-"`),
+	}
 }
 
 // Edges of the Project.
 func (Project) Edges() []ent.Edge {
-  return []ent.Edge{
-    edge.To("workitems", Workitem.Type).
-      StorageKey(edge.Column("project")),
-    edge.From("owner", User.Type).
-      Ref("projects").
-      Unique().
-      Required(),
-  }
+	return []ent.Edge{
+		edge.To("workitems", Workitem.Type),
+		edge.From("owner", User.Type).
+			Ref("projects").
+			Unique().
+			Required(),
+	}
 }
