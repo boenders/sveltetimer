@@ -16,7 +16,7 @@ var (
 		{Name: "color", Type: field.TypeString},
 		{Name: "public", Type: field.TypeBool},
 		{Name: "created_at", Type: field.TypeTime},
-		{Name: "owner", Type: field.TypeUUID, Nullable: true},
+		{Name: "user_locations", Type: field.TypeString},
 	}
 	// LocationsTable holds the schema information for the "locations" table.
 	LocationsTable = &schema.Table{
@@ -28,7 +28,7 @@ var (
 				Symbol:     "locations_users_locations",
 				Columns:    []*schema.Column{LocationsColumns[6]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
@@ -39,7 +39,7 @@ var (
 		{Name: "color", Type: field.TypeString},
 		{Name: "icon", Type: field.TypeString},
 		{Name: "created_at", Type: field.TypeTime},
-		{Name: "owner", Type: field.TypeUUID},
+		{Name: "user_projects", Type: field.TypeString},
 	}
 	// ProjectsTable holds the schema information for the "projects" table.
 	ProjectsTable = &schema.Table{
@@ -51,25 +51,41 @@ var (
 				Symbol:     "projects_users_projects",
 				Columns:    []*schema.Column{ProjectsColumns[5]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 		},
 	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUUID},
+		{Name: "id", Type: field.TypeString},
 		{Name: "worktime", Type: field.TypeString},
 		{Name: "breaktime", Type: field.TypeString},
 		{Name: "workdays", Type: field.TypeInt},
 		{Name: "anonymous_user", Type: field.TypeBool},
 		{Name: "token_part", Type: field.TypeUUID, Nullable: true},
 		{Name: "created_at", Type: field.TypeTime},
+		{Name: "user_current_project", Type: field.TypeUUID, Nullable: true},
+		{Name: "user_current_location", Type: field.TypeUUID, Nullable: true},
 	}
 	// UsersTable holds the schema information for the "users" table.
 	UsersTable = &schema.Table{
 		Name:       "users",
 		Columns:    UsersColumns,
 		PrimaryKey: []*schema.Column{UsersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "users_projects_current_project",
+				Columns:    []*schema.Column{UsersColumns[7]},
+				RefColumns: []*schema.Column{ProjectsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "users_locations_current_location",
+				Columns:    []*schema.Column{UsersColumns[8]},
+				RefColumns: []*schema.Column{LocationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
 	}
 	// WorkitemsColumns holds the columns for the "workitems" table.
 	WorkitemsColumns = []*schema.Column{
@@ -79,8 +95,8 @@ var (
 		{Name: "end_time", Type: field.TypeInt, Nullable: true},
 		{Name: "itemtype", Type: field.TypeEnum, Enums: []string{"work", "break"}},
 		{Name: "created_at", Type: field.TypeTime},
-		{Name: "location", Type: field.TypeUUID},
-		{Name: "project", Type: field.TypeUUID},
+		{Name: "location_workitems", Type: field.TypeUUID},
+		{Name: "project_workitems", Type: field.TypeUUID},
 	}
 	// WorkitemsTable holds the schema information for the "workitems" table.
 	WorkitemsTable = &schema.Table{
@@ -92,7 +108,7 @@ var (
 				Symbol:     "workitems_locations_workitems",
 				Columns:    []*schema.Column{WorkitemsColumns[6]},
 				RefColumns: []*schema.Column{LocationsColumns[0]},
-				OnDelete:   schema.NoAction,
+				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "workitems_projects_workitems",
@@ -114,6 +130,8 @@ var (
 func init() {
 	LocationsTable.ForeignKeys[0].RefTable = UsersTable
 	ProjectsTable.ForeignKeys[0].RefTable = UsersTable
+	UsersTable.ForeignKeys[0].RefTable = ProjectsTable
+	UsersTable.ForeignKeys[1].RefTable = LocationsTable
 	WorkitemsTable.ForeignKeys[0].RefTable = LocationsTable
 	WorkitemsTable.ForeignKeys[1].RefTable = ProjectsTable
 }

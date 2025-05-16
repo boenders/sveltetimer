@@ -474,26 +474,26 @@ func (lq *LocationQuery) loadWorkitems(ctx context.Context, query *WorkitemQuery
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.location
+		fk := n.location_workitems
 		if fk == nil {
-			return fmt.Errorf(`foreign-key "location" is nil for node %v`, n.ID)
+			return fmt.Errorf(`foreign-key "location_workitems" is nil for node %v`, n.ID)
 		}
 		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "location" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "location_workitems" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
 	return nil
 }
 func (lq *LocationQuery) loadOwner(ctx context.Context, query *UserQuery, nodes []*Location, init func(*Location), assign func(*Location, *User)) error {
-	ids := make([]uuid.UUID, 0, len(nodes))
-	nodeids := make(map[uuid.UUID][]*Location)
+	ids := make([]string, 0, len(nodes))
+	nodeids := make(map[string][]*Location)
 	for i := range nodes {
-		if nodes[i].owner == nil {
+		if nodes[i].user_locations == nil {
 			continue
 		}
-		fk := *nodes[i].owner
+		fk := *nodes[i].user_locations
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -510,7 +510,7 @@ func (lq *LocationQuery) loadOwner(ctx context.Context, query *UserQuery, nodes 
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "owner" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "user_locations" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)

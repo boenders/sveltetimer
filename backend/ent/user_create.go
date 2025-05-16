@@ -76,16 +76,8 @@ func (uc *UserCreate) SetNillableCreatedAt(t *time.Time) *UserCreate {
 }
 
 // SetID sets the "id" field.
-func (uc *UserCreate) SetID(u uuid.UUID) *UserCreate {
-	uc.mutation.SetID(u)
-	return uc
-}
-
-// SetNillableID sets the "id" field if the given value is not nil.
-func (uc *UserCreate) SetNillableID(u *uuid.UUID) *UserCreate {
-	if u != nil {
-		uc.SetID(*u)
-	}
+func (uc *UserCreate) SetID(s string) *UserCreate {
+	uc.mutation.SetID(s)
 	return uc
 }
 
@@ -104,6 +96,25 @@ func (uc *UserCreate) AddProjects(p ...*Project) *UserCreate {
 	return uc.AddProjectIDs(ids...)
 }
 
+// SetCurrentProjectID sets the "current_project" edge to the Project entity by ID.
+func (uc *UserCreate) SetCurrentProjectID(id uuid.UUID) *UserCreate {
+	uc.mutation.SetCurrentProjectID(id)
+	return uc
+}
+
+// SetNillableCurrentProjectID sets the "current_project" edge to the Project entity by ID if the given value is not nil.
+func (uc *UserCreate) SetNillableCurrentProjectID(id *uuid.UUID) *UserCreate {
+	if id != nil {
+		uc = uc.SetCurrentProjectID(*id)
+	}
+	return uc
+}
+
+// SetCurrentProject sets the "current_project" edge to the Project entity.
+func (uc *UserCreate) SetCurrentProject(p *Project) *UserCreate {
+	return uc.SetCurrentProjectID(p.ID)
+}
+
 // AddLocationIDs adds the "locations" edge to the Location entity by IDs.
 func (uc *UserCreate) AddLocationIDs(ids ...uuid.UUID) *UserCreate {
 	uc.mutation.AddLocationIDs(ids...)
@@ -117,6 +128,25 @@ func (uc *UserCreate) AddLocations(l ...*Location) *UserCreate {
 		ids[i] = l[i].ID
 	}
 	return uc.AddLocationIDs(ids...)
+}
+
+// SetCurrentLocationID sets the "current_location" edge to the Location entity by ID.
+func (uc *UserCreate) SetCurrentLocationID(id uuid.UUID) *UserCreate {
+	uc.mutation.SetCurrentLocationID(id)
+	return uc
+}
+
+// SetNillableCurrentLocationID sets the "current_location" edge to the Location entity by ID if the given value is not nil.
+func (uc *UserCreate) SetNillableCurrentLocationID(id *uuid.UUID) *UserCreate {
+	if id != nil {
+		uc = uc.SetCurrentLocationID(*id)
+	}
+	return uc
+}
+
+// SetCurrentLocation sets the "current_location" edge to the Location entity.
+func (uc *UserCreate) SetCurrentLocation(l *Location) *UserCreate {
+	return uc.SetCurrentLocationID(l.ID)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -158,10 +188,6 @@ func (uc *UserCreate) defaults() {
 		v := user.DefaultCreatedAt()
 		uc.mutation.SetCreatedAt(v)
 	}
-	if _, ok := uc.mutation.ID(); !ok {
-		v := user.DefaultID()
-		uc.mutation.SetID(v)
-	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -196,10 +222,10 @@ func (uc *UserCreate) sqlSave(ctx context.Context) (*User, error) {
 		return nil, err
 	}
 	if _spec.ID.Value != nil {
-		if id, ok := _spec.ID.Value.(*uuid.UUID); ok {
-			_node.ID = *id
-		} else if err := _node.ID.Scan(_spec.ID.Value); err != nil {
-			return nil, err
+		if id, ok := _spec.ID.Value.(string); ok {
+			_node.ID = id
+		} else {
+			return nil, fmt.Errorf("unexpected User.ID type: %T", _spec.ID.Value)
 		}
 	}
 	uc.mutation.id = &_node.ID
@@ -210,11 +236,11 @@ func (uc *UserCreate) sqlSave(ctx context.Context) (*User, error) {
 func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	var (
 		_node = &User{config: uc.config}
-		_spec = sqlgraph.NewCreateSpec(user.Table, sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID))
+		_spec = sqlgraph.NewCreateSpec(user.Table, sqlgraph.NewFieldSpec(user.FieldID, field.TypeString))
 	)
 	if id, ok := uc.mutation.ID(); ok {
 		_node.ID = id
-		_spec.ID.Value = &id
+		_spec.ID.Value = id
 	}
 	if value, ok := uc.mutation.Worktime(); ok {
 		_spec.SetField(user.FieldWorktime, field.TypeString, value)
@@ -256,6 +282,23 @@ func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := uc.mutation.CurrentProjectIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.CurrentProjectTable,
+			Columns: []string{user.CurrentProjectColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.user_current_project = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := uc.mutation.LocationsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -270,6 +313,23 @@ func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := uc.mutation.CurrentLocationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.CurrentLocationTable,
+			Columns: []string{user.CurrentLocationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.user_current_location = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

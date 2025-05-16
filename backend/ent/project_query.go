@@ -474,26 +474,26 @@ func (pq *ProjectQuery) loadWorkitems(ctx context.Context, query *WorkitemQuery,
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.project
+		fk := n.project_workitems
 		if fk == nil {
-			return fmt.Errorf(`foreign-key "project" is nil for node %v`, n.ID)
+			return fmt.Errorf(`foreign-key "project_workitems" is nil for node %v`, n.ID)
 		}
 		node, ok := nodeids[*fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "project" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "project_workitems" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
 	return nil
 }
 func (pq *ProjectQuery) loadOwner(ctx context.Context, query *UserQuery, nodes []*Project, init func(*Project), assign func(*Project, *User)) error {
-	ids := make([]uuid.UUID, 0, len(nodes))
-	nodeids := make(map[uuid.UUID][]*Project)
+	ids := make([]string, 0, len(nodes))
+	nodeids := make(map[string][]*Project)
 	for i := range nodes {
-		if nodes[i].owner == nil {
+		if nodes[i].user_projects == nil {
 			continue
 		}
-		fk := *nodes[i].owner
+		fk := *nodes[i].user_projects
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -510,7 +510,7 @@ func (pq *ProjectQuery) loadOwner(ctx context.Context, query *UserQuery, nodes [
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "owner" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "user_projects" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)

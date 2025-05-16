@@ -457,10 +457,10 @@ func (wq *WorkitemQuery) loadProject(ctx context.Context, query *ProjectQuery, n
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*Workitem)
 	for i := range nodes {
-		if nodes[i].project == nil {
+		if nodes[i].project_workitems == nil {
 			continue
 		}
-		fk := *nodes[i].project
+		fk := *nodes[i].project_workitems
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -477,7 +477,7 @@ func (wq *WorkitemQuery) loadProject(ctx context.Context, query *ProjectQuery, n
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "project" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "project_workitems" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -489,10 +489,10 @@ func (wq *WorkitemQuery) loadLocation(ctx context.Context, query *LocationQuery,
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*Workitem)
 	for i := range nodes {
-		if nodes[i].location == nil {
+		if nodes[i].location_workitems == nil {
 			continue
 		}
-		fk := *nodes[i].location
+		fk := *nodes[i].location_workitems
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -509,7 +509,7 @@ func (wq *WorkitemQuery) loadLocation(ctx context.Context, query *LocationQuery,
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "location" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "location_workitems" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)

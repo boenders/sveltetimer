@@ -33,10 +33,10 @@ type Workitem struct {
 	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WorkitemQuery when eager-loading is set.
-	Edges        WorkitemEdges `json:"-"`
-	location     *uuid.UUID
-	project      *uuid.UUID
-	selectValues sql.SelectValues
+	Edges              WorkitemEdges `json:"-"`
+	location_workitems *uuid.UUID
+	project_workitems  *uuid.UUID
+	selectValues       sql.SelectValues
 }
 
 // WorkitemEdges holds the relations/edges for other nodes in the graph.
@@ -85,9 +85,9 @@ func (*Workitem) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case workitem.FieldID:
 			values[i] = new(uuid.UUID)
-		case workitem.ForeignKeys[0]: // location
+		case workitem.ForeignKeys[0]: // location_workitems
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case workitem.ForeignKeys[1]: // project
+		case workitem.ForeignKeys[1]: // project_workitems
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
@@ -142,17 +142,17 @@ func (w *Workitem) assignValues(columns []string, values []any) error {
 			}
 		case workitem.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field location", values[i])
+				return fmt.Errorf("unexpected type %T for field location_workitems", values[i])
 			} else if value.Valid {
-				w.location = new(uuid.UUID)
-				*w.location = *value.S.(*uuid.UUID)
+				w.location_workitems = new(uuid.UUID)
+				*w.location_workitems = *value.S.(*uuid.UUID)
 			}
 		case workitem.ForeignKeys[1]:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field project", values[i])
+				return fmt.Errorf("unexpected type %T for field project_workitems", values[i])
 			} else if value.Valid {
-				w.project = new(uuid.UUID)
-				*w.project = *value.S.(*uuid.UUID)
+				w.project_workitems = new(uuid.UUID)
+				*w.project_workitems = *value.S.(*uuid.UUID)
 			}
 		default:
 			w.selectValues.Set(columns[i], values[i])

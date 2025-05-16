@@ -103,7 +103,7 @@ func (pu *ProjectUpdate) AddWorkitems(w ...*Workitem) *ProjectUpdate {
 }
 
 // SetOwnerID sets the "owner" edge to the User entity by ID.
-func (pu *ProjectUpdate) SetOwnerID(id uuid.UUID) *ProjectUpdate {
+func (pu *ProjectUpdate) SetOwnerID(id string) *ProjectUpdate {
 	pu.mutation.SetOwnerID(id)
 	return pu
 }
@@ -257,7 +257,7 @@ func (pu *ProjectUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Columns: []string{project.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -270,7 +270,7 @@ func (pu *ProjectUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Columns: []string{project.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -370,7 +370,7 @@ func (puo *ProjectUpdateOne) AddWorkitems(w ...*Workitem) *ProjectUpdateOne {
 }
 
 // SetOwnerID sets the "owner" edge to the User entity by ID.
-func (puo *ProjectUpdateOne) SetOwnerID(id uuid.UUID) *ProjectUpdateOne {
+func (puo *ProjectUpdateOne) SetOwnerID(id string) *ProjectUpdateOne {
 	puo.mutation.SetOwnerID(id)
 	return puo
 }
@@ -554,7 +554,7 @@ func (puo *ProjectUpdateOne) sqlSave(ctx context.Context) (_node *Project, err e
 			Columns: []string{project.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -567,7 +567,7 @@ func (puo *ProjectUpdateOne) sqlSave(ctx context.Context) (_node *Project, err e
 			Columns: []string{project.OwnerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID),
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

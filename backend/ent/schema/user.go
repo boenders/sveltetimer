@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
@@ -17,8 +18,7 @@ type User struct {
 // Fields of the User.
 func (User) Fields() []ent.Field {
 	return []ent.Field{
-		field.UUID("id", uuid.UUID{}).
-			Default(uuid.New),
+		field.String("id"),
 		field.String("worktime"),
 		field.String("breaktime"),
 		field.Int("workdays"),
@@ -36,8 +36,14 @@ func (User) Fields() []ent.Field {
 func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("projects", Project.Type).
-			StorageKey(edge.Column("owner")),
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("current_project", Project.Type).
+			Unique().
+			StructTag(`json:currentProject`),
 		edge.To("locations", Location.Type).
-			StorageKey(edge.Column("owner")),
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("current_location", Location.Type).
+			Unique().
+			StructTag(`json:currentLocation`),
 	}
 }

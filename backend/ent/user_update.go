@@ -143,6 +143,25 @@ func (uu *UserUpdate) AddProjects(p ...*Project) *UserUpdate {
 	return uu.AddProjectIDs(ids...)
 }
 
+// SetCurrentProjectID sets the "current_project" edge to the Project entity by ID.
+func (uu *UserUpdate) SetCurrentProjectID(id uuid.UUID) *UserUpdate {
+	uu.mutation.SetCurrentProjectID(id)
+	return uu
+}
+
+// SetNillableCurrentProjectID sets the "current_project" edge to the Project entity by ID if the given value is not nil.
+func (uu *UserUpdate) SetNillableCurrentProjectID(id *uuid.UUID) *UserUpdate {
+	if id != nil {
+		uu = uu.SetCurrentProjectID(*id)
+	}
+	return uu
+}
+
+// SetCurrentProject sets the "current_project" edge to the Project entity.
+func (uu *UserUpdate) SetCurrentProject(p *Project) *UserUpdate {
+	return uu.SetCurrentProjectID(p.ID)
+}
+
 // AddLocationIDs adds the "locations" edge to the Location entity by IDs.
 func (uu *UserUpdate) AddLocationIDs(ids ...uuid.UUID) *UserUpdate {
 	uu.mutation.AddLocationIDs(ids...)
@@ -156,6 +175,25 @@ func (uu *UserUpdate) AddLocations(l ...*Location) *UserUpdate {
 		ids[i] = l[i].ID
 	}
 	return uu.AddLocationIDs(ids...)
+}
+
+// SetCurrentLocationID sets the "current_location" edge to the Location entity by ID.
+func (uu *UserUpdate) SetCurrentLocationID(id uuid.UUID) *UserUpdate {
+	uu.mutation.SetCurrentLocationID(id)
+	return uu
+}
+
+// SetNillableCurrentLocationID sets the "current_location" edge to the Location entity by ID if the given value is not nil.
+func (uu *UserUpdate) SetNillableCurrentLocationID(id *uuid.UUID) *UserUpdate {
+	if id != nil {
+		uu = uu.SetCurrentLocationID(*id)
+	}
+	return uu
+}
+
+// SetCurrentLocation sets the "current_location" edge to the Location entity.
+func (uu *UserUpdate) SetCurrentLocation(l *Location) *UserUpdate {
+	return uu.SetCurrentLocationID(l.ID)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -184,6 +222,12 @@ func (uu *UserUpdate) RemoveProjects(p ...*Project) *UserUpdate {
 	return uu.RemoveProjectIDs(ids...)
 }
 
+// ClearCurrentProject clears the "current_project" edge to the Project entity.
+func (uu *UserUpdate) ClearCurrentProject() *UserUpdate {
+	uu.mutation.ClearCurrentProject()
+	return uu
+}
+
 // ClearLocations clears all "locations" edges to the Location entity.
 func (uu *UserUpdate) ClearLocations() *UserUpdate {
 	uu.mutation.ClearLocations()
@@ -203,6 +247,12 @@ func (uu *UserUpdate) RemoveLocations(l ...*Location) *UserUpdate {
 		ids[i] = l[i].ID
 	}
 	return uu.RemoveLocationIDs(ids...)
+}
+
+// ClearCurrentLocation clears the "current_location" edge to the Location entity.
+func (uu *UserUpdate) ClearCurrentLocation() *UserUpdate {
+	uu.mutation.ClearCurrentLocation()
+	return uu
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -233,7 +283,7 @@ func (uu *UserUpdate) ExecX(ctx context.Context) {
 }
 
 func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(user.Table, user.Columns, sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID))
+	_spec := sqlgraph.NewUpdateSpec(user.Table, user.Columns, sqlgraph.NewFieldSpec(user.FieldID, field.TypeString))
 	if ps := uu.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -310,6 +360,35 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if uu.mutation.CurrentProjectCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.CurrentProjectTable,
+			Columns: []string{user.CurrentProjectColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.CurrentProjectIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.CurrentProjectTable,
+			Columns: []string{user.CurrentProjectColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if uu.mutation.LocationsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -345,6 +424,35 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Inverse: false,
 			Table:   user.LocationsTable,
 			Columns: []string{user.LocationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uu.mutation.CurrentLocationCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.CurrentLocationTable,
+			Columns: []string{user.CurrentLocationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uu.mutation.CurrentLocationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.CurrentLocationTable,
+			Columns: []string{user.CurrentLocationColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
@@ -487,6 +595,25 @@ func (uuo *UserUpdateOne) AddProjects(p ...*Project) *UserUpdateOne {
 	return uuo.AddProjectIDs(ids...)
 }
 
+// SetCurrentProjectID sets the "current_project" edge to the Project entity by ID.
+func (uuo *UserUpdateOne) SetCurrentProjectID(id uuid.UUID) *UserUpdateOne {
+	uuo.mutation.SetCurrentProjectID(id)
+	return uuo
+}
+
+// SetNillableCurrentProjectID sets the "current_project" edge to the Project entity by ID if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableCurrentProjectID(id *uuid.UUID) *UserUpdateOne {
+	if id != nil {
+		uuo = uuo.SetCurrentProjectID(*id)
+	}
+	return uuo
+}
+
+// SetCurrentProject sets the "current_project" edge to the Project entity.
+func (uuo *UserUpdateOne) SetCurrentProject(p *Project) *UserUpdateOne {
+	return uuo.SetCurrentProjectID(p.ID)
+}
+
 // AddLocationIDs adds the "locations" edge to the Location entity by IDs.
 func (uuo *UserUpdateOne) AddLocationIDs(ids ...uuid.UUID) *UserUpdateOne {
 	uuo.mutation.AddLocationIDs(ids...)
@@ -500,6 +627,25 @@ func (uuo *UserUpdateOne) AddLocations(l ...*Location) *UserUpdateOne {
 		ids[i] = l[i].ID
 	}
 	return uuo.AddLocationIDs(ids...)
+}
+
+// SetCurrentLocationID sets the "current_location" edge to the Location entity by ID.
+func (uuo *UserUpdateOne) SetCurrentLocationID(id uuid.UUID) *UserUpdateOne {
+	uuo.mutation.SetCurrentLocationID(id)
+	return uuo
+}
+
+// SetNillableCurrentLocationID sets the "current_location" edge to the Location entity by ID if the given value is not nil.
+func (uuo *UserUpdateOne) SetNillableCurrentLocationID(id *uuid.UUID) *UserUpdateOne {
+	if id != nil {
+		uuo = uuo.SetCurrentLocationID(*id)
+	}
+	return uuo
+}
+
+// SetCurrentLocation sets the "current_location" edge to the Location entity.
+func (uuo *UserUpdateOne) SetCurrentLocation(l *Location) *UserUpdateOne {
+	return uuo.SetCurrentLocationID(l.ID)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -528,6 +674,12 @@ func (uuo *UserUpdateOne) RemoveProjects(p ...*Project) *UserUpdateOne {
 	return uuo.RemoveProjectIDs(ids...)
 }
 
+// ClearCurrentProject clears the "current_project" edge to the Project entity.
+func (uuo *UserUpdateOne) ClearCurrentProject() *UserUpdateOne {
+	uuo.mutation.ClearCurrentProject()
+	return uuo
+}
+
 // ClearLocations clears all "locations" edges to the Location entity.
 func (uuo *UserUpdateOne) ClearLocations() *UserUpdateOne {
 	uuo.mutation.ClearLocations()
@@ -547,6 +699,12 @@ func (uuo *UserUpdateOne) RemoveLocations(l ...*Location) *UserUpdateOne {
 		ids[i] = l[i].ID
 	}
 	return uuo.RemoveLocationIDs(ids...)
+}
+
+// ClearCurrentLocation clears the "current_location" edge to the Location entity.
+func (uuo *UserUpdateOne) ClearCurrentLocation() *UserUpdateOne {
+	uuo.mutation.ClearCurrentLocation()
+	return uuo
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -590,7 +748,7 @@ func (uuo *UserUpdateOne) ExecX(ctx context.Context) {
 }
 
 func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
-	_spec := sqlgraph.NewUpdateSpec(user.Table, user.Columns, sqlgraph.NewFieldSpec(user.FieldID, field.TypeUUID))
+	_spec := sqlgraph.NewUpdateSpec(user.Table, user.Columns, sqlgraph.NewFieldSpec(user.FieldID, field.TypeString))
 	id, ok := uuo.mutation.ID()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "User.id" for update`)}
@@ -684,6 +842,35 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if uuo.mutation.CurrentProjectCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.CurrentProjectTable,
+			Columns: []string{user.CurrentProjectColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.CurrentProjectIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.CurrentProjectTable,
+			Columns: []string{user.CurrentProjectColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(project.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if uuo.mutation.LocationsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -719,6 +906,35 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 			Inverse: false,
 			Table:   user.LocationsTable,
 			Columns: []string{user.LocationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if uuo.mutation.CurrentLocationCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.CurrentLocationTable,
+			Columns: []string{user.CurrentLocationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := uuo.mutation.CurrentLocationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.CurrentLocationTable,
+			Columns: []string{user.CurrentLocationColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(location.FieldID, field.TypeUUID),

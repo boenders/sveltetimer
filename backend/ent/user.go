@@ -10,6 +10,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/boeders/svelte-timer-backend/ent/location"
+	"github.com/boeders/svelte-timer-backend/ent/project"
 	"github.com/boeders/svelte-timer-backend/ent/user"
 	"github.com/google/uuid"
 )
@@ -18,7 +20,7 @@ import (
 type User struct {
 	config `json:"-"`
 	// ID of the ent.
-	ID uuid.UUID `json:"id,omitempty"`
+	ID string `json:"id,omitempty"`
 	// Worktime holds the value of the "worktime" field.
 	Worktime string `json:"worktime,omitempty"`
 	// Breaktime holds the value of the "breaktime" field.
@@ -33,19 +35,25 @@ type User struct {
 	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UserQuery when eager-loading is set.
-	Edges        UserEdges `json:"-"`
-	selectValues sql.SelectValues
+	Edges                 UserEdges `json:"-"`
+	user_current_project  *uuid.UUID
+	user_current_location *uuid.UUID
+	selectValues          sql.SelectValues
 }
 
 // UserEdges holds the relations/edges for other nodes in the graph.
 type UserEdges struct {
 	// Projects holds the value of the projects edge.
 	Projects []*Project `json:"projects,omitempty"`
+	// CurrentProject holds the value of the current_project edge.
+	CurrentProject *Project `json:"current_project,omitempty" json:currentProject`
 	// Locations holds the value of the locations edge.
 	Locations []*Location `json:"locations,omitempty"`
+	// CurrentLocation holds the value of the current_location edge.
+	CurrentLocation *Location `json:"current_location,omitempty" json:currentLocation`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [4]bool
 }
 
 // ProjectsOrErr returns the Projects value or an error if the edge
@@ -57,13 +65,35 @@ func (e UserEdges) ProjectsOrErr() ([]*Project, error) {
 	return nil, &NotLoadedError{edge: "projects"}
 }
 
+// CurrentProjectOrErr returns the CurrentProject value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e UserEdges) CurrentProjectOrErr() (*Project, error) {
+	if e.CurrentProject != nil {
+		return e.CurrentProject, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: project.Label}
+	}
+	return nil, &NotLoadedError{edge: "current_project"}
+}
+
 // LocationsOrErr returns the Locations value or an error if the edge
 // was not loaded in eager-loading.
 func (e UserEdges) LocationsOrErr() ([]*Location, error) {
-	if e.loadedTypes[1] {
+	if e.loadedTypes[2] {
 		return e.Locations, nil
 	}
 	return nil, &NotLoadedError{edge: "locations"}
+}
+
+// CurrentLocationOrErr returns the CurrentLocation value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e UserEdges) CurrentLocationOrErr() (*Location, error) {
+	if e.CurrentLocation != nil {
+		return e.CurrentLocation, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: location.Label}
+	}
+	return nil, &NotLoadedError{edge: "current_location"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -75,12 +105,16 @@ func (*User) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case user.FieldWorkdays:
 			values[i] = new(sql.NullInt64)
-		case user.FieldWorktime, user.FieldBreaktime:
+		case user.FieldID, user.FieldWorktime, user.FieldBreaktime:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
-		case user.FieldID, user.FieldTokenPart:
+		case user.FieldTokenPart:
 			values[i] = new(uuid.UUID)
+		case user.ForeignKeys[0]: // user_current_project
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case user.ForeignKeys[1]: // user_current_location
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -97,10 +131,10 @@ func (u *User) assignValues(columns []string, values []any) error {
 	for i := range columns {
 		switch columns[i] {
 		case user.FieldID:
-			if value, ok := values[i].(*uuid.UUID); !ok {
+			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
-			} else if value != nil {
-				u.ID = *value
+			} else if value.Valid {
+				u.ID = value.String
 			}
 		case user.FieldWorktime:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -138,6 +172,20 @@ func (u *User) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				u.CreatedAt = value.Time
 			}
+		case user.ForeignKeys[0]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field user_current_project", values[i])
+			} else if value.Valid {
+				u.user_current_project = new(uuid.UUID)
+				*u.user_current_project = *value.S.(*uuid.UUID)
+			}
+		case user.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field user_current_location", values[i])
+			} else if value.Valid {
+				u.user_current_location = new(uuid.UUID)
+				*u.user_current_location = *value.S.(*uuid.UUID)
+			}
 		default:
 			u.selectValues.Set(columns[i], values[i])
 		}
@@ -156,9 +204,19 @@ func (u *User) QueryProjects() *ProjectQuery {
 	return NewUserClient(u.config).QueryProjects(u)
 }
 
+// QueryCurrentProject queries the "current_project" edge of the User entity.
+func (u *User) QueryCurrentProject() *ProjectQuery {
+	return NewUserClient(u.config).QueryCurrentProject(u)
+}
+
 // QueryLocations queries the "locations" edge of the User entity.
 func (u *User) QueryLocations() *LocationQuery {
 	return NewUserClient(u.config).QueryLocations(u)
+}
+
+// QueryCurrentLocation queries the "current_location" edge of the User entity.
+func (u *User) QueryCurrentLocation() *LocationQuery {
+	return NewUserClient(u.config).QueryCurrentLocation(u)
 }
 
 // Update returns a builder for updating this User.

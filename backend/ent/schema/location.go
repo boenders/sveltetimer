@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
@@ -25,7 +26,7 @@ func (Location) Fields() []ent.Field {
 		field.Bool("public"),
 
 		field.Time("created_at").Default(time.Now).
-		StructTag(`json:"-"`),
+			StructTag(`json:"-"`),
 	}
 }
 
@@ -33,9 +34,10 @@ func (Location) Fields() []ent.Field {
 func (Location) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("workitems", Workitem.Type).
-			StorageKey(edge.Column("location")),
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.From("owner", User.Type).
 			Ref("locations").
+			Required().
 			Unique(),
 	}
 }

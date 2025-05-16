@@ -244,7 +244,7 @@ func (wc *WorkitemCreate) createSpec() (*Workitem, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.project = &nodes[0]
+		_node.project_workitems = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := wc.mutation.LocationIDs(); len(nodes) > 0 {
@@ -261,7 +261,7 @@ func (wc *WorkitemCreate) createSpec() (*Workitem, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.location = &nodes[0]
+		_node.location_workitems = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

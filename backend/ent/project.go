@@ -30,9 +30,9 @@ type Project struct {
 	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ProjectQuery when eager-loading is set.
-	Edges        ProjectEdges `json:"-"`
-	owner        *uuid.UUID
-	selectValues sql.SelectValues
+	Edges         ProjectEdges `json:"-"`
+	user_projects *string
+	selectValues  sql.SelectValues
 }
 
 // ProjectEdges holds the relations/edges for other nodes in the graph.
@@ -77,8 +77,8 @@ func (*Project) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullTime)
 		case project.FieldID:
 			values[i] = new(uuid.UUID)
-		case project.ForeignKeys[0]: // owner
-			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
+		case project.ForeignKeys[0]: // user_projects
+			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -125,11 +125,11 @@ func (pr *Project) assignValues(columns []string, values []any) error {
 				pr.CreatedAt = value.Time
 			}
 		case project.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field owner", values[i])
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field user_projects", values[i])
 			} else if value.Valid {
-				pr.owner = new(uuid.UUID)
-				*pr.owner = *value.S.(*uuid.UUID)
+				pr.user_projects = new(string)
+				*pr.user_projects = value.String
 			}
 		default:
 			pr.selectValues.Set(columns[i], values[i])

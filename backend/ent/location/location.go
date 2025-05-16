@@ -37,14 +37,14 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "workitem" package.
 	WorkitemsInverseTable = "workitems"
 	// WorkitemsColumn is the table column denoting the workitems relation/edge.
-	WorkitemsColumn = "location"
+	WorkitemsColumn = "location_workitems"
 	// OwnerTable is the table that holds the owner relation/edge.
 	OwnerTable = "locations"
 	// OwnerInverseTable is the table name for the User entity.
 	// It exists in this package in order to avoid circular dependency with the "user" package.
 	OwnerInverseTable = "users"
 	// OwnerColumn is the table column denoting the owner relation/edge.
-	OwnerColumn = "owner"
+	OwnerColumn = "user_locations"
 )
 
 // Columns holds all SQL columns for location fields.
@@ -60,7 +60,7 @@ var Columns = []string{
 // ForeignKeys holds the SQL foreign-keys that are owned by the "locations"
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
-	"owner",
+	"user_locations",
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
