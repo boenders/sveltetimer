@@ -5,6 +5,7 @@ import (
 	"log"
 
 	"github.com/boeders/svelte-timer-backend/ent"
+	"github.com/boeders/svelte-timer-backend/internal/utils"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -24,6 +25,11 @@ type projectsApi struct {
 }
 
 func (p projectsApi) getProjects(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	userid := c.Params("userid")
 	projects, err := p.repository.getProjects(c.Context(), userid)
 	if err != nil {
@@ -34,6 +40,11 @@ func (p projectsApi) getProjects(c *fiber.Ctx) error {
 }
 
 func (p projectsApi) createProject(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	project := projectModel{}
 	if err := c.BodyParser(&project); err != nil {
 		log.Println("Could not parse project", project, err)
@@ -50,6 +61,11 @@ func (p projectsApi) createProject(c *fiber.Ctx) error {
 }
 
 func (p projectsApi) getProject(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	projectid, err := uuid.Parse(c.Params("projectid"))
 	if err != nil {
 		log.Println("Could not parse projectid to uuid", c.Params("projectid"), err)
@@ -64,6 +80,11 @@ func (p projectsApi) getProject(c *fiber.Ctx) error {
 }
 
 func (p projectsApi) modifyProject(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	projectid, err := uuid.Parse(c.Params("projectid"))
 	if err != nil {
 		log.Println("Could not parse projectid to uuid", c.Params("projectid"), err)
@@ -86,6 +107,11 @@ func (p projectsApi) modifyProject(c *fiber.Ctx) error {
 }
 
 func (p projectsApi) removeProject(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	projectid, err := uuid.Parse(c.Params("projectid"))
 	if err != nil {
 		log.Println("Could not parse projectid to uuid", c.Params("projectid"), err)
