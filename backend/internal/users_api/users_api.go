@@ -5,8 +5,7 @@ import (
 	"log"
 
 	"github.com/boeders/svelte-timer-backend/ent"
-
-	"github.com/clerk/clerk-sdk-go/v2"
+	"github.com/boeders/svelte-timer-backend/internal/utils"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -42,8 +41,10 @@ func (u usersApi) createUser(c *fiber.Ctx) error {
 }
 
 func (u usersApi) getUser(c *fiber.Ctx) error {
-	_, ok := clerk.SessionClaimsFromContext(c.Context())
-	log.Printf("Current clerk context %v\n", ok)
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
 
 	userid := c.Params("userid")
 	user, err := u.repository.getUser(c.Context(), userid)
@@ -55,6 +56,11 @@ func (u usersApi) getUser(c *fiber.Ctx) error {
 }
 
 func (u usersApi) modifyUser(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	userid := c.Params("userid")
 	user := userModel{}
 	if err := c.BodyParser(&user); err != nil {
@@ -71,6 +77,11 @@ func (u usersApi) modifyUser(c *fiber.Ctx) error {
 }
 
 func (u usersApi) deleteUser(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	userid := c.Params("userid")
 	if err := u.repository.deleteUser(c.Context(), userid); err != nil {
 		log.Println("Could not delete user", userid, err)

@@ -7,6 +7,7 @@ import (
 
 	"github.com/boeders/svelte-timer-backend/ent"
 	"github.com/boeders/svelte-timer-backend/ent/workitem"
+	"github.com/boeders/svelte-timer-backend/internal/utils"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
@@ -26,6 +27,11 @@ type workItemsApi struct {
 }
 
 func (w workItemsApi) getWorkItems(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	userid := c.Params("userid")
 	startindex, err := strconv.Atoi(c.Query("startindex", "0"))
 	if err != nil {
@@ -45,6 +51,11 @@ func (w workItemsApi) getWorkItems(c *fiber.Ctx) error {
 	return c.Status(200).JSON(workitems)
 }
 func (w workItemsApi) createWorkItem(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	workitem := workItemModel{}
 	if err := c.BodyParser(&workitem); err != nil {
 		log.Println("Could not parse workitem", workitem, err)
@@ -58,6 +69,11 @@ func (w workItemsApi) createWorkItem(c *fiber.Ctx) error {
 	return c.Status(201).JSON(workitemEntity)
 }
 func (w workItemsApi) getWorkItem(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	workitemid, err := uuid.Parse(c.Params("workitemid"))
 	if err != nil {
 		log.Println("Could not parse workitemid to uuid", c.Params("workitemid"), err)
@@ -71,6 +87,11 @@ func (w workItemsApi) getWorkItem(c *fiber.Ctx) error {
 	return c.Status(200).JSON(workitem)
 }
 func (w workItemsApi) modifyWorkItem(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	workitemid, err := uuid.Parse(c.Params("workitemid"))
 	if err != nil {
 		log.Println("Could not parse workitemid to uuid", c.Params("workitemid"), err)
@@ -90,6 +111,11 @@ func (w workItemsApi) modifyWorkItem(c *fiber.Ctx) error {
 	return c.Status(200).JSON(workitemEntity)
 }
 func (w workItemsApi) deleteWorkItem(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
 	workitemid, err := uuid.Parse(c.Params("workitemid"))
 	if err != nil {
 		log.Println("Could not parse workitemid to uuid", c.Params("workitemid"), err)
