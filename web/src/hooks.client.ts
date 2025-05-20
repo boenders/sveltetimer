@@ -12,4 +12,4 @@ const initializeClerk = async () => {
 	console.log('Time till second load finished: ', Date.now() - start);
 	console.log(window.Clerk);
 };
-initializeClerk();
+await initializeClerk();

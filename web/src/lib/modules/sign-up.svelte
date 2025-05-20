@@ -2,6 +2,7 @@
 	import { GradientBorder, TextInput, PinInput } from '$lib/components';
 	import Button from '$lib/components/button.svelte';
 	import { m } from '$lib/paraglide/messages';
+	import { UserManagementService } from '$lib/services/UserManagementService.svelte';
 
 	let dialog: HTMLDialogElement;
 	let email = $state('');
@@ -83,6 +84,8 @@
 				await clerk.setActive({ session: attempt.createdSessionId });
 				signUpInProcess = false;
 				signUpSuccessfull = true;
+				await UserManagementService.createUser(attempt.createdUserId as string);
+
 				setTimeout(() => {
 					location.reload();
 				}, 500);
