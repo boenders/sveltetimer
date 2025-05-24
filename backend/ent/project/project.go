@@ -35,7 +35,7 @@ const (
 	// It exists in this package in order to avoid circular dependency with the "workitem" package.
 	WorkitemsInverseTable = "workitems"
 	// WorkitemsColumn is the table column denoting the workitems relation/edge.
-	WorkitemsColumn = "project_workitems"
+	WorkitemsColumn = "project_id"
 	// OwnerTable is the table that holds the owner relation/edge.
 	OwnerTable = "projects"
 	// OwnerInverseTable is the table name for the User entity.

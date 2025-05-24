@@ -2695,27 +2695,87 @@ func (m *WorkitemMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
-// SetProjectID sets the "project" edge to the Project entity by id.
-func (m *WorkitemMutation) SetProjectID(id uuid.UUID) {
-	m.project = &id
+// SetProjectID sets the "project_id" field.
+func (m *WorkitemMutation) SetProjectID(u uuid.UUID) {
+	m.project = &u
+}
+
+// ProjectID returns the value of the "project_id" field in the mutation.
+func (m *WorkitemMutation) ProjectID() (r uuid.UUID, exists bool) {
+	v := m.project
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProjectID returns the old "project_id" field's value of the Workitem entity.
+// If the Workitem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkitemMutation) OldProjectID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProjectID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProjectID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProjectID: %w", err)
+	}
+	return oldValue.ProjectID, nil
+}
+
+// ResetProjectID resets all changes to the "project_id" field.
+func (m *WorkitemMutation) ResetProjectID() {
+	m.project = nil
+}
+
+// SetLocationID sets the "location_id" field.
+func (m *WorkitemMutation) SetLocationID(u uuid.UUID) {
+	m.location = &u
+}
+
+// LocationID returns the value of the "location_id" field in the mutation.
+func (m *WorkitemMutation) LocationID() (r uuid.UUID, exists bool) {
+	v := m.location
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLocationID returns the old "location_id" field's value of the Workitem entity.
+// If the Workitem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkitemMutation) OldLocationID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLocationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLocationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLocationID: %w", err)
+	}
+	return oldValue.LocationID, nil
+}
+
+// ResetLocationID resets all changes to the "location_id" field.
+func (m *WorkitemMutation) ResetLocationID() {
+	m.location = nil
 }
 
 // ClearProject clears the "project" edge to the Project entity.
 func (m *WorkitemMutation) ClearProject() {
 	m.clearedproject = true
+	m.clearedFields[workitem.FieldProjectID] = struct{}{}
 }
 
 // ProjectCleared reports if the "project" edge to the Project entity was cleared.
 func (m *WorkitemMutation) ProjectCleared() bool {
 	return m.clearedproject
-}
-
-// ProjectID returns the "project" edge ID in the mutation.
-func (m *WorkitemMutation) ProjectID() (id uuid.UUID, exists bool) {
-	if m.project != nil {
-		return *m.project, true
-	}
-	return
 }
 
 // ProjectIDs returns the "project" edge IDs in the mutation.
@@ -2734,27 +2794,15 @@ func (m *WorkitemMutation) ResetProject() {
 	m.clearedproject = false
 }
 
-// SetLocationID sets the "location" edge to the Location entity by id.
-func (m *WorkitemMutation) SetLocationID(id uuid.UUID) {
-	m.location = &id
-}
-
 // ClearLocation clears the "location" edge to the Location entity.
 func (m *WorkitemMutation) ClearLocation() {
 	m.clearedlocation = true
+	m.clearedFields[workitem.FieldLocationID] = struct{}{}
 }
 
 // LocationCleared reports if the "location" edge to the Location entity was cleared.
 func (m *WorkitemMutation) LocationCleared() bool {
 	return m.clearedlocation
-}
-
-// LocationID returns the "location" edge ID in the mutation.
-func (m *WorkitemMutation) LocationID() (id uuid.UUID, exists bool) {
-	if m.location != nil {
-		return *m.location, true
-	}
-	return
 }
 
 // LocationIDs returns the "location" edge IDs in the mutation.
@@ -2807,7 +2855,7 @@ func (m *WorkitemMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *WorkitemMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 7)
 	if m.day != nil {
 		fields = append(fields, workitem.FieldDay)
 	}
@@ -2822,6 +2870,12 @@ func (m *WorkitemMutation) Fields() []string {
 	}
 	if m.created_at != nil {
 		fields = append(fields, workitem.FieldCreatedAt)
+	}
+	if m.project != nil {
+		fields = append(fields, workitem.FieldProjectID)
+	}
+	if m.location != nil {
+		fields = append(fields, workitem.FieldLocationID)
 	}
 	return fields
 }
@@ -2841,6 +2895,10 @@ func (m *WorkitemMutation) Field(name string) (ent.Value, bool) {
 		return m.Itemtype()
 	case workitem.FieldCreatedAt:
 		return m.CreatedAt()
+	case workitem.FieldProjectID:
+		return m.ProjectID()
+	case workitem.FieldLocationID:
+		return m.LocationID()
 	}
 	return nil, false
 }
@@ -2860,6 +2918,10 @@ func (m *WorkitemMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldItemtype(ctx)
 	case workitem.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
+	case workitem.FieldProjectID:
+		return m.OldProjectID(ctx)
+	case workitem.FieldLocationID:
+		return m.OldLocationID(ctx)
 	}
 	return nil, fmt.Errorf("unknown Workitem field %s", name)
 }
@@ -2903,6 +2965,20 @@ func (m *WorkitemMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
+		return nil
+	case workitem.FieldProjectID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProjectID(v)
+		return nil
+	case workitem.FieldLocationID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLocationID(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Workitem field %s", name)
@@ -3003,6 +3079,12 @@ func (m *WorkitemMutation) ResetField(name string) error {
 		return nil
 	case workitem.FieldCreatedAt:
 		m.ResetCreatedAt()
+		return nil
+	case workitem.FieldProjectID:
+		m.ResetProjectID()
+		return nil
+	case workitem.FieldLocationID:
+		m.ResetLocationID()
 		return nil
 	}
 	return fmt.Errorf("unknown Workitem field %s", name)

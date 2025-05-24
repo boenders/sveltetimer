@@ -31,12 +31,14 @@ type Workitem struct {
 	Itemtype workitem.Itemtype `json:"itemtype,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"-"`
+	// ProjectID holds the value of the "project_id" field.
+	ProjectID uuid.UUID `json:"projectId,omitempty"`
+	// LocationID holds the value of the "location_id" field.
+	LocationID uuid.UUID `json:"locationId,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WorkitemQuery when eager-loading is set.
-	Edges              WorkitemEdges `json:"-"`
-	location_workitems *uuid.UUID
-	project_workitems  *uuid.UUID
-	selectValues       sql.SelectValues
+	Edges        WorkitemEdges `json:"-"`
+	selectValues sql.SelectValues
 }
 
 // WorkitemEdges holds the relations/edges for other nodes in the graph.
@@ -83,12 +85,8 @@ func (*Workitem) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullString)
 		case workitem.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
-		case workitem.FieldID:
+		case workitem.FieldID, workitem.FieldProjectID, workitem.FieldLocationID:
 			values[i] = new(uuid.UUID)
-		case workitem.ForeignKeys[0]: // location_workitems
-			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case workitem.ForeignKeys[1]: // project_workitems
-			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -140,19 +138,17 @@ func (w *Workitem) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				w.CreatedAt = value.Time
 			}
-		case workitem.ForeignKeys[0]:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field location_workitems", values[i])
-			} else if value.Valid {
-				w.location_workitems = new(uuid.UUID)
-				*w.location_workitems = *value.S.(*uuid.UUID)
+		case workitem.FieldProjectID:
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field project_id", values[i])
+			} else if value != nil {
+				w.ProjectID = *value
 			}
-		case workitem.ForeignKeys[1]:
-			if value, ok := values[i].(*sql.NullScanner); !ok {
-				return fmt.Errorf("unexpected type %T for field project_workitems", values[i])
-			} else if value.Valid {
-				w.project_workitems = new(uuid.UUID)
-				*w.project_workitems = *value.S.(*uuid.UUID)
+		case workitem.FieldLocationID:
+			if value, ok := values[i].(*uuid.UUID); !ok {
+				return fmt.Errorf("unexpected type %T for field location_id", values[i])
+			} else if value != nil {
+				w.LocationID = *value
 			}
 		default:
 			w.selectValues.Set(columns[i], values[i])
@@ -214,6 +210,12 @@ func (w *Workitem) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(w.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("project_id=")
+	builder.WriteString(fmt.Sprintf("%v", w.ProjectID))
+	builder.WriteString(", ")
+	builder.WriteString("location_id=")
+	builder.WriteString(fmt.Sprintf("%v", w.LocationID))
 	builder.WriteByte(')')
 	return builder.String()
 }
