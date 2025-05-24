@@ -46,11 +46,11 @@ type UserEdges struct {
 	// Projects holds the value of the projects edge.
 	Projects []*Project `json:"projects,omitempty"`
 	// CurrentProject holds the value of the current_project edge.
-	CurrentProject *Project `json:"current_project,omitempty" json:currentProject`
+	CurrentProject *Project `json:"currentProject"`
 	// Locations holds the value of the locations edge.
 	Locations []*Location `json:"locations,omitempty"`
 	// CurrentLocation holds the value of the current_location edge.
-	CurrentLocation *Location `json:"current_location,omitempty" json:currentLocation`
+	CurrentLocation *Location `json:"currentLocation"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [4]bool

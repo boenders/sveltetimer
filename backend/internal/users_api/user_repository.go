@@ -5,6 +5,7 @@ import (
 	"log"
 
 	"github.com/boeders/svelte-timer-backend/ent"
+	"github.com/boeders/svelte-timer-backend/ent/user"
 )
 
 func NewRepository(client *ent.Client) interface {
@@ -46,7 +47,7 @@ func (r userRepositoryImpl) createUser(ctx context.Context, userid string) (*ent
 	project, err := client.Project.Create().
 		SetName("Default").
 		SetColor("550000").
-		SetIcon("work.suitcase").
+		SetIcon("hardware-rounded").
 		SetOwnerID(userid).
 		Save(ctx)
 
@@ -60,7 +61,7 @@ func (r userRepositoryImpl) createUser(ctx context.Context, userid string) (*ent
 	location, err := client.Location.Create().
 		SetName("Office").
 		SetColor("550000").
-		SetIcon("building.office").
+		SetIcon("domain-rounded").
 		SetPublic(false).
 		SetOwnerID(userid).
 		Save(ctx)
@@ -97,7 +98,17 @@ func (r userRepositoryImpl) verifyUser(ctx context.Context, userid string) error
 }
 
 func (r userRepositoryImpl) getUser(ctx context.Context, userid string) (*ent.User, error) {
-	return r.entClient.User.Get(ctx, userid)
+	user, err := r.entClient.User.Query().
+		WithProjects().
+		WithLocations().
+		WithCurrentLocation().
+		WithCurrentProject().
+		Where(user.ID(userid)).
+		First(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return user, nil
 }
 
 func (r userRepositoryImpl) modifyUser(ctx context.Context, user userModel) (*ent.User, error) {
