@@ -6,9 +6,6 @@
 	let loggedIn = $state(false);
 	let { open = $bindable(false), ...restProps } = $props();
 
-	const openUserProfile = () => {
-		if (!loggedIn) return;
-	};
 	const logout = () => {
 		if (!loggedIn) return;
 		const clerk = window.Clerk;
@@ -28,15 +25,34 @@
 </script>
 
 <DropdownMenu.Root bind:open {...restProps}>
-	<DropdownMenu.Trigger class="outline-none">
-		<Button type="icon-circular" class=" text-primary-text-dark text-xl/1">
-			<span class="icon-[material-symbols--person]"></span>
-		</Button>
+	<DropdownMenu.Trigger
+		class={[
+			'group h-10 w-10 cursor-pointer rounded-full outline-none transition-all duration-200 ease-out',
+			'bg-background-dark/25 backdrop-blur-md',
+			'hover:bg-background-secondary-dark/65 hover:scale-[1.1]',
+			'active:bg-background-secondary-dark/65 active:scale-[1.1]',
+			'not-active:data-[state=open]:bg-background-secondary-dark/65 not-active:data-[state=open]:scale-[1.1]'
+		]}
+	>
+		<GradientBorder circular={true} borderWidth={1} class="h-full w-full">
+			<div class="flex h-full w-full items-center justify-center">
+				<span class="icon-[material-symbols--person] text-primary-text-dark text-xl"></span>
+			</div>
+		</GradientBorder>
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Portal>
-		<DropdownMenu.Content class="cursor-pointer pt-2 outline-none">
+		<DropdownMenu.Content
+			sideOffset={10}
+			align="end"
+			class={[
+				'cursor-pointer rounded-2xl outline-none',
+				'animate-bounce-in data-[state=closed]:animate-scale-out',
+				'dark:bg-background-secondary-dark/60 dark:text-primary-text-dark',
+				'bg-background-secondary-light/60 text-primary-text-light'
+			]}
+		>
 			<GradientBorder borderRadius={16}>
-				<div class="bg-background-dark rounded-xl p-2">
+				<div class="p-2">
 					<DropdownMenu.Item
 						class={[
 							loggedIn
