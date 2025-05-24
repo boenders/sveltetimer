@@ -6,12 +6,12 @@
 	let {
 		label,
 		options,
-		value = $bindable(options[0]),
+		value = $bindable(options.keys().next().value),
 		icons,
 		class: classList
 	}: {
 		label: string;
-		options: string[];
+		options: Map<string, string>;
 		icons?: Map<string, string>;
 		value: string;
 		class?: ClassValue | null;
@@ -44,9 +44,9 @@
 				>
 					<div class="flex flex-row items-center gap-1">
 						{#if icons}
-							<span class="icon-[material-symbols--{icons.get(value)}] text-xl"></span>
+							<span class={`icon-[material-symbols--${icons.get(value)}] text-xl`}></span>
 						{/if}
-						<span class="text-lg font-semibold">{value}</span>
+						<span class="text-lg font-semibold">{options.get(value)}</span>
 					</div>
 					<span
 						class="icon-[material-symbols--keyboard-arrow-down] text-2xl transition-transform duration-300 ease-out group-data-[state=open]:rotate-180"
@@ -75,7 +75,7 @@
 							'border border-white/10 shadow-2xl shadow-purple-500/20'
 						]}
 					>
-						{#each options as option}
+						{#each options.entries() as [key, value]}
 							<Select.Item
 								class={[
 									'flex cursor-pointer items-center justify-between rounded-lg px-4 py-2 outline-none',
@@ -83,15 +83,15 @@
 									'hover:bg-neutral-gray/20 dark:hover:bg-neutral-gray/20',
 									'data-selected:font-semibold'
 								]}
-								value={option}
-								label={option}
+								value={key}
+								label={value}
 							>
 								{#snippet children({ selected })}
 									<div class="flex flex-row items-center justify-center gap-1">
 										{#if icons}
-											<span class="icon-[material-symbols--{icons.get(option)}] text-xl"></span>
+											<span class={`icon-[material-symbols--${icons.get(key)}] text-xl`}></span>
 										{/if}
-										<span class=" text-body">{option}</span>
+										<span class=" text-body">{value}</span>
 									</div>
 									{#if selected}
 										<span class="icon-[material-symbols--check-rounded] text-xl"></span>
