@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
-	import { Button, GradientBorder } from '$lib/components';
+	import { Button } from '$lib/components';
 	import { Login, SignUp } from '$lib/modules';
 	import { m } from '$lib/paraglide/messages';
 

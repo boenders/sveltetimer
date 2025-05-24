@@ -120,7 +120,7 @@
 			]}
 		>
 			{#if step === 'initial'}
-				<h3 class="text-primary-text-dark self-start pt-2 pb-8 text-2xl font-semibold">
+				<h3 class="text-primary-text-dark self-start pb-8 pt-2 text-2xl font-semibold">
 					{m.sign_up()}
 				</h3>
 				<p class="text-secondary-text-dark self-start pb-2">{m.email()}</p>
@@ -130,7 +130,7 @@
 					placeholder="your@email.com"
 					onkeydown={handleKeydown}
 				/>
-				<p class="text-secondary-text-dark self-start pt-4 pb-2">{m.password()}</p>
+				<p class="text-secondary-text-dark self-start pb-2 pt-4">{m.password()}</p>
 				<TextInput
 					bind:value={password}
 					onkeydown={handleKeydown}
@@ -140,7 +140,7 @@
 				{#if errorMessage.length !== 0}
 					<p class="text-negative pt-4">{errorMessage}</p>
 				{/if}
-				<div class="flex w-full flex-row justify-evenly pt-8 pb-2">
+				<div class="flex w-full flex-row justify-evenly pb-2 pt-8">
 					<Button type="tertiary" class="min-w-32" onclick={close}>{m.cancel()}</Button>
 					<Button
 						type="tertiary"
@@ -153,7 +153,7 @@
 					</Button>
 				</div>
 			{:else if step === 'verify'}
-				<h3 class="text-primary-text-dark self-start pt-2 pb-8 text-2xl font-semibold">
+				<h3 class="text-primary-text-dark self-start pb-8 pt-2 text-2xl font-semibold">
 					{m.verify_email()}
 				</h3>
 				<p class="text-secondary-text-dark self-start pb-2">{m.email_code()}</p>
@@ -166,7 +166,7 @@
 				{#if errorMessage.length !== 0}
 					<p class="text-negative pt-4">{errorMessage}</p>
 				{/if}
-				<div class="flex w-full flex-row justify-evenly pt-8 pb-2">
+				<div class="flex w-full flex-row justify-evenly pb-2 pt-8">
 					<Button type="tertiary" class="min-w-32" onclick={close}>{m.cancel()}</Button>
 					<Button
 						type="tertiary"
@@ -176,7 +176,7 @@
 						loading={signUpInProcess}
 					>
 						{#if signUpSuccessfull}
-							<span class="icon-[ph--check-fat-fill] text-xl"></span>
+							<span class="icon-[material-symbols--check-circle] text-xl"></span>
 						{:else}
 							{m.confirm()}
 						{/if}

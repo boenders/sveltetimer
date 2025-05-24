@@ -30,7 +30,7 @@
 <DropdownMenu.Root bind:open {...restProps}>
 	<DropdownMenu.Trigger class="outline-none">
 		<Button type="icon-circular" class=" text-primary-text-dark text-xl/1">
-			<span class="icon-[ph--user-fill]"></span>
+			<span class="icon-[material-symbols--person]"></span>
 		</Button>
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Portal>
@@ -45,7 +45,7 @@
 							'flex w-full items-center justify-start rounded-lg px-2 py-1 outline-none'
 						]}
 					>
-						<span class="icon-[ph--user] text-lg"></span>
+						<span class="icon-[material-symbols--person-outline] text-lg"></span>
 						<p class="pl-4">User Profile</p>
 					</DropdownMenu.Item>
 					<DropdownMenu.Item
@@ -57,16 +57,16 @@
 						]}
 						onclick={logout}
 					>
-						<span class="icon-[fluent--arrow-exit-16-filled] text-lg"></span>
+						<span class="icon-[material-symbols--logout] text-lg"></span>
 						<p class="pl-4">Logout</p>
 					</DropdownMenu.Item>
 					<DropdownMenu.Sub>
 						<DropdownMenu.SubTrigger
 							class="text-secondary-text-dark hover:bg-background-secondary-dark flex w-full items-center justify-start rounded-lg px-2 py-1 outline-none"
 						>
-							<span class="icon-[fluent--color-16-filled] text-lg"></span>
-							<p class="pr-8 pl-4">Colorscheme</p>
-							<span class="icon-[fluent--chevron-right-16-filled] text-lg"></span>
+							<span class="icon-[material-symbols--palette] text-lg"></span>
+							<p class="pl-4 pr-8">Colorscheme</p>
+							<span class="icon-[material-symbols--chevron-right] text-lg"></span>
 						</DropdownMenu.SubTrigger>
 						<DropdownMenu.SubContent class="cursor-pointer p-4">
 							<GradientBorder borderRadius={16}>
@@ -76,21 +76,21 @@
 											value="Light"
 											class="text-secondary-text-dark hover:bg-background-secondary-dark flex w-full items-center justify-start rounded-lg px-2 py-1 outline-none"
 										>
-											<span class="icon-[ph--sun-bold] text-lg"></span>
+											<span class="icon-[material-symbols--light-mode] text-lg"></span>
 											<p class="pl-4">light</p>
 										</DropdownMenu.RadioItem>
 										<DropdownMenu.RadioItem
 											value="dark"
 											class="text-secondary-text-dark hover:bg-background-secondary-dark flex w-full items-center justify-start rounded-lg px-2 py-1 outline-none"
 										>
-											<span class="icon-[ph--moon-bold] text-lg"></span>
+											<span class="icon-[material-symbols--dark-mode] text-lg"></span>
 											<p class="pl-4">Dark</p>
 										</DropdownMenu.RadioItem>
 										<DropdownMenu.RadioItem
 											value="Auto"
 											class="text-secondary-text-dark hover:bg-background-secondary-dark flex w-full items-center justify-start rounded-lg px-2 py-1 outline-none"
 										>
-											<span class="icon-[ph--arrows-clockwise-bold] text-lg"></span>
+											<span class="icon-[material-symbols--refresh] text-lg"></span>
 											<p class="pl-4">Auto</p>
 										</DropdownMenu.RadioItem>
 									</DropdownMenu.RadioGroup>
