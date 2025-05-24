@@ -13,5 +13,10 @@
 	"confirm": "Confirm",
 	"email": "E-Mail",
 	"password": "Password",
-	"to_your_page": "To your page"
+	"to_your_page": "To your page",
+
+	"start_work": "Start work",
+	"stop_work": "Stop work",
+	"start_break": "Start break",
+	"stop break": "Stop break"
 }

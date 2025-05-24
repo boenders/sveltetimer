@@ -16,7 +16,7 @@
 
 <!-- Page content -->
 <div class="flex items-start justify-center">
-	<div class="box-border w-screen p-4 xl:w-7xl">
+	<div class="xl:w-7xl box-border w-screen p-4">
 		<div class="flex items-start justify-between">
 			{#if isHomePage}
 				<h1 class="text-primary-text-dark text-3xl font-bold">
@@ -35,5 +35,16 @@
 <img
 	src="/background.svg"
 	alt="background"
-	class="absolute top-0 left-0 -z-50 h-screen w-screen object-cover"
+	class="absolute left-0 top-0 -z-50 h-screen w-screen object-cover"
 />
+
+<!-- 
+This is a hack to make the iconify icons work 
+The icons are preloaded in the layout, so that they are available for the home page.
+Otherwise they would not be included during the build process.
+ -->
+{#if false}
+	<span class="icon-[material-symbols--home-rounded] opacity-0"></span>
+	<span class="icon-[material-symbols--domain-rounded] opacity-0"></span>
+	<span class="icon-[material-symbols--hardware-rounded] opacity-0"></span>
+{/if}
