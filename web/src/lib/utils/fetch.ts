@@ -1,6 +1,7 @@
 export const authorizedFetch = async (
 	input: RequestInfo | URL,
-	init?: RequestInit
+	init?: RequestInit,
+	fetch = window.fetch
 ): Promise<Response> => {
 	// Get the Clerk JWT token from the cookie
 	const token = document.cookie
