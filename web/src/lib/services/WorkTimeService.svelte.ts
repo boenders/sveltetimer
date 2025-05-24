@@ -1,6 +1,7 @@
 import type { Project, WorkItem, Location } from '$lib/types';
 import { authorizedFetch } from '$lib/utils/fetch';
 import { getUserManagementService } from './UserManagementService.svelte';
+import { v4 as uuid } from 'uuid';
 
 const baseUrl = import.meta.env.VITE_API_URL;
 
@@ -96,7 +97,7 @@ export async function getWorkTimeService(
 		const lastWorkItem = workitems[workitems.length - 1];
 		if (lastWorkItem.endTime !== undefined) return;
 
-		lastWorkItem.location = location;
+		lastWorkItem.locationId = location.id;
 		const updatedWorkItem = await saveWorkitem(lastWorkItem);
 		workitems[workitems.length - 1] = updatedWorkItem;
 	};
@@ -144,7 +145,7 @@ export async function getWorkTimeService(
 	// Private helper methods //
 	////////////////////////////
 	const saveWorkitem = async (workitem: WorkItem): Promise<WorkItem> => {
-		const isNew = workitem.id === '';
+		const isNew = !workitems.some((item) => item.id === workitem.id);
 		const method = isNew ? 'POST' : 'PATCH';
 		const url = isNew
 			? `${baseUrl}/users/${userId}/workitems/`
@@ -172,13 +173,13 @@ export async function getWorkTimeService(
 		location?: Location;
 	}): Promise<WorkItem> => {
 		return {
-			id: '',
+			id: uuid(),
 			day: getDayString(),
 			startTime: params.startTime,
 			endTime: params.endTime,
 			itemtype: params.itemtype ?? 'work',
-			location: params.location ?? userService.getUser().currentLocation,
-			project: params.project ?? userService.getUser().currentProject
+			locationId: params.location?.id ?? userService.getUser().currentLocation.id,
+			projectId: params.project?.id ?? userService.getUser().currentProject.id
 		};
 	};
 
@@ -196,6 +197,6 @@ export async function getWorkTimeService(
 		refresh
 	};
 
-	workTimeService.refresh();
+	await workTimeService.refresh();
 	return workTimeService;
 }

@@ -24,6 +24,7 @@
 		"@sveltejs/vite-plugin-svelte": "^5.0.3",
 		"@tailwindcss/typography": "^0.5.16",
 		"@tailwindcss/vite": "^4.1.7",
+		"@types/uuid": "^10.0.0",
 		"eslint": "^9.27.0",
 		"eslint-config-prettier": "^10.1.5",
 		"eslint-plugin-svelte": "^3.9.0",
@@ -43,7 +44,8 @@
 		"@clerk/clerk-js": "^5.67.3",
 		"@inlang/paraglide-js": "^2.0.13",
 		"@internationalized/date": "^3.8.1",
-		"bits-ui": "^1.7.0"
+		"bits-ui": "^1.7.0",
+		"uuid": "^11.1.0"
 	},
 	"pnpm": {
 		"onlyBuiltDependencies": [

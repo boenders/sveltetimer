@@ -25,11 +25,48 @@
 			workTimeService.changeProject(newProject);
 		}
 	});
+	let isWorking = $derived.by(() => {
+		const workitems = workTimeService.getWorkItems();
+		return workitems.length > 0 && workitems[workitems.length - 1].endTime == null;
+	});
+
+	const calculateWorkTime = () => {
+		const workitems = workTimeService.getWorkItems();
+		if (workitems.length === 0) {
+			return '00:00';
+		}
+		const firstWorkItem = workitems[0];
+		const lastWorkItem = workitems[workitems.length - 1];
+		const workTime = (lastWorkItem.endTime ?? Date.now()) - firstWorkItem.startTime;
+		const hours = Math.floor(workTime / 3600000);
+		const minutes = Math.floor((workTime % 3600000) / 60000);
+		return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+	};
+	let currentWorkTime = $state(calculateWorkTime());
+	$effect(() => {
+		const workitems = workTimeService.getWorkItems();
+		if (workitems.length === 0) return;
+
+		const interval = setInterval(() => {
+			currentWorkTime = calculateWorkTime();
+		}, 1000);
+		return () => clearInterval(interval);
+	});
 </script>
 
 <div class="flex w-full items-center justify-between gap-4">
 	<div class="flex w-1/3 flex-col gap-4">
-		<WorkButton />
+		<WorkButton
+			{isWorking}
+			{currentWorkTime}
+			onclick={() => {
+				if (isWorking) {
+					workTimeService.stopWork();
+				} else {
+					workTimeService.startWork();
+				}
+			}}
+		/>
 		<Dropdown
 			label="Current Project"
 			options={new Map(user.projects.map((project) => [project.id, project.name]))}
