@@ -137,11 +137,11 @@ type workitemRepository interface {
 }
 
 type workItemModel struct {
-	ID        uuid.UUID
-	Day       string
-	StartTime int
-	EndTime   int
-	ItemType  workitem.Itemtype
-	Location  uuid.UUID
-	Project   uuid.UUID
+	ID        uuid.UUID         `json:"id"`
+	Day       string            `json:"day"`
+	StartTime int               `json:"startTime"`
+	EndTime   int               `json:"endTime,omitempty"`
+	ItemType  workitem.Itemtype `json:"itemtype"`
+	Location  uuid.UUID         `json:"locationId"`
+	Project   uuid.UUID         `json:"projectId"`
 }
