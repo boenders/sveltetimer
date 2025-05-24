@@ -61,7 +61,7 @@
 			align="start"
 			sideOffset={10}
 			class={[
-				'w-60 origin-top rounded-2xl',
+				'w-60 origin-top rounded-2xl backdrop-blur-3xl',
 				'animate-bounce-in data-[state=closed]:animate-scale-out',
 				'dark:bg-background-secondary-dark/60 dark:text-primary-text-dark',
 				'bg-background-secondary-light/60 text-primary-text-light'
@@ -69,12 +69,7 @@
 		>
 			<GradientBorder>
 				<Select.Viewport>
-					<div
-						class={[
-							'box-border flex h-full w-full flex-col rounded-xl p-2 backdrop-blur-3xl',
-							'border border-white/10 shadow-2xl shadow-purple-500/20'
-						]}
-					>
+					<div class={['flex h-full w-full flex-col p-2']}>
 						{#each options.entries() as [key, value]}
 							<Select.Item
 								class={[

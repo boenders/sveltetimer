@@ -1,13 +1,11 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
 	import { page } from '$app/state';
-	import { Button } from '$lib/components';
 	import { UserMenu } from '$lib/modules';
 	import { m } from '$lib/paraglide/messages';
 	import '../app.css';
 
 	let { children } = $props();
-	let isHomePage = $state(false);
+	let isHomePage = $state(page.url.pathname.includes('home'));
 
 	$effect(() => {
 		isHomePage = page.url.pathname.includes('home');

@@ -3,8 +3,6 @@
 	import { today, getLocalTimeZone } from '@internationalized/date';
 	import type { PageProps } from './$types';
 
-	export const ssr = false;
-
 	let { data }: PageProps = $props();
 	let userManagementService = data.userManagementService!;
 	let workTimeService = data.workTimeService!;

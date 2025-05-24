@@ -3,10 +3,15 @@ import { getUserManagementService } from '$lib/services/UserManagementService.sv
 import { getWorkTimeService } from '$lib/services/WorkTimeService.svelte';
 import type { PageLoad } from './$types';
 
-export const load: PageLoad = async ({ fetch }) => {
+export const load: PageLoad = async ({ fetch, params }) => {
 	let userid = 'none';
 	if (!browser) {
-		return {};
+		userid = (
+			params as {
+				userId: string;
+				token: string;
+			}
+		).userId;
 	} else {
 		const token = document.cookie
 			.split('; ')

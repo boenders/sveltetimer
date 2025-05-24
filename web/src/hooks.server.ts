@@ -13,4 +13,33 @@ const handleParaglide: Handle = ({ event, resolve }) =>
 		});
 	});
 
-export const handle: Handle = handleParaglide;
+const handleAuth: Handle = ({ event, resolve }) => {
+	const token = event.cookies.get('__session');
+	if (!token) {
+		return handleParaglide({ event, resolve });
+	}
+
+	const data = token.split('.')[1];
+	const decoded = JSON.parse(atob(data ?? ''));
+	const userId = decoded.sub == null ? 'none' : decoded.sub;
+
+	event.params.userId = userId;
+
+	// Serverside fetch with auth token.
+	// Unsure whether this is the best way to do this.
+	event.fetch = (input, init) => {
+		const response = fetch(input, {
+			...init,
+			headers: {
+				...init?.headers,
+				Authorization: `Bearer ${token}`,
+				Origin: event.url.origin
+			}
+		});
+		return response;
+	};
+
+	return handleParaglide({ event, resolve });
+};
+
+export const handle: Handle = handleAuth;
