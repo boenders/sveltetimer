@@ -1,5 +1,3 @@
-import type { Project, Location } from '.';
-
 export type ItemType = 'work' | 'break';
 
 export type WorkItem = {
@@ -8,6 +6,6 @@ export type WorkItem = {
 	startTime: number;
 	endTime: number | undefined;
 	itemtype: ItemType;
-	location: Location;
-	project: Project;
+	locationId: string;
+	projectId: string;
 };

@@ -1,6 +1,16 @@
 <script lang="ts">
 	import { GradientBorder } from '$lib/components';
 	import { m } from '$lib/paraglide/messages';
+
+	let {
+		onclick,
+		isWorking,
+		currentWorkTime
+	}: {
+		onclick: () => void;
+		isWorking: boolean;
+		currentWorkTime: string;
+	} = $props();
 </script>
 
 <div
@@ -18,9 +28,10 @@
 	>
 		<button
 			class="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 px-8"
+			{onclick}
 		>
-			<h3 class="text-primary text-lg font-bold">{m.start_work()}</h3>
-			<p class="text-primary">00:00</p>
+			<h3 class="text-primary text-lg font-bold">{isWorking ? m.stop_work() : m.start_work()}</h3>
+			<p class="text-primary">{currentWorkTime}</p>
 		</button>
 	</GradientBorder>
 </div>
