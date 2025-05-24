@@ -3,33 +3,107 @@ import { authorizedFetch } from '$lib/utils/fetch';
 
 const baseUrl = import.meta.env.VITE_API_URL;
 
-export class UserManagementService {
-	private _user?: User;
+export interface UserManagementService {
+	getUser: () => User;
+	changeLocation: (locationId: string) => Promise<void>;
+	changeProject: (projectId: string) => Promise<void>;
+}
 
-	constructor(private userId: string) {}
+export async function createUser(userId: string): Promise<Response> {
+	return fetch(`${baseUrl}/users`, {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json'
+		},
+		body: JSON.stringify({
+			id: userId
+		})
+	});
+}
 
-	async getUser(): Promise<User> {
-		if (!this._user) {
-			await this.refreshUser();
-		}
-		return this._user as User;
+let userManagementService: UserManagementService | undefined = undefined;
+export async function getUserManagementService(
+	userId: string,
+	fetch = window.fetch
+): Promise<UserManagementService> {
+	// Return cached service if it exists.
+	if (userManagementService) {
+		return userManagementService;
 	}
+	/////////////////////////////
+	// Private internal state. //
+	/////////////////////////////
+	let user = $state<User>();
 
-	private async refreshUser() {
-		const response = await authorizedFetch(`${baseUrl}/users/${this.userId}`);
-		const user = await response.json();
-		this._user = user as User;
-	}
+	//////////////////////
+	// Service methods. //
+	//////////////////////
+	const getUser = () => {
+		return user as User;
+	};
 
-	static async createUser(userId: string): Promise<Response> {
-		return fetch(`${baseUrl}/users`, {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json'
+	const changeProject = async (projectId: string): Promise<void> => {
+		const user = await getUser();
+
+		const project = user.projects.find((p) => p.id === projectId);
+
+		if (!project) return;
+
+		const response = await authorizedFetch(
+			`${baseUrl}/users/${userId}`,
+			{
+				method: 'PATCH',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({
+					currentProject: project
+				})
 			},
-			body: JSON.stringify({
-				id: userId
-			})
-		});
-	}
+			fetch
+		);
+
+		// Update local state
+		if (response.ok) {
+			user.currentProject = project;
+		}
+	};
+
+	const changeLocation = async (locationId: string): Promise<void> => {
+		const user = await getUser();
+
+		const location = user.locations.find((l) => l.id === locationId);
+
+		if (!location) return;
+
+		const response = await authorizedFetch(
+			`${baseUrl}/users/${userId}`,
+			{
+				method: 'PATCH',
+				headers: {
+					'Content-Type': 'application/json'
+				},
+				body: JSON.stringify({
+					currentLocation: location
+				})
+			},
+			fetch
+		);
+
+		// Update local state
+		if (response.ok) {
+			user.currentLocation = location;
+		}
+	};
+
+	// Initialize the user.
+	const response = await authorizedFetch(`${baseUrl}/users/${userId}`, {}, fetch);
+	user = await response.json();
+
+	userManagementService = {
+		getUser: getUser,
+		changeLocation: changeLocation,
+		changeProject: changeProject
+	};
+	return userManagementService;
 }
