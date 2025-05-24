@@ -95,8 +95,8 @@ var (
 		{Name: "end_time", Type: field.TypeInt, Nullable: true},
 		{Name: "itemtype", Type: field.TypeEnum, Enums: []string{"work", "break"}},
 		{Name: "created_at", Type: field.TypeTime},
-		{Name: "location_workitems", Type: field.TypeUUID},
-		{Name: "project_workitems", Type: field.TypeUUID},
+		{Name: "location_id", Type: field.TypeUUID},
+		{Name: "project_id", Type: field.TypeUUID},
 	}
 	// WorkitemsTable holds the schema information for the "workitems" table.
 	WorkitemsTable = &schema.Table{
