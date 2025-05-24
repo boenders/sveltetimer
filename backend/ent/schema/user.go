@@ -39,11 +39,11 @@ func (User) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("current_project", Project.Type).
 			Unique().
-			StructTag(`json:currentProject`),
+			StructTag(`json:"currentProject"`),
 		edge.To("locations", Location.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("current_location", Location.Type).
 			Unique().
-			StructTag(`json:currentLocation`),
+			StructTag(`json:"currentLocation"`),
 	}
 }
