@@ -1,3 +1,4 @@
+import { browser } from '$app/environment';
 import type { Project, WorkItem, Location } from '$lib/types';
 import { authorizedFetch } from '$lib/utils/fetch';
 import { getUserManagementService } from './UserManagementService.svelte';
@@ -21,7 +22,7 @@ export async function getWorkTimeService(
 	fetch = window.fetch
 ): Promise<WorkTimeService> {
 	// Return cached service if it exists.
-	if (workTimeService) {
+	if (workTimeService && browser) {
 		return workTimeService;
 	}
 
