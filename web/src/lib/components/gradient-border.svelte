@@ -1,47 +1,57 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
 	import type { ClassValue } from 'svelte/elements';
 
 	const {
-		children,
 		class: classList,
 		borderWidth = 2,
 		borderRadius = 16,
+		borderRotation = 0,
 		circular = false,
-		accentColor = '--color-background-secondary-dark',
-		baseColor = '--color-neutral-gray'
+		borderStyle = 'default',
+		accentColor = '--color-neutral-gray',
+		baseColor = '--color-background-secondary-dark'
 	}: {
-		children: Snippet;
 		class?: ClassValue | null;
 		borderWidth?: number;
 		borderRadius?: number;
+		borderRotation?: number;
 		circular?: boolean;
+		borderStyle?: 'default' | 'row-accent';
 		accentColor?: string;
 		baseColor?: string;
 	} = $props();
 </script>
 
-<div class={[classList, 'relative p-0.5']}>
-	<div
-		class={['bg-gradient', circular ? 'circular-stencil' : 'rounded-stencil']}
-		style:--border-width={`${borderWidth}px`}
-		style:--corner-radius={`${borderRadius}px`}
-		style:--accent-color={`var(${accentColor})`}
-		style:--base-color={`var(${baseColor})`}
-	></div>
-	{@render children()}
-</div>
+<div
+	class={['bg-gradient', borderStyle, circular ? 'circular-stencil' : 'rounded-stencil', classList]}
+	style:--border-width={`${borderWidth}px`}
+	style:--corner-radius={`${borderRadius}px`}
+	style:--accent-color={`var(${accentColor})`}
+	style:--base-color={`var(${baseColor})`}
+	style:--border-rotation={`${borderRotation}deg`}
+></div>
 
 <style lang="scss">
 	.bg-gradient {
-		background-image: conic-gradient(
-			var(--accent-color) 0deg,
-			var(--base-color) 60deg,
-			var(--accent-color) 110deg,
-			var(--accent-color) 180deg,
-			var(--base-color) 245deg,
-			var(--accent-color) 285deg
-		);
+		&.default {
+			background-image: conic-gradient(
+				var(--base-color) calc(var(--border-rotation) + 40deg),
+				var(--accent-color) calc(var(--border-rotation) + 75deg),
+				var(--base-color) calc(var(--border-rotation) + 100deg),
+				var(--base-color) calc(var(--border-rotation) + 210deg),
+				var(--accent-color) calc(var(--border-rotation) + 260deg),
+				var(--base-color) calc(var(--border-rotation) + 280deg)
+			);
+		}
+
+		&.row-accent {
+			background-image: conic-gradient(
+				var(--base-color) calc(var(--border-rotation) + 0deg),
+				var(--base-color) calc(var(--border-rotation) + 245deg),
+				var(--accent-color) calc(var(--border-rotation) + 270deg),
+				var(--base-color) calc(var(--border-rotation) + 295deg)
+			);
+		}
 		background-size: cover;
 	}
 	@mixin base-stencil {
