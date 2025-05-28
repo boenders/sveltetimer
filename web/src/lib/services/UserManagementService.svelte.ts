@@ -1,3 +1,4 @@
+import { browser } from '$app/environment';
 import type { User } from '$lib/types/User';
 import { authorizedFetch } from '$lib/utils/fetch';
 
@@ -27,7 +28,7 @@ export async function getUserManagementService(
 	fetch = window.fetch
 ): Promise<UserManagementService> {
 	// Return cached service if it exists.
-	if (userManagementService) {
+	if (userManagementService && browser) {
 		return userManagementService;
 	}
 	/////////////////////////////
