@@ -8,4 +8,4 @@ const initializeClerk = async () => {
 	await clerk.load({});
 	console.log(window.Clerk);
 };
-await initializeClerk();
+initializeClerk();
