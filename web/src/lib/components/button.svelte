@@ -69,66 +69,63 @@ should be visible at one time to the user.
 		{/if}
 	</button>
 {:else if type === 'secondary'}
-	<GradientBorder class={['rounded-xl']}>
-		<button
-			class={[
-				'text-primary flex cursor-pointer items-center justify-center rounded-xl',
-				'bg-background-dark/25 box-border h-full w-full backdrop-blur-md',
-				'hover:bg-background-secondary-dark/45',
-				large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
-				classList
-			]}
-			onmousedown={mouseClicked}
-			ontouchstart={touchStarted}
-			onclick={clicked}
-			disabled={disabled || loading}
-		>
-			{#if loading}
-				<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
-				{@render children()}
-			{:else}
-				{@render children()}
-			{/if}
-		</button>
-	</GradientBorder>
-{:else if type === 'tertiary'}
-	<GradientBorder class={['rounded-xl']}>
-		<button
-			class={[
-				'text-primary-text-dark flex cursor-pointer items-center justify-center rounded-xl',
-				'bg-background-secondary-dark box-border h-full w-full',
-				'hover:bg-background-secondary-dark/45',
-				large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
-				classList
-			]}
-			onmousedown={mouseClicked}
-			ontouchstart={touchStarted}
-			onclick={clicked}
-			disabled={disabled || loading}
-		>
-			{#if loading}
-				<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
-				{@render children()}
-			{:else}
-				{@render children()}
-			{/if}
-		</button>
-	</GradientBorder>
-{:else if type === 'icon-circular'}
-	<GradientBorder circular={true} class="rounded-full">
-		<button
-			class={[
-				classList,
-				'text-primary-text box-border h-full w-full cursor-pointer p-2',
-				'bg-background-dark/25 rounded-full backdrop-blur-md',
-				'hover:bg-background-secondary-dark/45'
-			]}
-			onmousedown={mouseClicked}
-			ontouchstart={touchStarted}
-			onclick={clicked}
-			{disabled}
-		>
+	<button
+		class={[
+			'text-primary relative flex cursor-pointer items-center justify-center rounded-xl',
+			'bg-background-dark/25 box-border h-full w-full backdrop-blur-md',
+			'hover:bg-background-secondary-dark/45',
+			large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+			classList
+		]}
+		onmousedown={mouseClicked}
+		ontouchstart={touchStarted}
+		onclick={clicked}
+		disabled={disabled || loading}
+	>
+		{#if loading}
+			<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
 			{@render children()}
-		</button>
-	</GradientBorder>
+		{:else}
+			{@render children()}
+		{/if}
+		<GradientBorder borderWidth={1} />
+	</button>
+{:else if type === 'tertiary'}
+	<button
+		class={[
+			'text-primary-text-dark relative flex cursor-pointer items-center justify-center rounded-xl',
+			'bg-background-secondary-dark box-border h-full w-full',
+			'hover:bg-background-secondary-dark/45',
+			large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+			classList
+		]}
+		onmousedown={mouseClicked}
+		ontouchstart={touchStarted}
+		onclick={clicked}
+		disabled={disabled || loading}
+	>
+		{#if loading}
+			<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
+			{@render children()}
+		{:else}
+			{@render children()}
+		{/if}
+		<GradientBorder borderWidth={1} />
+	</button>
+{:else if type === 'icon-circular'}
+	<button
+		class={[
+			classList,
+			'text-primary-text relative box-border h-full w-full cursor-pointer p-2',
+			'bg-background-dark/25 rounded-full backdrop-blur-md',
+			'hover:bg-background-secondary-dark/45'
+		]}
+		onmousedown={mouseClicked}
+		ontouchstart={touchStarted}
+		onclick={clicked}
+		{disabled}
+	>
+		{@render children()}
+		<GradientBorder circular={true} borderWidth={1} />
+	</button>
 {/if}

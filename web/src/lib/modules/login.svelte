@@ -83,51 +83,50 @@
 	bind:this={dialog}
 	class="top-4/12 left-[calc(1/24*100%)] w-11/12 origin-center bg-transparent md:left-[calc(50%-12rem)] md:w-96"
 >
-	<GradientBorder class="box-border rounded-2xl">
-		<div
-			class={[
-				'bg-background-dark/75 box-border rounded-2xl p-8',
-				'flex flex-col items-center justify-start backdrop-blur-2xl'
-			]}
-		>
-			<h3 class="text-primary-text-dark self-start pb-8 pt-2 text-2xl font-semibold">
-				{m.login()}
-			</h3>
-			<p class="text-secondary-text-dark self-start pb-2">{m.email()}</p>
-			<TextInput
-				bind:value={email}
-				type="text"
-				placeholder="your@email.com"
-				onkeydown={handleKeydown}
-			/>
-			<p class="text-secondary-text-dark self-start pb-2 pt-4">{m.password()}</p>
-			<TextInput
-				bind:value={password}
-				onkeydown={handleKeydown}
-				type="password"
-				placeholder="******"
-			/>
-			{#if errorMessage.length !== 0}
-				<p class="text-negative pt-4">{errorMessage}</p>
-			{/if}
-			<div class="flex w-full flex-row justify-evenly pb-2 pt-8">
-				<Button class="min-w-32" type="tertiary" onclick={close}>
-					{m.cancel()}
-				</Button>
-				<Button
-					type="tertiary"
-					class="min-w-32"
-					onclick={login}
-					disabled={email.length === 0 || password.length === 0}
-					loading={loginInProcess}
-				>
-					{#if loginSuccessfull}
-						<span class="icon-[material-symbols--check-circle] text-xl"></span>
-					{:else}
-						{m.confirm()}
-					{/if}
-				</Button>
-			</div>
+	<div
+		class={[
+			'bg-background-dark/75 box-border rounded-2xl p-8',
+			'flex flex-col items-center justify-start backdrop-blur-2xl'
+		]}
+	>
+		<h3 class="text-primary-text-dark self-start pb-8 pt-2 text-2xl font-semibold">
+			{m.login()}
+		</h3>
+		<p class="text-secondary-text-dark self-start pb-2">{m.email()}</p>
+		<TextInput
+			bind:value={email}
+			type="text"
+			placeholder="your@email.com"
+			onkeydown={handleKeydown}
+		/>
+		<p class="text-secondary-text-dark self-start pb-2 pt-4">{m.password()}</p>
+		<TextInput
+			bind:value={password}
+			onkeydown={handleKeydown}
+			type="password"
+			placeholder="******"
+		/>
+		{#if errorMessage.length !== 0}
+			<p class="text-negative pt-4">{errorMessage}</p>
+		{/if}
+		<div class="flex w-full flex-row justify-evenly gap-4 pb-2 pt-8">
+			<Button class="min-w-32" type="tertiary" onclick={close}>
+				{m.cancel()}
+			</Button>
+			<Button
+				type="tertiary"
+				class="min-w-32"
+				onclick={login}
+				disabled={email.length === 0 || password.length === 0}
+				loading={loginInProcess}
+			>
+				{#if loginSuccessfull}
+					<span class="icon-[material-symbols--check-circle] text-xl"></span>
+				{:else}
+					{m.confirm()}
+				{/if}
+			</Button>
 		</div>
-	</GradientBorder>
+	</div>
+	<GradientBorder />
 </dialog>
