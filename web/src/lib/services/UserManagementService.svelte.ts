@@ -1,6 +1,6 @@
 import { browser } from '$app/environment';
 import type { User } from '$lib/types/User';
-import { authorizedFetch } from '$lib/utils/fetch';
+import { authorizedFetch } from '$lib/utils';
 
 const baseUrl = import.meta.env.VITE_API_URL;
 
