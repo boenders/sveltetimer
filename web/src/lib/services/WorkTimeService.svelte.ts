@@ -1,6 +1,6 @@
 import { browser } from '$app/environment';
 import type { Project, WorkItem, Location } from '$lib/types';
-import { authorizedFetch } from '$lib/utils/fetch';
+import { authorizedFetch } from '$lib/utils';
 import { getUserManagementService } from './UserManagementService.svelte';
 import { v4 as uuid } from 'uuid';
 

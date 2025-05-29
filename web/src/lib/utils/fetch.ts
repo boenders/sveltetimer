@@ -1,4 +1,5 @@
 import { browser } from '$app/environment';
+import { getCookie } from './cookies';
 
 export const authorizedFetch = async (
 	input: RequestInfo | URL,
@@ -8,10 +9,7 @@ export const authorizedFetch = async (
 	// Get the Clerk JWT token from the cookie
 	let headers = init?.headers ?? {};
 	if (browser) {
-		const token = document.cookie
-			.split('; ')
-			.find((row) => row.startsWith('__session='))
-			?.split('=')[1];
+		const token = getCookie('__session');
 
 		if (!token) {
 			throw new Error('No authorization token found');
