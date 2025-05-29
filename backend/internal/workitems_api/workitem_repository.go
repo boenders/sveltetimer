@@ -41,6 +41,21 @@ func (r workitemRepositoryImpl) getWorkItems(ctx context.Context, userid string,
 		All(ctx)
 }
 
+func (r workitemRepositoryImpl) getWorkItemsOn(ctx context.Context, userid string, day string) ([]*ent.Workitem, error) {
+	return r.entClient.Workitem.Query().
+		Where(workitem.HasProjectWith(project.HasOwnerWith(user.ID(userid)))).
+		Where(workitem.Day(day)).
+		All(ctx)
+}
+
+func (r workitemRepositoryImpl) getWorkItemsBetween(ctx context.Context, userid string, start int, end int) ([]*ent.Workitem, error) {
+	return r.entClient.Workitem.Query().
+		Where(workitem.HasProjectWith(project.HasOwnerWith(user.ID(userid)))).
+		Where(workitem.StartTimeGTE(start)).
+		Where(workitem.StartTimeLTE(end)).
+		All(ctx)
+}
+
 func (r workitemRepositoryImpl) getWorkItem(ctx context.Context, workitemid uuid.UUID) (*ent.Workitem, error) {
 	return r.entClient.Workitem.Get(ctx, workitemid)
 }
