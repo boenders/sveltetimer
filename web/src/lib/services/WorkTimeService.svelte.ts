@@ -12,6 +12,7 @@ export interface WorkTimeService {
 	stopWork: () => Promise<void>;
 	changeLocation: (location: Location) => Promise<void>;
 	changeProject: (project: Project) => Promise<void>;
+	changeDate: (date: number) => Promise<void>;
 	addWorkItem: () => void;
 	refresh: () => Promise<void>;
 }
@@ -30,7 +31,7 @@ export async function getWorkTimeService(
 	// Private internal state. //
 	/////////////////////////////
 	const userService = await getUserManagementService(userId, fetch);
-	const activeDay = new Date();
+	let activeDay = new Date();
 	const workitems = $state<WorkItem[]>([]);
 
 	//////////////////////
@@ -131,10 +132,19 @@ export async function getWorkTimeService(
 		workitems.push(createdWorkItem);
 	};
 
+	const changeDate = async (date: number) => {
+		activeDay = new Date(date);
+		await refresh();
+	};
+
 	const addWorkItem = () => {};
 
 	const refresh = async () => {
-		const response = await authorizedFetch(`${baseUrl}/users/${userId}/workitems/`, {}, fetch);
+		const response = await authorizedFetch(
+			`${baseUrl}/users/${userId}/workitems/day/${getDayString()}`,
+			{},
+			fetch
+		);
 		const fetchedWorkitems = await response.json();
 		// Clear the workitems array instead of overriding it with the new array to
 		// avoid breaking outside references.
@@ -194,6 +204,7 @@ export async function getWorkTimeService(
 		stopWork,
 		changeLocation,
 		changeProject,
+		changeDate,
 		addWorkItem,
 		refresh
 	};

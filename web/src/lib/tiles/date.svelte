@@ -1,37 +1,59 @@
 <script lang="ts">
 	import GradientBorder from '$lib/components/gradient-border.svelte';
 	import { DatePicker } from 'bits-ui';
-	import { today, getLocalTimeZone, type DateValue, DateFormatter } from '@internationalized/date';
+	import {
+		CalendarDateTime,
+		DateFormatter,
+		fromAbsolute,
+		getLocalTimeZone,
+		ZonedDateTime,
+		type DateValue
+	} from '@internationalized/date';
 	import type { ClassValue } from 'svelte/elements';
 
 	const locale = navigator.language;
 
 	let {
 		label,
-		value = $bindable<DateValue>(),
+		value = $bindable<number>(),
+		onChange,
 		class: classList
 	}: {
 		label: string;
-		value: DateValue;
+		value: number;
+		onChange?: (date: number) => void;
 		class?: ClassValue | null;
 	} = $props();
 
 	// Initialize with today if no value provided
 	if (!value) {
-		value = today(getLocalTimeZone());
+		value = Date.now();
 	}
 
 	// Format date for display
-	function formatDate(date: DateValue): string {
+	function formatDate(date: number): string {
 		if (!date) return 'Select date';
 		// TODO: Update this later on to use the locale from the user's settings.
 		const formatter = new DateFormatter(locale);
-		return formatter.format(date.toDate(getLocalTimeZone()));
+		return formatter.format(new Date(date));
+	}
+
+	function onValueChange(date: DateValue | undefined) {
+		if (!date) return;
+		value = date.toDate(getLocalTimeZone()).getTime();
+		if (onChange) {
+			onChange(value);
+		}
 	}
 </script>
 
 <!-- Does not disturb the type system outside of the component but fixes the issue here. -->
-<DatePicker.Root bind:value={value as never} {locale} weekdayFormat="short">
+<DatePicker.Root
+	value={fromAbsolute(value, getLocalTimeZone())}
+	{onValueChange}
+	{locale}
+	weekdayFormat="short"
+>
 	<DatePicker.Trigger
 		class={[
 			classList,
