@@ -2,6 +2,7 @@
 	import type { WorkItem, Project, Location } from '$lib/types';
 	import GradientBorder from './gradient-border.svelte';
 	import { formatTime } from '$lib/utils/formatter';
+	import { m } from '$lib/paraglide/messages';
 
 	let {
 		workItem,
@@ -19,18 +20,38 @@
 	<div class="flex w-full flex-col items-start justify-start px-3 py-1">
 		<div class="flex w-full flex-row items-center justify-between">
 			<div class="flex flex-row items-center" style={`color: #${project?.color}`}>
-				<span class={`icon-[material-symbols--${project?.icon}] text-xl font-bold`}></span>
-				<span class="text-lg font-bold">{project?.name}</span>
+				{#if workItem.itemtype === 'work'}
+					<span class={`icon-[material-symbols--${project?.icon}] text-xl font-bold`}></span>
+					<span class="text-lg font-bold">{project?.name}</span>
+				{:else}
+					<span class="text-tertiary-text-light dark:text-tertiary-text-dark text-lg font-bold">
+						{m.on_break()}
+					</span>
+				{/if}
 			</div>
-			<span class="text-body text-primary-text-light dark:text-primary-text-dark">
+			<span
+				class={[
+					'text-body',
+					workItem.itemtype === 'work'
+						? 'text-primary-text-light dark:text-primary-text-dark'
+						: 'text-secondary-text-light dark:text-secondary-text-dark'
+				]}
+			>
 				{formatTime(workItem.startTime)}
 			</span>
 		</div>
 		<div class="flex w-full flex-row items-center justify-between gap-2">
 			<span class="text-body text-tertiary-text-light dark:text-tertiary-text-dark">
-				{location?.name}
+				{workItem.itemtype === 'work' ? location?.name : ''}
 			</span>
-			<span class="text-body text-primary-text-light dark:text-primary-text-dark">
+			<span
+				class={[
+					'text-body',
+					workItem.itemtype === 'work'
+						? 'text-primary-text-light dark:text-primary-text-dark'
+						: 'text-secondary-text-light dark:text-secondary-text-dark'
+				]}
+			>
 				{workItem.endTime ? formatTime(workItem.endTime) : '--:--'}
 			</span>
 		</div>
@@ -39,6 +60,6 @@
 		borderRadius={16}
 		borderStyle="row-accent"
 		class="w-full"
-		accentColor="--color-primary"
+		accentColor={workItem.itemtype === 'work' ? '--color-primary' : '--color-complementary'}
 	/>
 </div>

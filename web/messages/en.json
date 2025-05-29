@@ -18,5 +18,11 @@
 	"start_work": "Start work",
 	"stop_work": "Stop work",
 	"start_break": "Start break",
-	"stop break": "Stop break"
+	"stop_break": "Stop break",
+
+	"currently_working": "Currently working",
+	"currently_not_working": "Currently not working",
+	"currently_on_break": "Currently on break",
+	"time_remaining": "Time remaining",
+	"on_break": "On break"
 }
