@@ -56,7 +56,7 @@
 		/>
 		<DatePicker
 			label="Current Date"
-			value={Date.now()}
+			value={workTimeService.getActiveDay()}
 			onChange={(date) => workTimeService.changeDate(date)}
 		/>
 	</div>

@@ -1,6 +1,6 @@
 import { browser } from '$app/environment';
 import type { Project, WorkItem, Location } from '$lib/types';
-import { authorizedFetch } from '$lib/utils';
+import { authorizedFetch, setCookieWithHours } from '$lib/utils';
 import { getUserManagementService } from './UserManagementService.svelte';
 import { v4 as uuid } from 'uuid';
 
@@ -8,6 +8,7 @@ const baseUrl = import.meta.env.VITE_API_URL;
 
 export interface WorkTimeService {
 	getWorkItems: () => WorkItem[];
+	getActiveDay: () => number;
 	startWork: () => Promise<void>;
 	stopWork: () => Promise<void>;
 	changeLocation: (location: Location) => Promise<void>;
@@ -20,18 +21,20 @@ export interface WorkTimeService {
 let workTimeService: WorkTimeService | undefined = undefined;
 export async function getWorkTimeService(
 	userId: string,
-	fetch = window.fetch
+	fetch = window.fetch,
+	selectedDay: number
 ): Promise<WorkTimeService> {
 	// Return cached service if it exists.
 	if (workTimeService && browser) {
 		return workTimeService;
 	}
 
+	const initialDay = selectedDay ? new Date(selectedDay) : new Date();
 	/////////////////////////////
 	// Private internal state. //
 	/////////////////////////////
 	const userService = await getUserManagementService(userId, fetch);
-	let activeDay = new Date();
+	const activeDay = $state(initialDay);
 	const workitems = $state<WorkItem[]>([]);
 
 	//////////////////////
@@ -39,6 +42,9 @@ export async function getWorkTimeService(
 	//////////////////////
 	const getWorkItems = () => {
 		return workitems;
+	};
+	const getActiveDay = () => {
+		return activeDay.getTime();
 	};
 
 	const startWork = async () => {
@@ -133,7 +139,8 @@ export async function getWorkTimeService(
 	};
 
 	const changeDate = async (date: number) => {
-		activeDay = new Date(date);
+		activeDay.setTime(date);
+		setCookieWithHours('selectedDay', date, 6);
 		await refresh();
 	};
 
@@ -200,6 +207,7 @@ export async function getWorkTimeService(
 
 	workTimeService = {
 		getWorkItems,
+		getActiveDay,
 		startWork,
 		stopWork,
 		changeLocation,
