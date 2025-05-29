@@ -2,6 +2,8 @@
 	import { DatePicker, Dropdown, WorkButton } from '$lib/tiles';
 	import { today, getLocalTimeZone } from '@internationalized/date';
 	import type { PageProps } from './$types';
+	import CurrentlyWorking from '$lib/tiles/currently-working.svelte';
+	import { formatDuration } from '$lib/utils';
 
 	let { data }: PageProps = $props();
 	let userManagementService = data.userManagementService!;
@@ -13,6 +15,21 @@
 	let currentProject = $state<string>(user.currentProject.id);
 	let currentDate = $state(today(getLocalTimeZone()));
 
+	const calculateWorkTime = () => {
+		const workitems = workTimeService.getWorkItems();
+		if (workitems.length === 0) {
+			return '00:00';
+		}
+		const firstWorkItem = workitems[0];
+		const lastWorkItem = workitems[workitems.length - 1];
+		const workTime = (lastWorkItem.endTime ?? Date.now()) - firstWorkItem.startTime;
+		return formatDuration(workTime);
+	};
+
+	let isWorking = $derived.by(() => {
+		const workitems = workTimeService.getWorkItems();
+		return workitems.length > 0 && workitems[workitems.length - 1].endTime == null;
+	});
 	$effect(() => {
 		const newLocation = user.locations.find((location) => location.id === currentLocation)!;
 		if (newLocation.id !== user.currentLocation.id) {
@@ -25,23 +42,7 @@
 			workTimeService.changeProject(newProject);
 		}
 	});
-	let isWorking = $derived.by(() => {
-		const workitems = workTimeService.getWorkItems();
-		return workitems.length > 0 && workitems[workitems.length - 1].endTime == null;
-	});
 
-	const calculateWorkTime = () => {
-		const workitems = workTimeService.getWorkItems();
-		if (workitems.length === 0) {
-			return '00:00';
-		}
-		const firstWorkItem = workitems[0];
-		const lastWorkItem = workitems[workitems.length - 1];
-		const workTime = (lastWorkItem.endTime ?? Date.now()) - firstWorkItem.startTime;
-		const hours = Math.floor(workTime / 3600000);
-		const minutes = Math.floor((workTime % 3600000) / 60000);
-		return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-	};
 	let currentWorkTime = $state(calculateWorkTime());
 	$effect(() => {
 		const workitems = workTimeService.getWorkItems();
@@ -54,7 +55,7 @@
 	});
 </script>
 
-<div class="flex w-full items-center justify-between gap-4">
+<div class="flex w-full items-start justify-start gap-4">
 	<div class="flex w-1/3 flex-col gap-4">
 		<WorkButton
 			{isWorking}
@@ -80,5 +81,12 @@
 			bind:value={currentLocation}
 		/>
 		<DatePicker label="Current Date" bind:value={currentDate} />
+	</div>
+	<div class="w-1/3">
+		<CurrentlyWorking
+			items={workTimeService.getWorkItems()}
+			projects={user.projects}
+			locations={user.locations}
+		/>
 	</div>
 </div>
