@@ -14,6 +14,7 @@ const handleParaglide: Handle = ({ event, resolve }) =>
 	});
 
 const handleAuth: Handle = ({ event, resolve }) => {
+	const selectedDay = event.cookies.get('selectedDay');
 	const token = event.cookies.get('__session');
 	if (!token) {
 		return handleParaglide({ event, resolve });
@@ -24,6 +25,7 @@ const handleAuth: Handle = ({ event, resolve }) => {
 	const userId = decoded.sub == null ? 'none' : decoded.sub;
 
 	event.params.userId = userId;
+	event.params.selectedDay = selectedDay;
 
 	// Serverside fetch with auth token.
 	// Unsure whether this is the best way to do this.

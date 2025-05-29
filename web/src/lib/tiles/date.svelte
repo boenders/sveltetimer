@@ -25,10 +25,7 @@
 		class?: ClassValue | null;
 	} = $props();
 
-	// Initialize with today if no value provided
-	if (!value) {
-		value = Date.now();
-	}
+	console.log(new Date(value));
 
 	// Format date for display
 	function formatDate(date: number): string {
