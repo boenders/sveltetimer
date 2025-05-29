@@ -1,6 +1,6 @@
 <script lang="ts">
 	import GradientBorder from '$lib/components/gradient-border.svelte';
-	import { Calendar, DatePicker } from 'bits-ui';
+	import { DatePicker } from 'bits-ui';
 	import { today, getLocalTimeZone, type DateValue, DateFormatter } from '@internationalized/date';
 	import type { ClassValue } from 'svelte/elements';
 
@@ -20,8 +20,6 @@
 	if (!value) {
 		value = today(getLocalTimeZone());
 	}
-
-	console.log(locale);
 
 	// Format date for display
 	function formatDate(date: DateValue): string {

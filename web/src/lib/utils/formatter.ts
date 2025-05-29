@@ -1,0 +1,14 @@
+export function formatDuration(duration: number): string {
+	const hours = Math.floor(duration / 3600000);
+	const minutes = Math.floor((duration / 60000) % 60);
+	return `${hours}:${minutes}`;
+}
+
+export function formatTime(timestamp: number): string {
+	const date = new Date(timestamp);
+	return date.toLocaleTimeString('en-US', {
+		hour: '2-digit',
+		minute: '2-digit',
+		hour12: false
+	});
+}
