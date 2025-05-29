@@ -10,11 +10,14 @@
 	});
 </script>
 
-<GradientBorder class={['w-full rounded-xl', props.class]}>
+<div class="relative w-full outline-none">
 	<input
-		class={['text-primary-text-dark bg-background-secondary-dark w-full rounded-xl p-2']}
+		class={[
+			'text-primary-text-dark bg-background-secondary-dark w-full rounded-xl p-2 outline-none'
+		]}
 		type="text"
 		bind:value
 		{...reducedProps()}
 	/>
-</GradientBorder>
+	<GradientBorder borderWidth={1} />
+</div>

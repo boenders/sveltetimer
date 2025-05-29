@@ -69,6 +69,18 @@ func (wc *WorkitemCreate) SetNillableCreatedAt(t *time.Time) *WorkitemCreate {
 	return wc
 }
 
+// SetProjectID sets the "project_id" field.
+func (wc *WorkitemCreate) SetProjectID(u uuid.UUID) *WorkitemCreate {
+	wc.mutation.SetProjectID(u)
+	return wc
+}
+
+// SetLocationID sets the "location_id" field.
+func (wc *WorkitemCreate) SetLocationID(u uuid.UUID) *WorkitemCreate {
+	wc.mutation.SetLocationID(u)
+	return wc
+}
+
 // SetID sets the "id" field.
 func (wc *WorkitemCreate) SetID(u uuid.UUID) *WorkitemCreate {
 	wc.mutation.SetID(u)
@@ -83,21 +95,9 @@ func (wc *WorkitemCreate) SetNillableID(u *uuid.UUID) *WorkitemCreate {
 	return wc
 }
 
-// SetProjectID sets the "project" edge to the Project entity by ID.
-func (wc *WorkitemCreate) SetProjectID(id uuid.UUID) *WorkitemCreate {
-	wc.mutation.SetProjectID(id)
-	return wc
-}
-
 // SetProject sets the "project" edge to the Project entity.
 func (wc *WorkitemCreate) SetProject(p *Project) *WorkitemCreate {
 	return wc.SetProjectID(p.ID)
-}
-
-// SetLocationID sets the "location" edge to the Location entity by ID.
-func (wc *WorkitemCreate) SetLocationID(id uuid.UUID) *WorkitemCreate {
-	wc.mutation.SetLocationID(id)
-	return wc
 }
 
 // SetLocation sets the "location" edge to the Location entity.
@@ -168,6 +168,12 @@ func (wc *WorkitemCreate) check() error {
 	}
 	if _, ok := wc.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Workitem.created_at"`)}
+	}
+	if _, ok := wc.mutation.ProjectID(); !ok {
+		return &ValidationError{Name: "project_id", err: errors.New(`ent: missing required field "Workitem.project_id"`)}
+	}
+	if _, ok := wc.mutation.LocationID(); !ok {
+		return &ValidationError{Name: "location_id", err: errors.New(`ent: missing required field "Workitem.location_id"`)}
 	}
 	if len(wc.mutation.ProjectIDs()) == 0 {
 		return &ValidationError{Name: "project", err: errors.New(`ent: missing required edge "Workitem.project"`)}
@@ -244,7 +250,7 @@ func (wc *WorkitemCreate) createSpec() (*Workitem, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.project_workitems = &nodes[0]
+		_node.ProjectID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := wc.mutation.LocationIDs(); len(nodes) > 0 {
@@ -261,7 +267,7 @@ func (wc *WorkitemCreate) createSpec() (*Workitem, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.location_workitems = &nodes[0]
+		_node.LocationID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

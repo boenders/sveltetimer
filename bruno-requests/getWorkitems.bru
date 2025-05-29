@@ -1,0 +1,16 @@
+meta {
+  name: getWorkitems
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}users/{{userid}}/workitems/between?start=1748100974064&end=1748100974068
+  body: none
+  auth: inherit
+}
+
+params:query {
+  start: 1748100974064
+  end: 1748100974068
+}

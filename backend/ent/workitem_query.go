@@ -27,7 +27,6 @@ type WorkitemQuery struct {
 	predicates   []predicate.Workitem
 	withProject  *ProjectQuery
 	withLocation *LocationQuery
-	withFKs      bool
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -407,19 +406,12 @@ func (wq *WorkitemQuery) prepareQuery(ctx context.Context) error {
 func (wq *WorkitemQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Workitem, error) {
 	var (
 		nodes       = []*Workitem{}
-		withFKs     = wq.withFKs
 		_spec       = wq.querySpec()
 		loadedTypes = [2]bool{
 			wq.withProject != nil,
 			wq.withLocation != nil,
 		}
 	)
-	if wq.withProject != nil || wq.withLocation != nil {
-		withFKs = true
-	}
-	if withFKs {
-		_spec.Node.Columns = append(_spec.Node.Columns, workitem.ForeignKeys...)
-	}
 	_spec.ScanValues = func(columns []string) ([]any, error) {
 		return (*Workitem).scanValues(nil, columns)
 	}
@@ -457,10 +449,7 @@ func (wq *WorkitemQuery) loadProject(ctx context.Context, query *ProjectQuery, n
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*Workitem)
 	for i := range nodes {
-		if nodes[i].project_workitems == nil {
-			continue
-		}
-		fk := *nodes[i].project_workitems
+		fk := nodes[i].ProjectID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -477,7 +466,7 @@ func (wq *WorkitemQuery) loadProject(ctx context.Context, query *ProjectQuery, n
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "project_workitems" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "project_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -489,10 +478,7 @@ func (wq *WorkitemQuery) loadLocation(ctx context.Context, query *LocationQuery,
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*Workitem)
 	for i := range nodes {
-		if nodes[i].location_workitems == nil {
-			continue
-		}
-		fk := *nodes[i].location_workitems
+		fk := nodes[i].LocationID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -509,7 +495,7 @@ func (wq *WorkitemQuery) loadLocation(ctx context.Context, query *LocationQuery,
 	for _, n := range neighbors {
 		nodes, ok := nodeids[n.ID]
 		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "location_workitems" returned %v`, n.ID)
+			return fmt.Errorf(`unexpected foreign-key "location_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -542,6 +528,12 @@ func (wq *WorkitemQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != workitem.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if wq.withProject != nil {
+			_spec.Node.AddColumnOnce(workitem.FieldProjectID)
+		}
+		if wq.withLocation != nil {
+			_spec.Node.AddColumnOnce(workitem.FieldLocationID)
 		}
 	}
 	if ps := wq.predicates; len(ps) > 0 {

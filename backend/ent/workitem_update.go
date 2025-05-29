@@ -121,21 +121,37 @@ func (wu *WorkitemUpdate) SetNillableCreatedAt(t *time.Time) *WorkitemUpdate {
 	return wu
 }
 
-// SetProjectID sets the "project" edge to the Project entity by ID.
-func (wu *WorkitemUpdate) SetProjectID(id uuid.UUID) *WorkitemUpdate {
-	wu.mutation.SetProjectID(id)
+// SetProjectID sets the "project_id" field.
+func (wu *WorkitemUpdate) SetProjectID(u uuid.UUID) *WorkitemUpdate {
+	wu.mutation.SetProjectID(u)
+	return wu
+}
+
+// SetNillableProjectID sets the "project_id" field if the given value is not nil.
+func (wu *WorkitemUpdate) SetNillableProjectID(u *uuid.UUID) *WorkitemUpdate {
+	if u != nil {
+		wu.SetProjectID(*u)
+	}
+	return wu
+}
+
+// SetLocationID sets the "location_id" field.
+func (wu *WorkitemUpdate) SetLocationID(u uuid.UUID) *WorkitemUpdate {
+	wu.mutation.SetLocationID(u)
+	return wu
+}
+
+// SetNillableLocationID sets the "location_id" field if the given value is not nil.
+func (wu *WorkitemUpdate) SetNillableLocationID(u *uuid.UUID) *WorkitemUpdate {
+	if u != nil {
+		wu.SetLocationID(*u)
+	}
 	return wu
 }
 
 // SetProject sets the "project" edge to the Project entity.
 func (wu *WorkitemUpdate) SetProject(p *Project) *WorkitemUpdate {
 	return wu.SetProjectID(p.ID)
-}
-
-// SetLocationID sets the "location" edge to the Location entity by ID.
-func (wu *WorkitemUpdate) SetLocationID(id uuid.UUID) *WorkitemUpdate {
-	wu.mutation.SetLocationID(id)
-	return wu
 }
 
 // SetLocation sets the "location" edge to the Location entity.
@@ -407,21 +423,37 @@ func (wuo *WorkitemUpdateOne) SetNillableCreatedAt(t *time.Time) *WorkitemUpdate
 	return wuo
 }
 
-// SetProjectID sets the "project" edge to the Project entity by ID.
-func (wuo *WorkitemUpdateOne) SetProjectID(id uuid.UUID) *WorkitemUpdateOne {
-	wuo.mutation.SetProjectID(id)
+// SetProjectID sets the "project_id" field.
+func (wuo *WorkitemUpdateOne) SetProjectID(u uuid.UUID) *WorkitemUpdateOne {
+	wuo.mutation.SetProjectID(u)
+	return wuo
+}
+
+// SetNillableProjectID sets the "project_id" field if the given value is not nil.
+func (wuo *WorkitemUpdateOne) SetNillableProjectID(u *uuid.UUID) *WorkitemUpdateOne {
+	if u != nil {
+		wuo.SetProjectID(*u)
+	}
+	return wuo
+}
+
+// SetLocationID sets the "location_id" field.
+func (wuo *WorkitemUpdateOne) SetLocationID(u uuid.UUID) *WorkitemUpdateOne {
+	wuo.mutation.SetLocationID(u)
+	return wuo
+}
+
+// SetNillableLocationID sets the "location_id" field if the given value is not nil.
+func (wuo *WorkitemUpdateOne) SetNillableLocationID(u *uuid.UUID) *WorkitemUpdateOne {
+	if u != nil {
+		wuo.SetLocationID(*u)
+	}
 	return wuo
 }
 
 // SetProject sets the "project" edge to the Project entity.
 func (wuo *WorkitemUpdateOne) SetProject(p *Project) *WorkitemUpdateOne {
 	return wuo.SetProjectID(p.ID)
-}
-
-// SetLocationID sets the "location" edge to the Location entity by ID.
-func (wuo *WorkitemUpdateOne) SetLocationID(id uuid.UUID) *WorkitemUpdateOne {
-	wuo.mutation.SetLocationID(id)
-	return wuo
 }
 
 // SetLocation sets the "location" edge to the Location entity.

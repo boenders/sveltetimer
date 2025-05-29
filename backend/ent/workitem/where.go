@@ -76,6 +76,16 @@ func CreatedAt(v time.Time) predicate.Workitem {
 	return predicate.Workitem(sql.FieldEQ(FieldCreatedAt, v))
 }
 
+// ProjectID applies equality check predicate on the "project_id" field. It's identical to ProjectIDEQ.
+func ProjectID(v uuid.UUID) predicate.Workitem {
+	return predicate.Workitem(sql.FieldEQ(FieldProjectID, v))
+}
+
+// LocationID applies equality check predicate on the "location_id" field. It's identical to LocationIDEQ.
+func LocationID(v uuid.UUID) predicate.Workitem {
+	return predicate.Workitem(sql.FieldEQ(FieldLocationID, v))
+}
+
 // DayEQ applies the EQ predicate on the "day" field.
 func DayEQ(v string) predicate.Workitem {
 	return predicate.Workitem(sql.FieldEQ(FieldDay, v))
@@ -289,6 +299,46 @@ func CreatedAtLT(v time.Time) predicate.Workitem {
 // CreatedAtLTE applies the LTE predicate on the "created_at" field.
 func CreatedAtLTE(v time.Time) predicate.Workitem {
 	return predicate.Workitem(sql.FieldLTE(FieldCreatedAt, v))
+}
+
+// ProjectIDEQ applies the EQ predicate on the "project_id" field.
+func ProjectIDEQ(v uuid.UUID) predicate.Workitem {
+	return predicate.Workitem(sql.FieldEQ(FieldProjectID, v))
+}
+
+// ProjectIDNEQ applies the NEQ predicate on the "project_id" field.
+func ProjectIDNEQ(v uuid.UUID) predicate.Workitem {
+	return predicate.Workitem(sql.FieldNEQ(FieldProjectID, v))
+}
+
+// ProjectIDIn applies the In predicate on the "project_id" field.
+func ProjectIDIn(vs ...uuid.UUID) predicate.Workitem {
+	return predicate.Workitem(sql.FieldIn(FieldProjectID, vs...))
+}
+
+// ProjectIDNotIn applies the NotIn predicate on the "project_id" field.
+func ProjectIDNotIn(vs ...uuid.UUID) predicate.Workitem {
+	return predicate.Workitem(sql.FieldNotIn(FieldProjectID, vs...))
+}
+
+// LocationIDEQ applies the EQ predicate on the "location_id" field.
+func LocationIDEQ(v uuid.UUID) predicate.Workitem {
+	return predicate.Workitem(sql.FieldEQ(FieldLocationID, v))
+}
+
+// LocationIDNEQ applies the NEQ predicate on the "location_id" field.
+func LocationIDNEQ(v uuid.UUID) predicate.Workitem {
+	return predicate.Workitem(sql.FieldNEQ(FieldLocationID, v))
+}
+
+// LocationIDIn applies the In predicate on the "location_id" field.
+func LocationIDIn(vs ...uuid.UUID) predicate.Workitem {
+	return predicate.Workitem(sql.FieldIn(FieldLocationID, vs...))
+}
+
+// LocationIDNotIn applies the NotIn predicate on the "location_id" field.
+func LocationIDNotIn(vs ...uuid.UUID) predicate.Workitem {
+	return predicate.Workitem(sql.FieldNotIn(FieldLocationID, vs...))
 }
 
 // HasProject applies the HasEdge predicate on the "project" edge.

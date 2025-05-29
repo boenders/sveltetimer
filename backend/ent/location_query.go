@@ -465,7 +465,9 @@ func (lq *LocationQuery) loadWorkitems(ctx context.Context, query *WorkitemQuery
 			init(nodes[i])
 		}
 	}
-	query.withFKs = true
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(workitem.FieldLocationID)
+	}
 	query.Where(predicate.Workitem(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(location.WorkitemsColumn), fks...))
 	}))
@@ -474,13 +476,10 @@ func (lq *LocationQuery) loadWorkitems(ctx context.Context, query *WorkitemQuery
 		return err
 	}
 	for _, n := range neighbors {
-		fk := n.location_workitems
-		if fk == nil {
-			return fmt.Errorf(`foreign-key "location_workitems" is nil for node %v`, n.ID)
-		}
-		node, ok := nodeids[*fk]
+		fk := n.LocationID
+		node, ok := nodeids[fk]
 		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "location_workitems" returned %v for node %v`, *fk, n.ID)
+			return fmt.Errorf(`unexpected referenced foreign-key "location_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}
