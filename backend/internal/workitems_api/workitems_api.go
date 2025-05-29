@@ -16,6 +16,8 @@ func New(r fiber.Router, repository workitemRepository) workItemsApi {
 	workItemsApi := workItemsApi{repository}
 	r.Get("/", workItemsApi.getWorkItems)
 	r.Post("/", workItemsApi.createWorkItem)
+	r.Get("/day/:day", workItemsApi.getWorkItemsOn)
+	r.Get("/between", workItemsApi.getWorkItemsBetween)
 	r.Get("/:workitemid", workItemsApi.getWorkItem)
 	r.Patch("/:workitemid", workItemsApi.modifyWorkItem)
 	r.Delete("/:workitemid", workItemsApi.deleteWorkItem)
@@ -46,6 +48,45 @@ func (w workItemsApi) getWorkItems(c *fiber.Ctx) error {
 	workitems, err := w.repository.getWorkItems(c.Context(), userid, startindex, count)
 	if err != nil {
 		log.Println("Could not retrieve workitems for user", userid, err)
+		return err
+	}
+	return c.Status(200).JSON(workitems)
+}
+func (w workItemsApi) getWorkItemsOn(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
+	userid := c.Params("userid")
+	day := c.Params("day")
+	workitems, err := w.repository.getWorkItemsOn(c.Context(), userid, day)
+	if err != nil {
+		log.Println("Could not retrieve workitems for user", userid, day, err)
+		return err
+	}
+	return c.Status(200).JSON(workitems)
+}
+func (w workItemsApi) getWorkItemsBetween(c *fiber.Ctx) error {
+	valid, err := utils.ValidateSession(c)
+	if !valid {
+		return err
+	}
+
+	userid := c.Params("userid")
+	start, err := strconv.Atoi(c.Query("start"))
+	if err != nil {
+		log.Println("Could not parse start to int", c.Query("start"), err)
+		return err
+	}
+	end, err := strconv.Atoi(c.Query("end"))
+	if err != nil {
+		log.Println("Could not parse end to int", c.Query("end"), err)
+		return err
+	}
+	workitems, err := w.repository.getWorkItemsBetween(c.Context(), userid, start, end)
+	if err != nil {
+		log.Println("Could not retrieve workitems for user", userid, start, end, err)
 		return err
 	}
 	return c.Status(200).JSON(workitems)
@@ -131,6 +172,8 @@ func (w workItemsApi) deleteWorkItem(c *fiber.Ctx) error {
 type workitemRepository interface {
 	createWorkItem(ctx context.Context, workitem workItemModel) (*ent.Workitem, error)
 	getWorkItems(ctx context.Context, userid string, start int, count int) ([]*ent.Workitem, error)
+	getWorkItemsOn(ctx context.Context, userid string, day string) ([]*ent.Workitem, error)
+	getWorkItemsBetween(ctx context.Context, userid string, start int, end int) ([]*ent.Workitem, error)
 	getWorkItem(ctx context.Context, workitemid uuid.UUID) (*ent.Workitem, error)
 	modifyWorkItem(ctx context.Context, workitem workItemModel) (*ent.Workitem, error)
 	deleteWorkItem(ctx context.Context, workitemid uuid.UUID) error
