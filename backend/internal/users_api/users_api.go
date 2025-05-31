@@ -3,19 +3,36 @@ package usersapi
 import (
 	"context"
 	"log"
+	"time"
 
 	"github.com/boeders/svelte-timer-backend/ent"
 	"github.com/boeders/svelte-timer-backend/internal/utils"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/limiter"
 )
 
 func New(r fiber.Router, repository userRepository) usersApi {
 	userApi := usersApi{repository}
-	r.Post("/", userApi.createUser)
+	// Attach routes with default rate limiting.
 	r.Get("/:userid", userApi.getUser)
 	r.Patch("/:userid", userApi.modifyUser)
 	r.Delete("/:userid", userApi.deleteUser)
+
+	// Attach routes with stricter rate limiting.
+	r.Use(limiter.New(
+		limiter.Config{
+			Max:        5,
+			Expiration: 1 * time.Minute,
+		},
+	))
+	r.Use(limiter.New(
+		limiter.Config{
+			Max:        30,
+			Expiration: 12 * time.Hour,
+		},
+	))
+	r.Post("/", userApi.createUser)
 	return userApi
 }
 
