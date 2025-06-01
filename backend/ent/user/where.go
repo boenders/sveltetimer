@@ -67,12 +67,12 @@ func IDContainsFold(id string) predicate.User {
 }
 
 // Worktime applies equality check predicate on the "worktime" field. It's identical to WorktimeEQ.
-func Worktime(v string) predicate.User {
+func Worktime(v int) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldWorktime, v))
 }
 
 // Breaktime applies equality check predicate on the "breaktime" field. It's identical to BreaktimeEQ.
-func Breaktime(v string) predicate.User {
+func Breaktime(v int) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldBreaktime, v))
 }
 
@@ -97,133 +97,83 @@ func CreatedAt(v time.Time) predicate.User {
 }
 
 // WorktimeEQ applies the EQ predicate on the "worktime" field.
-func WorktimeEQ(v string) predicate.User {
+func WorktimeEQ(v int) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldWorktime, v))
 }
 
 // WorktimeNEQ applies the NEQ predicate on the "worktime" field.
-func WorktimeNEQ(v string) predicate.User {
+func WorktimeNEQ(v int) predicate.User {
 	return predicate.User(sql.FieldNEQ(FieldWorktime, v))
 }
 
 // WorktimeIn applies the In predicate on the "worktime" field.
-func WorktimeIn(vs ...string) predicate.User {
+func WorktimeIn(vs ...int) predicate.User {
 	return predicate.User(sql.FieldIn(FieldWorktime, vs...))
 }
 
 // WorktimeNotIn applies the NotIn predicate on the "worktime" field.
-func WorktimeNotIn(vs ...string) predicate.User {
+func WorktimeNotIn(vs ...int) predicate.User {
 	return predicate.User(sql.FieldNotIn(FieldWorktime, vs...))
 }
 
 // WorktimeGT applies the GT predicate on the "worktime" field.
-func WorktimeGT(v string) predicate.User {
+func WorktimeGT(v int) predicate.User {
 	return predicate.User(sql.FieldGT(FieldWorktime, v))
 }
 
 // WorktimeGTE applies the GTE predicate on the "worktime" field.
-func WorktimeGTE(v string) predicate.User {
+func WorktimeGTE(v int) predicate.User {
 	return predicate.User(sql.FieldGTE(FieldWorktime, v))
 }
 
 // WorktimeLT applies the LT predicate on the "worktime" field.
-func WorktimeLT(v string) predicate.User {
+func WorktimeLT(v int) predicate.User {
 	return predicate.User(sql.FieldLT(FieldWorktime, v))
 }
 
 // WorktimeLTE applies the LTE predicate on the "worktime" field.
-func WorktimeLTE(v string) predicate.User {
+func WorktimeLTE(v int) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldWorktime, v))
 }
 
-// WorktimeContains applies the Contains predicate on the "worktime" field.
-func WorktimeContains(v string) predicate.User {
-	return predicate.User(sql.FieldContains(FieldWorktime, v))
-}
-
-// WorktimeHasPrefix applies the HasPrefix predicate on the "worktime" field.
-func WorktimeHasPrefix(v string) predicate.User {
-	return predicate.User(sql.FieldHasPrefix(FieldWorktime, v))
-}
-
-// WorktimeHasSuffix applies the HasSuffix predicate on the "worktime" field.
-func WorktimeHasSuffix(v string) predicate.User {
-	return predicate.User(sql.FieldHasSuffix(FieldWorktime, v))
-}
-
-// WorktimeEqualFold applies the EqualFold predicate on the "worktime" field.
-func WorktimeEqualFold(v string) predicate.User {
-	return predicate.User(sql.FieldEqualFold(FieldWorktime, v))
-}
-
-// WorktimeContainsFold applies the ContainsFold predicate on the "worktime" field.
-func WorktimeContainsFold(v string) predicate.User {
-	return predicate.User(sql.FieldContainsFold(FieldWorktime, v))
-}
-
 // BreaktimeEQ applies the EQ predicate on the "breaktime" field.
-func BreaktimeEQ(v string) predicate.User {
+func BreaktimeEQ(v int) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldBreaktime, v))
 }
 
 // BreaktimeNEQ applies the NEQ predicate on the "breaktime" field.
-func BreaktimeNEQ(v string) predicate.User {
+func BreaktimeNEQ(v int) predicate.User {
 	return predicate.User(sql.FieldNEQ(FieldBreaktime, v))
 }
 
 // BreaktimeIn applies the In predicate on the "breaktime" field.
-func BreaktimeIn(vs ...string) predicate.User {
+func BreaktimeIn(vs ...int) predicate.User {
 	return predicate.User(sql.FieldIn(FieldBreaktime, vs...))
 }
 
 // BreaktimeNotIn applies the NotIn predicate on the "breaktime" field.
-func BreaktimeNotIn(vs ...string) predicate.User {
+func BreaktimeNotIn(vs ...int) predicate.User {
 	return predicate.User(sql.FieldNotIn(FieldBreaktime, vs...))
 }
 
 // BreaktimeGT applies the GT predicate on the "breaktime" field.
-func BreaktimeGT(v string) predicate.User {
+func BreaktimeGT(v int) predicate.User {
 	return predicate.User(sql.FieldGT(FieldBreaktime, v))
 }
 
 // BreaktimeGTE applies the GTE predicate on the "breaktime" field.
-func BreaktimeGTE(v string) predicate.User {
+func BreaktimeGTE(v int) predicate.User {
 	return predicate.User(sql.FieldGTE(FieldBreaktime, v))
 }
 
 // BreaktimeLT applies the LT predicate on the "breaktime" field.
-func BreaktimeLT(v string) predicate.User {
+func BreaktimeLT(v int) predicate.User {
 	return predicate.User(sql.FieldLT(FieldBreaktime, v))
 }
 
 // BreaktimeLTE applies the LTE predicate on the "breaktime" field.
-func BreaktimeLTE(v string) predicate.User {
+func BreaktimeLTE(v int) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldBreaktime, v))
-}
-
-// BreaktimeContains applies the Contains predicate on the "breaktime" field.
-func BreaktimeContains(v string) predicate.User {
-	return predicate.User(sql.FieldContains(FieldBreaktime, v))
-}
-
-// BreaktimeHasPrefix applies the HasPrefix predicate on the "breaktime" field.
-func BreaktimeHasPrefix(v string) predicate.User {
-	return predicate.User(sql.FieldHasPrefix(FieldBreaktime, v))
-}
-
-// BreaktimeHasSuffix applies the HasSuffix predicate on the "breaktime" field.
-func BreaktimeHasSuffix(v string) predicate.User {
-	return predicate.User(sql.FieldHasSuffix(FieldBreaktime, v))
-}
-
-// BreaktimeEqualFold applies the EqualFold predicate on the "breaktime" field.
-func BreaktimeEqualFold(v string) predicate.User {
-	return predicate.User(sql.FieldEqualFold(FieldBreaktime, v))
-}
-
-// BreaktimeContainsFold applies the ContainsFold predicate on the "breaktime" field.
-func BreaktimeContainsFold(v string) predicate.User {
-	return predicate.User(sql.FieldContainsFold(FieldBreaktime, v))
 }
 
 // WorkdaysEQ applies the EQ predicate on the "workdays" field.

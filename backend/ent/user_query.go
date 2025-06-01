@@ -407,7 +407,7 @@ func (uq *UserQuery) WithCurrentLocation(opts ...func(*LocationQuery)) *UserQuer
 // Example:
 //
 //	var v []struct {
-//		Worktime string `json:"worktime,omitempty"`
+//		Worktime int `json:"worktime,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
@@ -430,7 +430,7 @@ func (uq *UserQuery) GroupBy(field string, fields ...string) *UserGroupBy {
 // Example:
 //
 //	var v []struct {
-//		Worktime string `json:"worktime,omitempty"`
+//		Worktime int `json:"worktime,omitempty"`
 //	}
 //
 //	client.User.Query().

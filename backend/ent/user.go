@@ -22,9 +22,9 @@ type User struct {
 	// ID of the ent.
 	ID string `json:"id,omitempty"`
 	// Worktime holds the value of the "worktime" field.
-	Worktime string `json:"worktime,omitempty"`
+	Worktime int `json:"worktime,omitempty"`
 	// Breaktime holds the value of the "breaktime" field.
-	Breaktime string `json:"breaktime,omitempty"`
+	Breaktime int `json:"breaktime,omitempty"`
 	// Workdays holds the value of the "workdays" field.
 	Workdays int `json:"workdays,omitempty"`
 	// AnonymousUser holds the value of the "anonymous_user" field.
@@ -103,9 +103,9 @@ func (*User) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case user.FieldAnonymousUser:
 			values[i] = new(sql.NullBool)
-		case user.FieldWorkdays:
+		case user.FieldWorktime, user.FieldBreaktime, user.FieldWorkdays:
 			values[i] = new(sql.NullInt64)
-		case user.FieldID, user.FieldWorktime, user.FieldBreaktime:
+		case user.FieldID:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -137,16 +137,16 @@ func (u *User) assignValues(columns []string, values []any) error {
 				u.ID = value.String
 			}
 		case user.FieldWorktime:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field worktime", values[i])
 			} else if value.Valid {
-				u.Worktime = value.String
+				u.Worktime = int(value.Int64)
 			}
 		case user.FieldBreaktime:
-			if value, ok := values[i].(*sql.NullString); !ok {
+			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field breaktime", values[i])
 			} else if value.Valid {
-				u.Breaktime = value.String
+				u.Breaktime = int(value.Int64)
 			}
 		case user.FieldWorkdays:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -243,10 +243,10 @@ func (u *User) String() string {
 	builder.WriteString("User(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", u.ID))
 	builder.WriteString("worktime=")
-	builder.WriteString(u.Worktime)
+	builder.WriteString(fmt.Sprintf("%v", u.Worktime))
 	builder.WriteString(", ")
 	builder.WriteString("breaktime=")
-	builder.WriteString(u.Breaktime)
+	builder.WriteString(fmt.Sprintf("%v", u.Breaktime))
 	builder.WriteString(", ")
 	builder.WriteString("workdays=")
 	builder.WriteString(fmt.Sprintf("%v", u.Workdays))

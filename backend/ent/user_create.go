@@ -24,14 +24,14 @@ type UserCreate struct {
 }
 
 // SetWorktime sets the "worktime" field.
-func (uc *UserCreate) SetWorktime(s string) *UserCreate {
-	uc.mutation.SetWorktime(s)
+func (uc *UserCreate) SetWorktime(i int) *UserCreate {
+	uc.mutation.SetWorktime(i)
 	return uc
 }
 
 // SetBreaktime sets the "breaktime" field.
-func (uc *UserCreate) SetBreaktime(s string) *UserCreate {
-	uc.mutation.SetBreaktime(s)
+func (uc *UserCreate) SetBreaktime(i int) *UserCreate {
+	uc.mutation.SetBreaktime(i)
 	return uc
 }
 
@@ -243,11 +243,11 @@ func (uc *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_spec.ID.Value = id
 	}
 	if value, ok := uc.mutation.Worktime(); ok {
-		_spec.SetField(user.FieldWorktime, field.TypeString, value)
+		_spec.SetField(user.FieldWorktime, field.TypeInt, value)
 		_node.Worktime = value
 	}
 	if value, ok := uc.mutation.Breaktime(); ok {
-		_spec.SetField(user.FieldBreaktime, field.TypeString, value)
+		_spec.SetField(user.FieldBreaktime, field.TypeInt, value)
 		_node.Breaktime = value
 	}
 	if value, ok := uc.mutation.Workdays(); ok {
