@@ -1386,8 +1386,10 @@ type UserMutation struct {
 	op                      Op
 	typ                     string
 	id                      *string
-	worktime                *string
-	breaktime               *string
+	worktime                *int
+	addworktime             *int
+	breaktime               *int
+	addbreaktime            *int
 	workdays                *int
 	addworkdays             *int
 	anonymous_user          *bool
@@ -1514,12 +1516,13 @@ func (m *UserMutation) IDs(ctx context.Context) ([]string, error) {
 }
 
 // SetWorktime sets the "worktime" field.
-func (m *UserMutation) SetWorktime(s string) {
-	m.worktime = &s
+func (m *UserMutation) SetWorktime(i int) {
+	m.worktime = &i
+	m.addworktime = nil
 }
 
 // Worktime returns the value of the "worktime" field in the mutation.
-func (m *UserMutation) Worktime() (r string, exists bool) {
+func (m *UserMutation) Worktime() (r int, exists bool) {
 	v := m.worktime
 	if v == nil {
 		return
@@ -1530,7 +1533,7 @@ func (m *UserMutation) Worktime() (r string, exists bool) {
 // OldWorktime returns the old "worktime" field's value of the User entity.
 // If the User object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldWorktime(ctx context.Context) (v string, err error) {
+func (m *UserMutation) OldWorktime(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldWorktime is only allowed on UpdateOne operations")
 	}
@@ -1544,18 +1547,38 @@ func (m *UserMutation) OldWorktime(ctx context.Context) (v string, err error) {
 	return oldValue.Worktime, nil
 }
 
+// AddWorktime adds i to the "worktime" field.
+func (m *UserMutation) AddWorktime(i int) {
+	if m.addworktime != nil {
+		*m.addworktime += i
+	} else {
+		m.addworktime = &i
+	}
+}
+
+// AddedWorktime returns the value that was added to the "worktime" field in this mutation.
+func (m *UserMutation) AddedWorktime() (r int, exists bool) {
+	v := m.addworktime
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
 // ResetWorktime resets all changes to the "worktime" field.
 func (m *UserMutation) ResetWorktime() {
 	m.worktime = nil
+	m.addworktime = nil
 }
 
 // SetBreaktime sets the "breaktime" field.
-func (m *UserMutation) SetBreaktime(s string) {
-	m.breaktime = &s
+func (m *UserMutation) SetBreaktime(i int) {
+	m.breaktime = &i
+	m.addbreaktime = nil
 }
 
 // Breaktime returns the value of the "breaktime" field in the mutation.
-func (m *UserMutation) Breaktime() (r string, exists bool) {
+func (m *UserMutation) Breaktime() (r int, exists bool) {
 	v := m.breaktime
 	if v == nil {
 		return
@@ -1566,7 +1589,7 @@ func (m *UserMutation) Breaktime() (r string, exists bool) {
 // OldBreaktime returns the old "breaktime" field's value of the User entity.
 // If the User object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldBreaktime(ctx context.Context) (v string, err error) {
+func (m *UserMutation) OldBreaktime(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldBreaktime is only allowed on UpdateOne operations")
 	}
@@ -1580,9 +1603,28 @@ func (m *UserMutation) OldBreaktime(ctx context.Context) (v string, err error) {
 	return oldValue.Breaktime, nil
 }
 
+// AddBreaktime adds i to the "breaktime" field.
+func (m *UserMutation) AddBreaktime(i int) {
+	if m.addbreaktime != nil {
+		*m.addbreaktime += i
+	} else {
+		m.addbreaktime = &i
+	}
+}
+
+// AddedBreaktime returns the value that was added to the "breaktime" field in this mutation.
+func (m *UserMutation) AddedBreaktime() (r int, exists bool) {
+	v := m.addbreaktime
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
 // ResetBreaktime resets all changes to the "breaktime" field.
 func (m *UserMutation) ResetBreaktime() {
 	m.breaktime = nil
+	m.addbreaktime = nil
 }
 
 // SetWorkdays sets the "workdays" field.
@@ -2052,14 +2094,14 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 func (m *UserMutation) SetField(name string, value ent.Value) error {
 	switch name {
 	case user.FieldWorktime:
-		v, ok := value.(string)
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetWorktime(v)
 		return nil
 	case user.FieldBreaktime:
-		v, ok := value.(string)
+		v, ok := value.(int)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -2101,6 +2143,12 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *UserMutation) AddedFields() []string {
 	var fields []string
+	if m.addworktime != nil {
+		fields = append(fields, user.FieldWorktime)
+	}
+	if m.addbreaktime != nil {
+		fields = append(fields, user.FieldBreaktime)
+	}
 	if m.addworkdays != nil {
 		fields = append(fields, user.FieldWorkdays)
 	}
@@ -2112,6 +2160,10 @@ func (m *UserMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *UserMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case user.FieldWorktime:
+		return m.AddedWorktime()
+	case user.FieldBreaktime:
+		return m.AddedBreaktime()
 	case user.FieldWorkdays:
 		return m.AddedWorkdays()
 	}
@@ -2123,6 +2175,20 @@ func (m *UserMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *UserMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case user.FieldWorktime:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddWorktime(v)
+		return nil
+	case user.FieldBreaktime:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBreaktime(v)
+		return nil
 	case user.FieldWorkdays:
 		v, ok := value.(int)
 		if !ok {

@@ -116,8 +116,8 @@ type userRepository interface {
 
 type userModel struct {
 	ID            string
-	Worktime      string
-	Breaktime     string
+	Worktime      int
+	Breaktime     int
 	Workdays      int
 	AnonymousUser bool
 }

@@ -32,30 +32,44 @@ func (uu *UserUpdate) Where(ps ...predicate.User) *UserUpdate {
 }
 
 // SetWorktime sets the "worktime" field.
-func (uu *UserUpdate) SetWorktime(s string) *UserUpdate {
-	uu.mutation.SetWorktime(s)
+func (uu *UserUpdate) SetWorktime(i int) *UserUpdate {
+	uu.mutation.ResetWorktime()
+	uu.mutation.SetWorktime(i)
 	return uu
 }
 
 // SetNillableWorktime sets the "worktime" field if the given value is not nil.
-func (uu *UserUpdate) SetNillableWorktime(s *string) *UserUpdate {
-	if s != nil {
-		uu.SetWorktime(*s)
+func (uu *UserUpdate) SetNillableWorktime(i *int) *UserUpdate {
+	if i != nil {
+		uu.SetWorktime(*i)
 	}
+	return uu
+}
+
+// AddWorktime adds i to the "worktime" field.
+func (uu *UserUpdate) AddWorktime(i int) *UserUpdate {
+	uu.mutation.AddWorktime(i)
 	return uu
 }
 
 // SetBreaktime sets the "breaktime" field.
-func (uu *UserUpdate) SetBreaktime(s string) *UserUpdate {
-	uu.mutation.SetBreaktime(s)
+func (uu *UserUpdate) SetBreaktime(i int) *UserUpdate {
+	uu.mutation.ResetBreaktime()
+	uu.mutation.SetBreaktime(i)
 	return uu
 }
 
 // SetNillableBreaktime sets the "breaktime" field if the given value is not nil.
-func (uu *UserUpdate) SetNillableBreaktime(s *string) *UserUpdate {
-	if s != nil {
-		uu.SetBreaktime(*s)
+func (uu *UserUpdate) SetNillableBreaktime(i *int) *UserUpdate {
+	if i != nil {
+		uu.SetBreaktime(*i)
 	}
+	return uu
+}
+
+// AddBreaktime adds i to the "breaktime" field.
+func (uu *UserUpdate) AddBreaktime(i int) *UserUpdate {
+	uu.mutation.AddBreaktime(i)
 	return uu
 }
 
@@ -292,10 +306,16 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 		}
 	}
 	if value, ok := uu.mutation.Worktime(); ok {
-		_spec.SetField(user.FieldWorktime, field.TypeString, value)
+		_spec.SetField(user.FieldWorktime, field.TypeInt, value)
+	}
+	if value, ok := uu.mutation.AddedWorktime(); ok {
+		_spec.AddField(user.FieldWorktime, field.TypeInt, value)
 	}
 	if value, ok := uu.mutation.Breaktime(); ok {
-		_spec.SetField(user.FieldBreaktime, field.TypeString, value)
+		_spec.SetField(user.FieldBreaktime, field.TypeInt, value)
+	}
+	if value, ok := uu.mutation.AddedBreaktime(); ok {
+		_spec.AddField(user.FieldBreaktime, field.TypeInt, value)
 	}
 	if value, ok := uu.mutation.Workdays(); ok {
 		_spec.SetField(user.FieldWorkdays, field.TypeInt, value)
@@ -484,30 +504,44 @@ type UserUpdateOne struct {
 }
 
 // SetWorktime sets the "worktime" field.
-func (uuo *UserUpdateOne) SetWorktime(s string) *UserUpdateOne {
-	uuo.mutation.SetWorktime(s)
+func (uuo *UserUpdateOne) SetWorktime(i int) *UserUpdateOne {
+	uuo.mutation.ResetWorktime()
+	uuo.mutation.SetWorktime(i)
 	return uuo
 }
 
 // SetNillableWorktime sets the "worktime" field if the given value is not nil.
-func (uuo *UserUpdateOne) SetNillableWorktime(s *string) *UserUpdateOne {
-	if s != nil {
-		uuo.SetWorktime(*s)
+func (uuo *UserUpdateOne) SetNillableWorktime(i *int) *UserUpdateOne {
+	if i != nil {
+		uuo.SetWorktime(*i)
 	}
+	return uuo
+}
+
+// AddWorktime adds i to the "worktime" field.
+func (uuo *UserUpdateOne) AddWorktime(i int) *UserUpdateOne {
+	uuo.mutation.AddWorktime(i)
 	return uuo
 }
 
 // SetBreaktime sets the "breaktime" field.
-func (uuo *UserUpdateOne) SetBreaktime(s string) *UserUpdateOne {
-	uuo.mutation.SetBreaktime(s)
+func (uuo *UserUpdateOne) SetBreaktime(i int) *UserUpdateOne {
+	uuo.mutation.ResetBreaktime()
+	uuo.mutation.SetBreaktime(i)
 	return uuo
 }
 
 // SetNillableBreaktime sets the "breaktime" field if the given value is not nil.
-func (uuo *UserUpdateOne) SetNillableBreaktime(s *string) *UserUpdateOne {
-	if s != nil {
-		uuo.SetBreaktime(*s)
+func (uuo *UserUpdateOne) SetNillableBreaktime(i *int) *UserUpdateOne {
+	if i != nil {
+		uuo.SetBreaktime(*i)
 	}
+	return uuo
+}
+
+// AddBreaktime adds i to the "breaktime" field.
+func (uuo *UserUpdateOne) AddBreaktime(i int) *UserUpdateOne {
+	uuo.mutation.AddBreaktime(i)
 	return uuo
 }
 
@@ -774,10 +808,16 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 		}
 	}
 	if value, ok := uuo.mutation.Worktime(); ok {
-		_spec.SetField(user.FieldWorktime, field.TypeString, value)
+		_spec.SetField(user.FieldWorktime, field.TypeInt, value)
+	}
+	if value, ok := uuo.mutation.AddedWorktime(); ok {
+		_spec.AddField(user.FieldWorktime, field.TypeInt, value)
 	}
 	if value, ok := uuo.mutation.Breaktime(); ok {
-		_spec.SetField(user.FieldBreaktime, field.TypeString, value)
+		_spec.SetField(user.FieldBreaktime, field.TypeInt, value)
+	}
+	if value, ok := uuo.mutation.AddedBreaktime(); ok {
+		_spec.AddField(user.FieldBreaktime, field.TypeInt, value)
 	}
 	if value, ok := uuo.mutation.Workdays(); ok {
 		_spec.SetField(user.FieldWorkdays, field.TypeInt, value)
