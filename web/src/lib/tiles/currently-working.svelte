@@ -1,18 +1,17 @@
 <script lang="ts">
 	import { GradientBorder, WorkItemRow } from '$lib/components';
 	import { m } from '$lib/paraglide/messages';
-	import type { WorkItem, Project, Location } from '$lib/types';
-	import { formatTime } from '$lib/utils/formatter';
+	import type { WorkItem, User } from '$lib/types';
+	import { formatDuration, formatTime } from '$lib/utils/formatter';
 
 	type TileState = 'working' | 'not-working' | 'break';
 	const TWO_HOURS_IN_MS = 2 * 60 * 60 * 1000;
 
-	let {
-		items,
-		projects,
-		locations
-	}: { items: WorkItem[]; projects: Project[]; locations: Location[] } = $props();
+	let { items, user }: { items: WorkItem[]; user: User } = $props();
 
+	///////////////////////
+	// Basic Tile State. //
+	///////////////////////
 	const currentWorkItem = $derived(items[items.length - 1]);
 	const tileState = $derived<TileState>(
 		currentWorkItem
@@ -25,12 +24,12 @@
 	);
 	const currentProject = $derived(
 		currentWorkItem
-			? projects.find((project) => project.id === currentWorkItem.projectId)
+			? user.projects.find((project) => project.id === currentWorkItem.projectId)
 			: undefined
 	);
 	const currentLocation = $derived(
 		currentWorkItem
-			? locations.find((location) => location.id === currentWorkItem.locationId)
+			? user.locations.find((location) => location.id === currentWorkItem.locationId)
 			: undefined
 	);
 	const displayedItems = $derived.by(() => {
@@ -38,6 +37,31 @@
 			return items.slice(0, -1).toReversed();
 		}
 		return items.toReversed();
+	});
+	/////////////////////
+	// Time Remaining. //
+	/////////////////////
+	const calculateTimeRemaining = () => {
+		if (tileState === 'not-working') {
+			return formatDuration(user.worktime);
+		}
+
+		const workTime = items
+			.filter((workitem) => workitem.itemtype === 'work')
+			.reduce((acc, workitem) => {
+				return acc + (workitem.endTime ?? Date.now()) - workitem.startTime;
+			}, 0);
+		return formatDuration(user.worktime - workTime);
+	};
+	let timeRemaining = $state(calculateTimeRemaining());
+	$effect(() => {
+		timeRemaining = calculateTimeRemaining();
+		if (tileState === 'not-working') return;
+
+		const interval = setInterval(() => {
+			timeRemaining = calculateTimeRemaining();
+		}, 1000);
+		return () => clearInterval(interval);
 	});
 </script>
 
@@ -69,7 +93,7 @@
 			<h3 class="text-secondary-text-dark text-lg font-bold">
 				{m.time_remaining()}
 			</h3>
-			<span class="text-secondary-text-dark text-lg font-bold">00:00</span>
+			<span class="text-secondary-text-dark text-lg font-bold">{timeRemaining}</span>
 		</div>
 		{#if tileState !== 'not-working'}
 			<div class="flex w-full flex-col items-start justify-start gap-1">
@@ -114,7 +138,7 @@
 	</div>
 	<div class="flex flex-col items-center justify-start gap-2 p-2">
 		{#each displayedItems as item}
-			<WorkItemRow workItem={item} {projects} {locations} />
+			<WorkItemRow workItem={item} projects={user.projects} locations={user.locations} />
 		{/each}
 	</div>
 </div>
