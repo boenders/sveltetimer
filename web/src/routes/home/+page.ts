@@ -6,11 +6,10 @@ import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch, params }) => {
 	let userid = 'none';
-	let selectedDay = null;
+	let selectedDay: number | null = null;
 	if (!browser) {
 		const typedParams = params as { userId: string; selectedDay: string };
 		userid = typedParams.userId;
-		console.log(typedParams.selectedDay);
 		selectedDay = parseInt(typedParams.selectedDay);
 	} else {
 		selectedDay = getCookieAsNumber('selectedDay');
@@ -23,7 +22,7 @@ export const load: PageLoad = async ({ fetch, params }) => {
 	}
 
 	const userManagementService = await getUserManagementService(userid, fetch);
-	const workTimeService = await getWorkTimeService(userid, fetch, selectedDay);
+	const workTimeService = await getWorkTimeService(userid, fetch, selectedDay!);
 
 	return {
 		userManagementService: userManagementService,

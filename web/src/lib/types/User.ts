@@ -3,8 +3,8 @@ import type { Location } from './Location';
 
 export interface User {
 	id: string;
-	worktime: string;
-	breaktime: string;
+	worktime: number;
+	breaktime: number;
 	workdays: number;
 	anonymousUser: boolean;
 
