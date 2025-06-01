@@ -71,7 +71,7 @@
 			</h3>
 			<span class="text-secondary-text-dark text-lg font-bold">00:00</span>
 		</div>
-		{#if items.length > 0}
+		{#if tileState !== 'not-working'}
 			<div class="flex w-full flex-col items-start justify-start gap-1">
 				<div class="flex w-full flex-row items-start justify-between gap-2">
 					<div
