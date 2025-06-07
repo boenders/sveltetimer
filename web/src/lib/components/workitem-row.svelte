@@ -7,13 +7,11 @@
 	let {
 		workItem,
 		projects,
-		locations,
-		onclick
+		locations
 	}: {
 		workItem: WorkItem;
 		projects: Project[];
 		locations: Location[];
-		onclick: () => void;
 	} = $props();
 
 	const project = $derived(projects.find((project) => project.id === workItem.projectId));
@@ -27,14 +25,6 @@
 		workItem.itemtype === 'work' ? 'cursor-pointer hover:scale-[1.01]' : '',
 		'transition-all duration-200 ease-out'
 	]}
-	{onclick}
-	tabindex={-1}
-	role="button"
-	onkeydown={(e) => {
-		if (e.key === 'Enter') {
-			onclick();
-		}
-	}}
 >
 	<div class="flex w-full flex-col items-start justify-start px-3 py-1">
 		<div class="flex w-full flex-row items-center justify-between">

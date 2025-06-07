@@ -60,10 +60,10 @@ cancel and confirm buttons.
 			</AlertDialog.Description>
 			<div class="flex w-full flex-row justify-evenly gap-4 pb-2">
 				<AlertDialog.Cancel>
-					<Button type="tertiary">{m.cancel()}</Button>
+					<Button type="tertiary" renderAsDiv>{m.cancel()}</Button>
 				</AlertDialog.Cancel>
-				<AlertDialog.Action>
-					<Button type="primary" onclick={confirm}>{m.confirm()}</Button>
+				<AlertDialog.Action onclick={confirm}>
+					<Button type="primary" renderAsDiv>{m.confirm()}</Button>
 				</AlertDialog.Action>
 			</div>
 			<GradientBorder borderRadius={24} />
