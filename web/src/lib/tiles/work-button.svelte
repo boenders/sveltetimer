@@ -32,10 +32,8 @@
 
 	let currentWorkTime = $state(calculateWorkTime());
 	$effect(() => {
-		if (workitems.length === 0) {
-			calculateWorkTime();
-			return;
-		}
+		currentWorkTime = calculateWorkTime();
+		if (workitems.length === 0) return;
 
 		const interval = setInterval(() => {
 			currentWorkTime = calculateWorkTime();

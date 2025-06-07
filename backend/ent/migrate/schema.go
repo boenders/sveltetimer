@@ -58,8 +58,8 @@ var (
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
-		{Name: "worktime", Type: field.TypeString},
-		{Name: "breaktime", Type: field.TypeString},
+		{Name: "worktime", Type: field.TypeInt},
+		{Name: "breaktime", Type: field.TypeInt},
 		{Name: "workdays", Type: field.TypeInt},
 		{Name: "anonymous_user", Type: field.TypeBool},
 		{Name: "token_part", Type: field.TypeUUID, Nullable: true},

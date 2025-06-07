@@ -59,7 +59,8 @@
 			'dark:hover:bg-background-secondary-dark/65',
 			'bg-background-secondary-light/45',
 			'hover:bg-background-secondary-light/65 hover:scale-[1.02]',
-			'not-active:data-[state=open]:bg-background-secondary-dark/65 not-active:data-[state=open]:scale-[1.02]'
+			'not-active:data-[state=open]:bg-background-secondary-dark/65 not-active:data-[state=open]:scale-[1.02]',
+			'focus:outline-none focus-visible:outline-none'
 		]}
 	>
 		<div

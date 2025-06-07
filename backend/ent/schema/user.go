@@ -19,8 +19,8 @@ type User struct {
 func (User) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("id"),
-		field.String("worktime"),
-		field.String("breaktime"),
+		field.Int("worktime"),
+		field.Int("breaktime"),
 		field.Int("workdays"),
 		field.Bool("anonymous_user").
 			StructTag(`json:"anonymousUser,omitempty`),

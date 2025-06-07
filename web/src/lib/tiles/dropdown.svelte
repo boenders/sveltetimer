@@ -27,7 +27,8 @@
 			'dark:hover:bg-background-secondary-dark/65',
 			'bg-background-secondary-light/45',
 			'hover:bg-background-secondary-light/65 hover:scale-[1.02] ',
-			'not-active:data-[state=open]:bg-background-secondary-dark/65 not-active:data-[state=open]:scale-[1.02]'
+			'not-active:data-[state=open]:bg-background-secondary-dark/65 not-active:data-[state=open]:scale-[1.02]',
+			'focus:outline-none focus-visible:outline-none'
 		]}
 	>
 		<div
@@ -58,7 +59,7 @@
 			align="start"
 			sideOffset={10}
 			class={[
-				'w-60 origin-top rounded-2xl backdrop-blur-3xl',
+				'min-w-[var(--bits-select-anchor-width)] origin-top rounded-2xl backdrop-blur-3xl',
 				'animate-bounce-in data-[state=closed]:animate-scale-out',
 				'dark:bg-background-secondary-dark/60 dark:text-primary-text-dark',
 				'bg-background-secondary-light/60 text-primary-text-light'

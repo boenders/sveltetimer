@@ -16,6 +16,8 @@ export interface WorkTimeService {
 	changeDate: (date: number) => Promise<void>;
 	addWorkItem: () => void;
 	refresh: () => Promise<void>;
+	updateWorkItem: (workitem: WorkItem) => Promise<void>;
+	deleteWorkItem: (workitemId: string) => Promise<void>;
 }
 
 let workTimeService: WorkTimeService | undefined = undefined;
@@ -159,6 +161,22 @@ export async function getWorkTimeService(
 		workitems.push(...fetchedWorkitems);
 	};
 
+	const updateWorkItem = async (workitem: WorkItem) => {
+		const updatedWorkitem = await saveWorkitem(workitem);
+		const index = workitems.findIndex((item) => item.id === workitem.id);
+		workitems[index] = updatedWorkitem;
+	};
+
+	const deleteWorkItem = async (workitemId: string) => {
+		await authorizedFetch(
+			`${baseUrl}/users/${userId}/workitems/${workitemId}`,
+			{ method: 'DELETE' },
+			fetch
+		);
+		const index = workitems.findIndex((item) => item.id === workitemId);
+		workitems.splice(index, 1);
+	};
+
 	////////////////////////////
 	// Private helper methods //
 	////////////////////////////
@@ -214,7 +232,9 @@ export async function getWorkTimeService(
 		changeProject,
 		changeDate,
 		addWorkItem,
-		refresh
+		refresh,
+		updateWorkItem,
+		deleteWorkItem
 	};
 
 	await workTimeService.refresh();

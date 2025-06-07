@@ -1,18 +1,22 @@
 <script lang="ts">
 	import { GradientBorder, WorkItemRow } from '$lib/components';
 	import { m } from '$lib/paraglide/messages';
-	import type { WorkItem, Project, Location } from '$lib/types';
-	import { formatTime } from '$lib/utils/formatter';
+	import type { WorkItem, User } from '$lib/types';
+	import { formatDuration, formatTime } from '$lib/utils/formatter';
+	import { EditWorkItem } from '$lib/modules';
+	import type { WorkTimeService } from '$lib/services/WorkTimeService.svelte';
 
 	type TileState = 'working' | 'not-working' | 'break';
 	const TWO_HOURS_IN_MS = 2 * 60 * 60 * 1000;
 
-	let {
-		items,
-		projects,
-		locations
-	}: { items: WorkItem[]; projects: Project[]; locations: Location[] } = $props();
+	let { workTimeService, user }: { workTimeService: WorkTimeService; user: User } = $props();
 
+	let items = workTimeService.getWorkItems();
+
+	///////////////////////
+	// Basic Tile State. //
+	///////////////////////
+	let editableWorkItem = $state<WorkItem | undefined>(undefined);
 	const currentWorkItem = $derived(items[items.length - 1]);
 	const tileState = $derived<TileState>(
 		currentWorkItem
@@ -25,12 +29,12 @@
 	);
 	const currentProject = $derived(
 		currentWorkItem
-			? projects.find((project) => project.id === currentWorkItem.projectId)
+			? user.projects.find((project) => project.id === currentWorkItem.projectId)
 			: undefined
 	);
 	const currentLocation = $derived(
 		currentWorkItem
-			? locations.find((location) => location.id === currentWorkItem.locationId)
+			? user.locations.find((location) => location.id === currentWorkItem.locationId)
 			: undefined
 	);
 	const displayedItems = $derived.by(() => {
@@ -39,6 +43,42 @@
 		}
 		return items.toReversed();
 	});
+	/////////////////////
+	// Time Remaining. //
+	/////////////////////
+	const calculateTimeRemaining = () => {
+		if (tileState === 'not-working') {
+			return formatDuration(user.worktime);
+		}
+
+		const workTime = items
+			.filter((workitem) => workitem.itemtype === 'work')
+			.reduce((acc, workitem) => {
+				return acc + (workitem.endTime ?? Date.now()) - workitem.startTime;
+			}, 0);
+		return formatDuration(user.worktime - workTime);
+	};
+	let timeRemaining = $state(calculateTimeRemaining());
+	$effect(() => {
+		timeRemaining = calculateTimeRemaining();
+		if (tileState === 'not-working') return;
+
+		const interval = setInterval(() => {
+			timeRemaining = calculateTimeRemaining();
+		}, 1000);
+		return () => clearInterval(interval);
+	});
+	/////////////////////
+	// Edit Work Item. //
+	/////////////////////
+	const saveChanges = (workitem: WorkItem) => {
+		editableWorkItem = undefined;
+		workTimeService.updateWorkItem(workitem);
+	};
+	const deleteWorkItem = (workitem: WorkItem) => {
+		editableWorkItem = undefined;
+		workTimeService.deleteWorkItem(workitem.id);
+	};
 </script>
 
 <div
@@ -69,9 +109,9 @@
 			<h3 class="text-secondary-text-dark text-lg font-bold">
 				{m.time_remaining()}
 			</h3>
-			<span class="text-secondary-text-dark text-lg font-bold">00:00</span>
+			<span class="text-secondary-text-dark text-lg font-bold">{timeRemaining}</span>
 		</div>
-		{#if items.length > 0}
+		{#if tileState !== 'not-working'}
 			<div class="flex w-full flex-col items-start justify-start gap-1">
 				<div class="flex w-full flex-row items-start justify-between gap-2">
 					<div
@@ -114,7 +154,24 @@
 	</div>
 	<div class="flex flex-col items-center justify-start gap-2 p-2">
 		{#each displayedItems as item}
-			<WorkItemRow workItem={item} {projects} {locations} />
+			<WorkItemRow
+				workItem={item}
+				projects={user.projects}
+				locations={user.locations}
+				onclick={() => (editableWorkItem = item)}
+			/>
 		{/each}
 	</div>
 </div>
+
+{#if editableWorkItem !== undefined}
+	<EditWorkItem
+		opened={true}
+		workitem={editableWorkItem!}
+		projects={user.projects}
+		locations={user.locations}
+		onclose={() => (editableWorkItem = undefined)}
+		onsave={saveChanges}
+		ondelete={deleteWorkItem}
+	/>
+{/if}

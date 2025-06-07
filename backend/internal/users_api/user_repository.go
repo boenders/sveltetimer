@@ -31,8 +31,8 @@ func (r userRepositoryImpl) createUser(ctx context.Context, userid string) (*ent
 	_, err = client.User.
 		Create().
 		SetID(userid).
-		SetWorktime("08:00").
-		SetBreaktime("00:30").
+		SetWorktime(1000 * 60 * 60 * 8).
+		SetBreaktime(1000 * 60 * 30).
 		SetWorkdays(5).
 		SetAnonymousUser(true).
 		Save(ctx)
@@ -46,7 +46,7 @@ func (r userRepositoryImpl) createUser(ctx context.Context, userid string) (*ent
 
 	project, err := client.Project.Create().
 		SetName("Default").
-		SetColor("550000").
+		SetColor("A29BFE").
 		SetIcon("hardware-rounded").
 		SetOwnerID(userid).
 		Save(ctx)
@@ -60,7 +60,7 @@ func (r userRepositoryImpl) createUser(ctx context.Context, userid string) (*ent
 
 	location, err := client.Location.Create().
 		SetName("Office").
-		SetColor("550000").
+		SetColor("FDCB6E").
 		SetIcon("domain-rounded").
 		SetPublic(false).
 		SetOwnerID(userid).
@@ -113,12 +113,8 @@ func (r userRepositoryImpl) getUser(ctx context.Context, userid string) (*ent.Us
 
 func (r userRepositoryImpl) modifyUser(ctx context.Context, user userModel) (*ent.User, error) {
 	updateBuilder := r.entClient.User.UpdateOneID(user.ID)
-	if user.Worktime != "" {
-		updateBuilder = updateBuilder.SetWorktime(user.Worktime)
-	}
-	if user.Breaktime != "" {
-		updateBuilder = updateBuilder.SetBreaktime(user.Breaktime)
-	}
+	updateBuilder = updateBuilder.SetWorktime(user.Worktime)
+	updateBuilder = updateBuilder.SetBreaktime(user.Breaktime)
 	if user.Workdays != 0 {
 		updateBuilder = updateBuilder.SetWorkdays(user.Workdays)
 	}
