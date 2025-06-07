@@ -61,6 +61,6 @@
 		/>
 	</div>
 	<div class="w-1/3">
-		<CurrentlyWorking items={workTimeService.getWorkItems()} {user} />
+		<CurrentlyWorking {workTimeService} {user} />
 	</div>
 </div>

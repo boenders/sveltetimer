@@ -3,15 +3,20 @@
 	import { m } from '$lib/paraglide/messages';
 	import type { WorkItem, User } from '$lib/types';
 	import { formatDuration, formatTime } from '$lib/utils/formatter';
+	import { EditWorkItem } from '$lib/modules';
+	import type { WorkTimeService } from '$lib/services/WorkTimeService.svelte';
 
 	type TileState = 'working' | 'not-working' | 'break';
 	const TWO_HOURS_IN_MS = 2 * 60 * 60 * 1000;
 
-	let { items, user }: { items: WorkItem[]; user: User } = $props();
+	let { workTimeService, user }: { workTimeService: WorkTimeService; user: User } = $props();
+
+	let items = workTimeService.getWorkItems();
 
 	///////////////////////
 	// Basic Tile State. //
 	///////////////////////
+	let editableWorkItem = $state<WorkItem | undefined>(undefined);
 	const currentWorkItem = $derived(items[items.length - 1]);
 	const tileState = $derived<TileState>(
 		currentWorkItem
@@ -63,6 +68,13 @@
 		}, 1000);
 		return () => clearInterval(interval);
 	});
+	/////////////////////
+	// Edit Work Item. //
+	/////////////////////
+	const saveChanges = async (workitem: WorkItem) => {
+		editableWorkItem = undefined;
+		workTimeService.updateWorkItem(workitem);
+	};
 </script>
 
 <div
@@ -138,7 +150,23 @@
 	</div>
 	<div class="flex flex-col items-center justify-start gap-2 p-2">
 		{#each displayedItems as item}
-			<WorkItemRow workItem={item} projects={user.projects} locations={user.locations} />
+			<WorkItemRow
+				workItem={item}
+				projects={user.projects}
+				locations={user.locations}
+				onclick={() => (editableWorkItem = item)}
+			/>
 		{/each}
 	</div>
 </div>
+
+{#if editableWorkItem !== undefined}
+	<EditWorkItem
+		opened={true}
+		workitem={editableWorkItem!}
+		projects={user.projects}
+		locations={user.locations}
+		onclose={() => (editableWorkItem = undefined)}
+		onsave={saveChanges}
+	/>
+{/if}
