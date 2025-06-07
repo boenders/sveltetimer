@@ -20,19 +20,22 @@ func New(r fiber.Router, repository userRepository) usersApi {
 	r.Delete("/:userid", userApi.deleteUser)
 
 	// Attach routes with stricter rate limiting.
-	r.Use(limiter.New(
-		limiter.Config{
-			Max:        5,
-			Expiration: 1 * time.Minute,
-		},
-	))
-	r.Use(limiter.New(
-		limiter.Config{
-			Max:        30,
-			Expiration: 12 * time.Hour,
-		},
-	))
-	r.Post("/", userApi.createUser)
+	r.Post(
+		"/",
+		limiter.New(
+			limiter.Config{
+				Max:        5,
+				Expiration: 1 * time.Minute,
+			},
+		),
+		limiter.New(
+			limiter.Config{
+				Max:        30,
+				Expiration: 12 * time.Hour,
+			},
+		),
+		userApi.createUser,
+	)
 	return userApi
 }
 
