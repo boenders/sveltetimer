@@ -32,16 +32,7 @@ should be visible at one time to the user.
 		disabled?: boolean;
 	} = $props();
 
-	const mouseClicked = (event: Event) => {
-		event?.preventDefault();
-		if (touched) return;
-		onclick();
-	};
-	const touchStarted = () => {
-		touched = true;
-	};
 	const clicked = () => {
-		touched = false;
 		onclick();
 	};
 </script>
@@ -49,15 +40,14 @@ should be visible at one time to the user.
 {#if type === 'primary'}
 	<button
 		class={[
-			'text-primary-text-light bg-primary',
+			'text-primary-text-light bg-primary transition-all duration-200 ease-out',
 			'dark:text-primary-text-dark',
-			'hover:bg-primary/95',
+			'hover:bg-primary/95 hover:scale-[1.02]',
 			'box-border flex cursor-pointer items-center justify-center rounded-2xl',
 			large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+			'focus:outline-none focus-visible:outline-none',
 			classList
 		]}
-		onmousedown={mouseClicked}
-		ontouchstart={touchStarted}
 		onclick={clicked}
 		disabled={disabled || loading}
 	>
@@ -71,14 +61,13 @@ should be visible at one time to the user.
 {:else if type === 'secondary'}
 	<button
 		class={[
-			'text-primary relative flex cursor-pointer items-center justify-center rounded-xl',
+			'text-primary relative flex cursor-pointer items-center justify-center rounded-xl transition-all duration-200 ease-out',
 			'bg-background-dark/25 box-border h-full w-full backdrop-blur-md',
-			'hover:bg-background-secondary-dark/45',
+			'hover:bg-background-secondary-dark/45 hover:scale-[1.02]',
 			large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+			'focus:outline-none focus-visible:outline-none',
 			classList
 		]}
-		onmousedown={mouseClicked}
-		ontouchstart={touchStarted}
 		onclick={clicked}
 		disabled={disabled || loading}
 	>
@@ -93,14 +82,13 @@ should be visible at one time to the user.
 {:else if type === 'tertiary'}
 	<button
 		class={[
-			'text-primary-text-dark relative flex cursor-pointer items-center justify-center rounded-xl',
+			'text-primary-text-dark relative flex cursor-pointer items-center justify-center rounded-xl transition-all duration-200 ease-out',
 			'bg-background-secondary-dark box-border h-full w-full',
-			'hover:bg-background-secondary-dark/45',
+			'hover:bg-background-secondary-dark/45 hover:scale-[1.02]',
 			large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+			'focus:outline-none focus-visible:outline-none',
 			classList
 		]}
-		onmousedown={mouseClicked}
-		ontouchstart={touchStarted}
 		onclick={clicked}
 		disabled={disabled || loading}
 	>
@@ -116,12 +104,11 @@ should be visible at one time to the user.
 	<button
 		class={[
 			classList,
-			'text-primary-text relative box-border h-full w-full cursor-pointer p-2',
-			'bg-background-dark/25 rounded-full backdrop-blur-md',
-			'hover:bg-background-secondary-dark/45'
+			'text-primary-text relative box-border h-full w-full cursor-pointer p-2 transition-all duration-200 ease-out',
+			'bg-background-dark/60 rounded-full backdrop-blur-md',
+			'hover:bg-background-secondary-dark/45 hover:scale-[1.02]',
+			'focus:outline-none focus-visible:outline-none'
 		]}
-		onmousedown={mouseClicked}
-		ontouchstart={touchStarted}
 		onclick={clicked}
 		{disabled}
 	>
