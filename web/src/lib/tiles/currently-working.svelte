@@ -71,9 +71,13 @@
 	/////////////////////
 	// Edit Work Item. //
 	/////////////////////
-	const saveChanges = async (workitem: WorkItem) => {
+	const saveChanges = (workitem: WorkItem) => {
 		editableWorkItem = undefined;
 		workTimeService.updateWorkItem(workitem);
+	};
+	const deleteWorkItem = (workitem: WorkItem) => {
+		editableWorkItem = undefined;
+		workTimeService.deleteWorkItem(workitem.id);
 	};
 </script>
 
@@ -168,5 +172,6 @@
 		locations={user.locations}
 		onclose={() => (editableWorkItem = undefined)}
 		onsave={saveChanges}
+		ondelete={deleteWorkItem}
 	/>
 {/if}
