@@ -7,15 +7,34 @@
 	let {
 		workItem,
 		projects,
-		locations
-	}: { workItem: WorkItem; projects: Project[]; locations: Location[] } = $props();
+		locations,
+		onclick
+	}: {
+		workItem: WorkItem;
+		projects: Project[];
+		locations: Location[];
+		onclick: () => void;
+	} = $props();
 
 	const project = $derived(projects.find((project) => project.id === workItem.projectId));
 	const location = $derived(locations.find((location) => location.id === workItem.locationId));
 </script>
 
 <div
-	class="bg-background-secondary-light/80 dark:bg-background-secondary-dark/80 relative w-full rounded-2xl"
+	class={[
+		'bg-background-secondary-light/80 dark:bg-background-secondary-dark/80 relative w-full rounded-2xl',
+		'focus:outline-none focus-visible:outline-none',
+		workItem.itemtype === 'work' ? 'cursor-pointer hover:scale-[1.01]' : '',
+		'transition-all duration-200 ease-out'
+	]}
+	{onclick}
+	tabindex={-1}
+	role="button"
+	onkeydown={(e) => {
+		if (e.key === 'Enter') {
+			onclick();
+		}
+	}}
 >
 	<div class="flex w-full flex-col items-start justify-start px-3 py-1">
 		<div class="flex w-full flex-row items-center justify-between">
