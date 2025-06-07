@@ -22,7 +22,6 @@
 	} = $props();
 
 	let workitem = $state({ ...workitemProp });
-	let deleteModalOpened = $state(false);
 
 	$effect(() => {
 		if (opened) {
@@ -112,13 +111,27 @@
 			<TimeInput bind:value={workitem.endTime} />
 
 			<div class="flex w-full flex-row justify-between gap-4 pt-8">
-				<Button
+				<!-- <Button
 					class="flex min-h-12 min-w-12 items-center justify-center"
 					type="icon-cubed-destructive"
 					onclick={() => (deleteModalOpened = true)}
 				>
 					<span class="icon-[material-symbols--delete] h-7 w-7 text-white"></span>
-				</Button>
+				</Button> -->
+				<ConfirmationModal
+					title={m.delete_workitem()}
+					description={m.delete_workitem_description()}
+					onconfirm={deleteWorkitem}
+				>
+					{#snippet trigger()}
+						<Button
+							type="icon-cubed-destructive"
+							class="flex min-h-12 min-w-12 items-center justify-center"
+						>
+							<span class="icon-[material-symbols--delete] h-7 w-7 text-white"></span>
+						</Button>
+					{/snippet}
+				</ConfirmationModal>
 				<Button class="w-full" type="primary" onclick={save}>
 					{m.save()}
 				</Button>
@@ -127,10 +140,3 @@
 		<GradientBorder borderRadius={24} />
 	</div>
 </dialog>
-
-<ConfirmationModal
-	bind:opened={deleteModalOpened}
-	title={m.delete_workitem()}
-	description={m.delete_workitem_description()}
-	onconfirm={deleteWorkitem}
-/>
