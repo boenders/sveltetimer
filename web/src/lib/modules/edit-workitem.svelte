@@ -74,45 +74,55 @@
 		]}
 	>
 		<div class="flex w-full flex-row justify-between">
-			<h3 class="text-primary-text-dark grow self-start pt-2 text-2xl font-semibold">
+			<h3 class="text-primary-text-dark grow self-start text-2xl font-semibold">
 				{m.edit_work_item()}
 			</h3>
-			<Button type="icon-circular" class="!h-10 !w-10" onclick={() => (deleteModalOpened = true)}>
-				<span class="icon-[material-symbols--delete] text-negative h-6 w-6"></span>
+			<Button
+				type="icon-circular"
+				class="flex h-10 w-10 items-center justify-center"
+				onclick={close}
+			>
+				<span class="icon-[material-symbols--close-rounded] h-7 w-7 text-white"></span>
 			</Button>
 		</div>
-		<p
-			class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
-		>
-			{m.project()}
-		</p>
-		<Select bind:value={workitem.projectId} options={projectOptions} />
-		<p
-			class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
-		>
-			{m.location()}
-		</p>
-		<Select bind:value={workitem.locationId} options={locationOptions} />
-		<p
-			class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
-		>
-			{m.start_time()}
-		</p>
-		<TimeInput bind:value={workitem.startTime} />
-		<p
-			class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
-		>
-			{m.end_time()}
-		</p>
-		<TimeInput bind:value={workitem.endTime} />
+		<div class="flex w-full flex-col px-4">
+			<p
+				class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+			>
+				{m.project()}
+			</p>
+			<Select bind:value={workitem.projectId} options={projectOptions} />
+			<p
+				class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+			>
+				{m.location()}
+			</p>
+			<Select bind:value={workitem.locationId} options={locationOptions} />
+			<p
+				class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+			>
+				{m.start_time()}
+			</p>
+			<TimeInput bind:value={workitem.startTime} />
+			<p
+				class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+			>
+				{m.end_time()}
+			</p>
+			<TimeInput bind:value={workitem.endTime} />
 
-		<div class="flex w-full flex-row justify-between gap-4 pt-8">
-			<Button class="w-full" type="tertiary" onclick={close}>
-				{m.cancel()}
-			</Button>
-			<Button class="w-full" type="primary" onclick={save}>
-				{m.save()}
-			</Button>
+			<div class="flex w-full flex-row justify-between gap-4 pt-8">
+				<Button
+					class="flex min-h-12 min-w-12 items-center justify-center"
+					type="icon-cubed-destructive"
+					onclick={() => (deleteModalOpened = true)}
+				>
+					<span class="icon-[material-symbols--delete] h-7 w-7 text-white"></span>
+				</Button>
+				<Button class="w-full" type="primary" onclick={save}>
+					{m.save()}
+				</Button>
+			</div>
 		</div>
 		<GradientBorder borderRadius={24} />
 	</div>
