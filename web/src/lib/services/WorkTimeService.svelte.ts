@@ -16,6 +16,7 @@ export interface WorkTimeService {
 	changeDate: (date: number) => Promise<void>;
 	addWorkItem: () => void;
 	refresh: () => Promise<void>;
+	updateWorkItem: (workitem: WorkItem) => Promise<void>;
 }
 
 let workTimeService: WorkTimeService | undefined = undefined;
@@ -159,6 +160,12 @@ export async function getWorkTimeService(
 		workitems.push(...fetchedWorkitems);
 	};
 
+	const updateWorkItem = async (workitem: WorkItem) => {
+		const updatedWorkitem = await saveWorkitem(workitem);
+		const index = workitems.findIndex((item) => item.id === workitem.id);
+		workitems[index] = updatedWorkitem;
+	};
+
 	////////////////////////////
 	// Private helper methods //
 	////////////////////////////
@@ -214,7 +221,8 @@ export async function getWorkTimeService(
 		changeProject,
 		changeDate,
 		addWorkItem,
-		refresh
+		refresh,
+		updateWorkItem
 	};
 
 	await workTimeService.refresh();
