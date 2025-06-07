@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { DatePicker, Dropdown, WorkButton } from '$lib/tiles';
+	import { DatePicker, Dropdown, WorkButton, CurrentlyWorking, ProjectList } from '$lib/tiles';
 	import type { PageProps } from './$types';
-	import CurrentlyWorking from '$lib/tiles/currently-working.svelte';
 
 	let { data }: PageProps = $props();
 	let userManagementService = data.userManagementService!;
@@ -62,5 +61,8 @@
 	</div>
 	<div class="w-1/3">
 		<CurrentlyWorking {workTimeService} {user} />
+	</div>
+	<div class="w-1/3">
+		<ProjectList projects={user.projects} />
 	</div>
 </div>

@@ -33,5 +33,9 @@
 	"end_time": "End time",
 	"save": "Save",
 	"delete_workitem": "Delete work item",
-	"delete_workitem_description": "Are you sure you want to delete this work item? This action cannot be undone."
+	"delete_workitem_description": "Are you sure you want to delete this work item? This action cannot be undone.",
+
+	"projects": "Projects",
+	"time_spent_on_project": "Time spent on project",
+	"days_worked_on_project": "Days worked on project"
 }

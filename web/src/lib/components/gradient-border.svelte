@@ -4,7 +4,7 @@
 
 	const {
 		class: classList,
-		borderWidth = 2,
+		borderWidth = 1,
 		borderRadius = 16,
 		borderRotation = 0,
 		circular = false,

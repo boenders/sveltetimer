@@ -152,7 +152,7 @@
 			</div>
 		{/if}
 	</div>
-	<div class="flex flex-col items-center justify-start gap-2 p-2">
+	<div class="flex flex-col items-center justify-start gap-2 px-4 pb-3 pt-2">
 		{#each displayedItems as item}
 			<WorkItemRow
 				workItem={item}
