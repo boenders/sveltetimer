@@ -50,7 +50,7 @@
 	};
 	let path = $state(calculatePath());
 
-	if (browser) {
+	if (browser && !CSS.supports('clip-path: shape(from 0px 0px, close)')) {
 		const observer = new IntersectionObserver(() => {
 			path = calculatePath();
 		});
