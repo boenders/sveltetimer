@@ -9,14 +9,12 @@
 		trigger,
 		opened = $bindable(false),
 		project: projectProp,
-		onclose,
 		onsave,
 		ondelete
 	}: {
 		trigger: Snippet;
 		opened?: boolean;
 		project?: Project;
-		onclose: () => void;
 		onsave: (project: Project) => void;
 		ondelete: (project: Project) => void;
 	} = $props();
@@ -35,7 +33,6 @@
 	);
 
 	const close = () => {
-		onclose();
 		opened = false;
 	};
 
@@ -53,7 +50,7 @@
 		<Dialog.Overlay />
 		<Dialog.Content
 			class={[
-				'bg-background-dark/75 w-104 m-auto box-border rounded-2xl p-8',
+				'bg-background-dark/75 w-108 box-border rounded-2xl p-8',
 				'flex flex-col items-center justify-start backdrop-blur-2xl',
 				'animate-bounce-in data-[state=closed]:animate-scale-out',
 				'fixed left-1/2 top-1/2 origin-center -translate-x-1/2 -translate-y-1/2'
@@ -64,7 +61,11 @@
 					{isCreating ? m.create_project() : m.edit_project()}
 				</h3>
 				<Dialog.Close class="focus:outline-none focus-visible:outline-none">
-					<Button type="icon-circular" class="flex h-10 w-10 items-center justify-center">
+					<Button
+						type="icon-circular"
+						renderAsDiv
+						class="flex h-10 w-10 items-center justify-center"
+					>
 						<span class="icon-[material-symbols--close-rounded] h-7 w-7 text-white"></span>
 					</Button>
 				</Dialog.Close>
@@ -97,6 +98,7 @@
 						>
 							{#snippet trigger()}
 								<Button
+									renderAsDiv
 									type="icon-cubed-destructive"
 									class="flex min-h-12 min-w-12 items-center justify-center"
 								>

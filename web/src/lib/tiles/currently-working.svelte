@@ -152,26 +152,19 @@
 			</div>
 		{/if}
 	</div>
-	<div class="flex flex-col items-center justify-start gap-2 px-4 pb-3 pt-2">
+	<div class="flex flex-col items-center justify-start gap-2 px-4 pb-3 pt-2 *:w-full">
 		{#each displayedItems as item}
-			<WorkItemRow
-				workItem={item}
+			<EditWorkItem
+				workitem={item}
 				projects={user.projects}
 				locations={user.locations}
-				onclick={() => (editableWorkItem = item)}
-			/>
+				onsave={saveChanges}
+				ondelete={deleteWorkItem}
+			>
+				{#snippet trigger()}
+					<WorkItemRow workItem={item} projects={user.projects} locations={user.locations} />
+				{/snippet}
+			</EditWorkItem>
 		{/each}
 	</div>
 </div>
-
-{#if editableWorkItem !== undefined}
-	<EditWorkItem
-		opened={true}
-		workitem={editableWorkItem!}
-		projects={user.projects}
-		locations={user.locations}
-		onclose={() => (editableWorkItem = undefined)}
-		onsave={saveChanges}
-		ondelete={deleteWorkItem}
-	/>
-{/if}

@@ -35,17 +35,9 @@
 				{m.projects()}
 			</h3>
 
-			<EditProject
-				onclose={() => (editableProject = undefined)}
-				onsave={saveChanges}
-				ondelete={deleteProject}
-			>
+			<EditProject onsave={saveChanges} ondelete={deleteProject}>
 				{#snippet trigger()}
-					<Button
-						type="icon-circular"
-						class="flex h-9 w-9 items-center justify-center"
-						onclick={() => (createProjectModalOpened = true)}
-					>
+					<Button renderAsDiv type="icon-circular" class="flex h-9 w-9 items-center justify-center">
 						<span class="icon-[material-symbols--add] h-7 w-7 text-white"></span>
 					</Button>
 				{/snippet}
@@ -53,12 +45,7 @@
 		</div>
 		<div class="flex w-full flex-col items-start justify-start gap-2 pt-4 *:w-full">
 			{#each projects as project}
-				<EditProject
-					{project}
-					onclose={() => (editableProject = undefined)}
-					onsave={saveChanges}
-					ondelete={deleteProject}
-				>
+				<EditProject {project} onsave={saveChanges} ondelete={deleteProject}>
 					{#snippet trigger()}
 						<div
 							class={[
