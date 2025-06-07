@@ -39,7 +39,7 @@ cancel and confirm buttons.
 <svelte:window onkeydown={handleKeydown} />
 
 <AlertDialog.Root bind:open={opened}>
-	<AlertDialog.Trigger>
+	<AlertDialog.Trigger class="focus:outline-none focus-visible:outline-none">
 		{@render trigger()}
 	</AlertDialog.Trigger>
 	<AlertDialog.Portal>
@@ -48,7 +48,8 @@ cancel and confirm buttons.
 			class={[
 				'm-auto w-96 rounded-2xl px-6 py-4',
 				'bg-background-light/75 dark:bg-background-dark/75 backdrop-blur-2xl',
-				'animate-bounce-in data-[state=closed]:animate-scale-out'
+				'animate-bounce-in data-[state=closed]:animate-scale-out',
+				'fixed left-1/2 top-1/2 origin-center -translate-x-1/2 -translate-y-1/2'
 			]}
 		>
 			<AlertDialog.Title class="text-primary-text-dark pb-2 text-xl font-semibold">
