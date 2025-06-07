@@ -10,7 +10,12 @@ should be visible at one time to the user.
 	import type { ClassValue } from 'svelte/elements';
 	import { GradientBorder } from '.';
 
-	type ButtonType = 'primary' | 'secondary' | 'tertiary' | 'icon-circular' | 'no-border';
+	type ButtonType =
+		| 'primary'
+		| 'secondary'
+		| 'tertiary'
+		| 'icon-circular'
+		| 'icon-cubed-destructive';
 
 	let touched = $state(false);
 
@@ -104,9 +109,9 @@ should be visible at one time to the user.
 	<button
 		class={[
 			classList,
-			'text-primary-text relative box-border h-full w-full cursor-pointer p-2 transition-all duration-200 ease-out',
-			'bg-background-dark/60 rounded-full backdrop-blur-md',
-			'hover:bg-background-secondary-dark/45 hover:scale-[1.02]',
+			'text-primary-text relative box-border cursor-pointer p-1 transition-all duration-200 ease-out',
+			'bg-background-secondary-dark/60 rounded-full backdrop-blur-md',
+			'hover:bg-background-secondary-dark/45 hover:scale-[1.05]',
 			'focus:outline-none focus-visible:outline-none'
 		]}
 		onclick={clicked}
@@ -114,5 +119,19 @@ should be visible at one time to the user.
 	>
 		{@render children()}
 		<GradientBorder circular={true} borderWidth={1} />
+	</button>
+{:else if type === 'icon-cubed-destructive'}
+	<button
+		class={[
+			classList,
+			'text-primary-text relative box-border cursor-pointer p-2 transition-all duration-200 ease-out',
+			'bg-negative rounded-2xl',
+			'hover:scale-[1.05]',
+			'focus:outline-none focus-visible:outline-none'
+		]}
+		onclick={clicked}
+		{disabled}
+	>
+		{@render children()}
 	</button>
 {/if}
