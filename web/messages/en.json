@@ -24,5 +24,12 @@
 	"currently_not_working": "Currently not working",
 	"currently_on_break": "Currently on break",
 	"time_remaining": "Time remaining",
-	"on_break": "On break"
+	"on_break": "On break",
+
+	"edit_work_item": "Edit work item",
+	"project": "Project",
+	"location": "Location",
+	"start_time": "Start time",
+	"end_time": "End time",
+	"save": "Save"
 }
