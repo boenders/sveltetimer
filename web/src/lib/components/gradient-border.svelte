@@ -23,10 +23,13 @@
 	} = $props();
 
 	let element: HTMLDivElement | undefined = $state(undefined);
+	const hasShapeSupport = browser
+		? CSS.supports('clip-path: shape(from 0px 0px, curve to 0px 0px with 0px 0px, close)')
+		: false;
 
 	const calculatePath = () => {
 		if (!element) return null;
-		if (CSS.supports('clip-path: shape(from 0px 0px, close)')) return null;
+		if (hasShapeSupport) return null;
 		const width = element.clientWidth;
 		const height = element.clientHeight;
 
@@ -45,20 +48,23 @@
 		S ${width - borderWidth},${borderWidth} ${width - borderWidth - borderRadius},${borderWidth} \
 		L ${width / 2},${borderWidth} \
 		Z')`;
-		console.log(path);
 		return path;
 	};
 	let path = $state(calculatePath());
 
-	if (browser && !CSS.supports('clip-path: shape(from 0px 0px, close)')) {
-		const observer = new IntersectionObserver(() => {
-			path = calculatePath();
-		});
+	if (browser && !hasShapeSupport) {
+		console.log('Environment is browser and does not support shape');
+		const intersectionObserver = new IntersectionObserver(() => (path = calculatePath()));
+		const resizeObserver = new ResizeObserver(() => (path = calculatePath()));
 		$effect(() => {
 			if (element) {
 				const heldElement = element;
-				observer.observe(heldElement);
-				return () => observer.unobserve(heldElement);
+				intersectionObserver.observe(heldElement);
+				resizeObserver.observe(heldElement);
+				return () => {
+					intersectionObserver.unobserve(heldElement);
+					resizeObserver.unobserve(heldElement);
+				};
 			}
 			return;
 		});
