@@ -38,6 +38,8 @@ var (
 		{Name: "name", Type: field.TypeString},
 		{Name: "color", Type: field.TypeString},
 		{Name: "icon", Type: field.TypeString},
+		{Name: "days_worked", Type: field.TypeInt, Default: 0},
+		{Name: "time_worked", Type: field.TypeInt, Default: 0},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "user_projects", Type: field.TypeString},
 	}
@@ -49,7 +51,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "projects_users_projects",
-				Columns:    []*schema.Column{ProjectsColumns[5]},
+				Columns:    []*schema.Column{ProjectsColumns[7]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

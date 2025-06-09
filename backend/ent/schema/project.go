@@ -22,7 +22,10 @@ func (Project) Fields() []ent.Field {
 		field.String("name"),
 		field.String("color"),
 		field.String("icon"),
-
+		field.Int("days_worked").Default(0).
+			StructTag(`json:"daysWorked"`),
+		field.Int("time_worked").Default(0).
+			StructTag(`json:"timeWorked"`),
 		field.Time("created_at").Default(time.Now).
 			StructTag(`json:"-"`),
 	}
