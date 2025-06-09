@@ -4,25 +4,26 @@
 	import { m } from '$lib/paraglide/messages';
 	import { EditProject } from '$lib/modules';
 	import type { UserManagementService } from '$lib/services/UserManagementService.svelte';
+	import { resolveColor } from '$lib/utils';
 
-	let { 
-    projects, 
-    userManagementService 
-  }: { 
-    projects: Project[], 
-    userManagementService: UserManagementService 
-  } = $props();
+	let {
+		projects,
+		userManagementService
+	}: {
+		projects: Project[];
+		userManagementService: UserManagementService;
+	} = $props();
 
 	const saveChanges = (project: Project) => {
-    userManagementService.updateProject(project)
+		userManagementService.updateProject(project);
 	};
 
 	const deleteProject = (projectId: string) => {
-    userManagementService.deleteProject(projectId)
+		userManagementService.deleteProject(projectId);
 	};
 
 	const createProject = (project: Project) => {
-    userManagementService.createProject(project)
+		userManagementService.createProject(project);
 	};
 </script>
 
@@ -59,11 +60,11 @@
 								'focus:outline-none focus-visible:outline-none',
 								'hover:bg-background-secondary-light/90 dark:hover:bg-background-secondary-dark/90 hover:scale-[1.02]'
 							]}
-							style:--project-color={`#${project.color}`}
+							style:--project-color={`#${resolveColor(project.color)}`}
 						>
 							<div
 								class={['flex flex-row items-center justify-start gap-1']}
-								style={`color: #${project.color}`}
+								style={`color: #${resolveColor(project.color)}`}
 							>
 								<span class={`icon-[material-symbols--${project.icon}] h-6 w-6`}></span>
 								<p class="text-lg font-bold">{project.name}</p>

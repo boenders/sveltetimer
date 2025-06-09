@@ -3,6 +3,7 @@
 	import GradientBorder from './gradient-border.svelte';
 	import { formatTime } from '$lib/utils/formatter';
 	import { m } from '$lib/paraglide/messages';
+	import { resolveColor } from '$lib/utils';
 
 	let {
 		workItem,
@@ -28,7 +29,10 @@
 >
 	<div class="flex w-full flex-col items-start justify-start px-3 py-1">
 		<div class="flex w-full flex-row items-center justify-between">
-			<div class="flex flex-row items-center" style={`color: #${project?.color}`}>
+			<div
+				class="flex flex-row items-center"
+				style={`color: #${resolveColor(project?.color ?? '')}`}
+			>
 				{#if workItem.itemtype === 'work'}
 					<span class={`icon-[material-symbols--${project?.icon}] text-xl font-bold`}></span>
 					<span class="text-lg font-bold">{project?.name}</span>
