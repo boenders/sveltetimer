@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { Button, ConfirmationModal, GradientBorder, TextInput } from '$lib/components';
+	import GridSelect from '$lib/components/grid-select.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import type { Project } from '$lib/types';
 	import { Dialog } from 'bits-ui';
 	import type { Snippet } from 'svelte';
-  import { v4 as uuid } from 'uuid';
+	import { gentlePaletteHex, poppyPalette, resolveColor, workAndProjectIcons } from '$lib/utils';
+	import { v4 as uuid } from 'uuid';
 
 	let {
 		trigger,
@@ -29,18 +31,20 @@
 					name: '',
 					color: '',
 					icon: '',
-          workitems: []
+					workitems: []
 				}
 	);
 
-  const deleteClicked = () => {
-    ondelete(project.id);
-    opened = false;
-  }
-  const saveClicked = () => {
-    onsave(project);
-    opened = false
-  }
+	const deleteClicked = () => {
+		ondelete(project.id);
+		opened = false;
+	};
+	const saveClicked = () => {
+		onsave({ ...project });
+		opened = false;
+	};
+
+	const colorOptions = $derived([...gentlePaletteHex, ...poppyPalette.keys()]);
 </script>
 
 <Dialog.Root bind:open={opened}>
@@ -83,13 +87,38 @@
 				>
 					{m.project_color()}
 				</p>
-				<TextInput bind:value={project.color} />
+				<GridSelect bind:value={project.color} options={colorOptions}>
+					{#snippet label(option)}
+						{@const color = resolveColor(option)}
+						<div
+							class={[
+								'group-data-[active=true]:border-neutral-gray flex h-10 w-10 border-2',
+								'box-border items-center justify-center rounded-full bg-clip-content p-1',
+								'border-transparent hover:cursor-pointer active:scale-95 active:cursor-pointer'
+							]}
+							style:background-color={`#${color}`}
+						></div>
+					{/snippet}
+				</GridSelect>
 				<p
 					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
 				>
 					{m.project_icon()}
 				</p>
-				<TextInput bind:value={project.icon} />
+				<GridSelect bind:value={project.icon} options={workAndProjectIcons}>
+					{#snippet label(option)}
+						<div
+							class={[
+								'flex items-center justify-center rounded-xl border-2 p-1',
+								'group-data-[active=true]:border-neutral-gray border-transparent',
+								'hover:bg-neutral-gray/20 transition-all duration-200 ease-out',
+								'hover:cursor-pointer active:scale-95 active:cursor-pointer'
+							]}
+						>
+							<span class={[`icon-[material-symbols--${option}]`, 'h-6 w-6 text-white']}></span>
+						</div>
+					{/snippet}
+				</GridSelect>
 				{#if !isCreating}
 					<div class="flex w-full flex-row items-center gap-4 pt-8">
 						<ConfirmationModal
