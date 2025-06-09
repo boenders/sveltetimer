@@ -51,6 +51,8 @@ func (p projectsApi) createProject(c *fiber.Ctx) error {
 		return err
 	}
 
+	userid := c.Params("userid")
+	project.Owner = userid
 	projectEntity, err := p.repository.createProject(c.Context(), project)
 	if err != nil {
 		log.Println("Could not create new project", project, err)
@@ -85,6 +87,7 @@ func (p projectsApi) modifyProject(c *fiber.Ctx) error {
 		return err
 	}
 
+	userid := c.Params("userid")
 	projectid, err := uuid.Parse(c.Params("projectid"))
 	if err != nil {
 		log.Println("Could not parse projectid to uuid", c.Params("projectid"), err)
@@ -97,6 +100,7 @@ func (p projectsApi) modifyProject(c *fiber.Ctx) error {
 	}
 
 	project.ID = projectid
+	project.Owner = userid
 	log.Println("Current updated values")
 	projectEntity, err := p.repository.modifyProject(c.Context(), project)
 	if err != nil {
