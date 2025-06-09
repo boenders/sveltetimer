@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { DropdownMenu } from 'bits-ui';
-	import { Button, GradientBorder } from '$lib/components';
+	import { GradientBorder } from '$lib/components';
 	import { browser } from '$app/environment';
+	import { getTheme, setTheme } from '$lib/utils/theme';
 
 	let loggedIn = $state(false);
 	let { open = $bindable(false), ...restProps } = $props();
@@ -21,7 +22,14 @@
 			if (clerk && clerk.user) loggedIn = true;
 		})();
 	}
+
+	let selectedTheme = $state(getTheme());
+
 	// Colorscheme picker needs to be implemented
+	const selectTheme = (theme: string) => {
+		setTheme(theme, 'user');
+		selectedTheme = theme;
+	};
 </script>
 
 <DropdownMenu.Root bind:open {...restProps}>
@@ -88,23 +96,24 @@
 								<DropdownMenu.RadioItem
 									value="Light"
 									class="text-secondary-text-dark hover:bg-background-secondary-dark flex w-full items-center justify-start rounded-lg px-2 py-1 outline-none"
+									onclick={() => selectTheme('light')}
 								>
 									<span class="icon-[material-symbols--light-mode] text-lg"></span>
-									<p class="pl-4">light</p>
+									<p class="pl-1 pr-4">light</p>
+									{#if selectedTheme === 'light'}
+										<span class="icon-[material-symbols--check] text-lg"></span>
+									{/if}
 								</DropdownMenu.RadioItem>
 								<DropdownMenu.RadioItem
 									value="dark"
 									class="text-secondary-text-dark hover:bg-background-secondary-dark flex w-full items-center justify-start rounded-lg px-2 py-1 outline-none"
+									onclick={() => selectTheme('dark')}
 								>
 									<span class="icon-[material-symbols--dark-mode] text-lg"></span>
-									<p class="pl-4">Dark</p>
-								</DropdownMenu.RadioItem>
-								<DropdownMenu.RadioItem
-									value="Auto"
-									class="text-secondary-text-dark hover:bg-background-secondary-dark flex w-full items-center justify-start rounded-lg px-2 py-1 outline-none"
-								>
-									<span class="icon-[material-symbols--refresh] text-lg"></span>
-									<p class="pl-4">Auto</p>
+									<p class="pl-1 pr-4">Dark</p>
+									{#if selectedTheme === 'dark'}
+										<span class="icon-[material-symbols--check] text-lg"></span>
+									{/if}
 								</DropdownMenu.RadioItem>
 							</DropdownMenu.RadioGroup>
 							<GradientBorder />
