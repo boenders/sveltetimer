@@ -3,22 +3,26 @@
 	import { GradientBorder, Button } from '$lib/components';
 	import { m } from '$lib/paraglide/messages';
 	import { EditProject } from '$lib/modules';
+	import type { UserManagementService } from '$lib/services/UserManagementService.svelte';
 
-	let { projects }: { projects: Project[] } = $props();
-
-	let editableProject: Project | undefined = $state(undefined);
-	let createProjectModalOpened = $state(false);
+	let { 
+    projects, 
+    userManagementService 
+  }: { 
+    projects: Project[], 
+    userManagementService: UserManagementService 
+  } = $props();
 
 	const saveChanges = (project: Project) => {
-		console.log(project);
+    userManagementService.updateProject(project)
 	};
 
-	const deleteProject = (project: Project) => {
-		console.log(project);
+	const deleteProject = (projectId: string) => {
+    userManagementService.deleteProject(projectId)
 	};
 
 	const createProject = (project: Project) => {
-		console.log(project);
+    userManagementService.createProject(project)
 	};
 </script>
 
@@ -35,7 +39,7 @@
 				{m.projects()}
 			</h3>
 
-			<EditProject onsave={saveChanges} ondelete={deleteProject}>
+			<EditProject onsave={createProject} ondelete={deleteProject}>
 				{#snippet trigger()}
 					<Button renderAsDiv type="icon-circular" class="flex h-9 w-9 items-center justify-center">
 						<span class="icon-[material-symbols--add] h-7 w-7 text-white"></span>

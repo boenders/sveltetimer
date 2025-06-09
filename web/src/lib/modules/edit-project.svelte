@@ -4,6 +4,7 @@
 	import type { Project } from '$lib/types';
 	import { Dialog } from 'bits-ui';
 	import type { Snippet } from 'svelte';
+  import { v4 as uuid } from 'uuid';
 
 	let {
 		trigger,
@@ -16,30 +17,30 @@
 		opened?: boolean;
 		project?: Project;
 		onsave: (project: Project) => void;
-		ondelete: (project: Project) => void;
+		ondelete: (project: string) => void;
 	} = $props();
 
 	let isCreating = $derived(projectProp === undefined);
-	let project = $state(
+	let project = $state<Project>(
 		projectProp
 			? { ...projectProp }
 			: {
-					id: '',
+					id: uuid(),
 					name: '',
 					color: '',
 					icon: '',
-					createdAt: ''
+          workitems: []
 				}
 	);
 
-	const close = () => {
-		opened = false;
-	};
-
-	const deleteProject = () => {
-		console.log('deleteProject');
-		close();
-	};
+  const deleteClicked = () => {
+    ondelete(project.id);
+    opened = false;
+  }
+  const saveClicked = () => {
+    onsave(project);
+    opened = false
+  }
 </script>
 
 <Dialog.Root bind:open={opened}>
@@ -94,7 +95,7 @@
 						<ConfirmationModal
 							title={m.delete_project()}
 							description={m.delete_project_description()}
-							onconfirm={deleteProject}
+							onconfirm={deleteClicked}
 						>
 							{#snippet trigger()}
 								<Button
@@ -106,12 +107,12 @@
 								</Button>
 							{/snippet}
 						</ConfirmationModal>
-						<Button type="primary" class="w-full" onclick={close}>
+						<Button type="primary" class="w-full" onclick={saveClicked}>
 							{m.save()}
 						</Button>
 					</div>
 				{:else}
-					<Button type="primary" class="mt-8 w-full" onclick={close}>
+					<Button type="primary" class="mt-8 w-full" onclick={saveClicked}>
 						{m.project_create()}
 					</Button>
 				{/if}
