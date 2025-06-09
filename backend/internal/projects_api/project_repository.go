@@ -20,6 +20,7 @@ type projectRepositoryImpl struct {
 func (r projectRepositoryImpl) createProject(ctx context.Context, project projectModel) (*ent.Project, error) {
 	return r.entClient.Project.
 		Create().
+		SetID(project.ID).
 		SetName(project.Name).
 		SetColor(project.Color).
 		SetIcon(project.Icon).
