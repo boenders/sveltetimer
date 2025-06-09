@@ -63,6 +63,6 @@
 		<CurrentlyWorking {workTimeService} {user} />
 	</div>
 	<div class="w-1/3">
-		<ProjectList projects={user.projects} />
+		<ProjectList {userManagementService} projects={user.projects} />
 	</div>
 </div>
