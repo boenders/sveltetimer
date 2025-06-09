@@ -71,6 +71,16 @@ func Icon(v string) predicate.Project {
 	return predicate.Project(sql.FieldEQ(FieldIcon, v))
 }
 
+// DaysWorked applies equality check predicate on the "days_worked" field. It's identical to DaysWorkedEQ.
+func DaysWorked(v int) predicate.Project {
+	return predicate.Project(sql.FieldEQ(FieldDaysWorked, v))
+}
+
+// TimeWorked applies equality check predicate on the "time_worked" field. It's identical to TimeWorkedEQ.
+func TimeWorked(v int) predicate.Project {
+	return predicate.Project(sql.FieldEQ(FieldTimeWorked, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.Project {
 	return predicate.Project(sql.FieldEQ(FieldCreatedAt, v))
@@ -269,6 +279,86 @@ func IconEqualFold(v string) predicate.Project {
 // IconContainsFold applies the ContainsFold predicate on the "icon" field.
 func IconContainsFold(v string) predicate.Project {
 	return predicate.Project(sql.FieldContainsFold(FieldIcon, v))
+}
+
+// DaysWorkedEQ applies the EQ predicate on the "days_worked" field.
+func DaysWorkedEQ(v int) predicate.Project {
+	return predicate.Project(sql.FieldEQ(FieldDaysWorked, v))
+}
+
+// DaysWorkedNEQ applies the NEQ predicate on the "days_worked" field.
+func DaysWorkedNEQ(v int) predicate.Project {
+	return predicate.Project(sql.FieldNEQ(FieldDaysWorked, v))
+}
+
+// DaysWorkedIn applies the In predicate on the "days_worked" field.
+func DaysWorkedIn(vs ...int) predicate.Project {
+	return predicate.Project(sql.FieldIn(FieldDaysWorked, vs...))
+}
+
+// DaysWorkedNotIn applies the NotIn predicate on the "days_worked" field.
+func DaysWorkedNotIn(vs ...int) predicate.Project {
+	return predicate.Project(sql.FieldNotIn(FieldDaysWorked, vs...))
+}
+
+// DaysWorkedGT applies the GT predicate on the "days_worked" field.
+func DaysWorkedGT(v int) predicate.Project {
+	return predicate.Project(sql.FieldGT(FieldDaysWorked, v))
+}
+
+// DaysWorkedGTE applies the GTE predicate on the "days_worked" field.
+func DaysWorkedGTE(v int) predicate.Project {
+	return predicate.Project(sql.FieldGTE(FieldDaysWorked, v))
+}
+
+// DaysWorkedLT applies the LT predicate on the "days_worked" field.
+func DaysWorkedLT(v int) predicate.Project {
+	return predicate.Project(sql.FieldLT(FieldDaysWorked, v))
+}
+
+// DaysWorkedLTE applies the LTE predicate on the "days_worked" field.
+func DaysWorkedLTE(v int) predicate.Project {
+	return predicate.Project(sql.FieldLTE(FieldDaysWorked, v))
+}
+
+// TimeWorkedEQ applies the EQ predicate on the "time_worked" field.
+func TimeWorkedEQ(v int) predicate.Project {
+	return predicate.Project(sql.FieldEQ(FieldTimeWorked, v))
+}
+
+// TimeWorkedNEQ applies the NEQ predicate on the "time_worked" field.
+func TimeWorkedNEQ(v int) predicate.Project {
+	return predicate.Project(sql.FieldNEQ(FieldTimeWorked, v))
+}
+
+// TimeWorkedIn applies the In predicate on the "time_worked" field.
+func TimeWorkedIn(vs ...int) predicate.Project {
+	return predicate.Project(sql.FieldIn(FieldTimeWorked, vs...))
+}
+
+// TimeWorkedNotIn applies the NotIn predicate on the "time_worked" field.
+func TimeWorkedNotIn(vs ...int) predicate.Project {
+	return predicate.Project(sql.FieldNotIn(FieldTimeWorked, vs...))
+}
+
+// TimeWorkedGT applies the GT predicate on the "time_worked" field.
+func TimeWorkedGT(v int) predicate.Project {
+	return predicate.Project(sql.FieldGT(FieldTimeWorked, v))
+}
+
+// TimeWorkedGTE applies the GTE predicate on the "time_worked" field.
+func TimeWorkedGTE(v int) predicate.Project {
+	return predicate.Project(sql.FieldGTE(FieldTimeWorked, v))
+}
+
+// TimeWorkedLT applies the LT predicate on the "time_worked" field.
+func TimeWorkedLT(v int) predicate.Project {
+	return predicate.Project(sql.FieldLT(FieldTimeWorked, v))
+}
+
+// TimeWorkedLTE applies the LTE predicate on the "time_worked" field.
+func TimeWorkedLTE(v int) predicate.Project {
+	return predicate.Project(sql.FieldLTE(FieldTimeWorked, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

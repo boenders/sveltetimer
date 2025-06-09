@@ -73,6 +73,48 @@ func (pu *ProjectUpdate) SetNillableIcon(s *string) *ProjectUpdate {
 	return pu
 }
 
+// SetDaysWorked sets the "days_worked" field.
+func (pu *ProjectUpdate) SetDaysWorked(i int) *ProjectUpdate {
+	pu.mutation.ResetDaysWorked()
+	pu.mutation.SetDaysWorked(i)
+	return pu
+}
+
+// SetNillableDaysWorked sets the "days_worked" field if the given value is not nil.
+func (pu *ProjectUpdate) SetNillableDaysWorked(i *int) *ProjectUpdate {
+	if i != nil {
+		pu.SetDaysWorked(*i)
+	}
+	return pu
+}
+
+// AddDaysWorked adds i to the "days_worked" field.
+func (pu *ProjectUpdate) AddDaysWorked(i int) *ProjectUpdate {
+	pu.mutation.AddDaysWorked(i)
+	return pu
+}
+
+// SetTimeWorked sets the "time_worked" field.
+func (pu *ProjectUpdate) SetTimeWorked(i int) *ProjectUpdate {
+	pu.mutation.ResetTimeWorked()
+	pu.mutation.SetTimeWorked(i)
+	return pu
+}
+
+// SetNillableTimeWorked sets the "time_worked" field if the given value is not nil.
+func (pu *ProjectUpdate) SetNillableTimeWorked(i *int) *ProjectUpdate {
+	if i != nil {
+		pu.SetTimeWorked(*i)
+	}
+	return pu
+}
+
+// AddTimeWorked adds i to the "time_worked" field.
+func (pu *ProjectUpdate) AddTimeWorked(i int) *ProjectUpdate {
+	pu.mutation.AddTimeWorked(i)
+	return pu
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (pu *ProjectUpdate) SetCreatedAt(t time.Time) *ProjectUpdate {
 	pu.mutation.SetCreatedAt(t)
@@ -200,6 +242,18 @@ func (pu *ProjectUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	}
 	if value, ok := pu.mutation.Icon(); ok {
 		_spec.SetField(project.FieldIcon, field.TypeString, value)
+	}
+	if value, ok := pu.mutation.DaysWorked(); ok {
+		_spec.SetField(project.FieldDaysWorked, field.TypeInt, value)
+	}
+	if value, ok := pu.mutation.AddedDaysWorked(); ok {
+		_spec.AddField(project.FieldDaysWorked, field.TypeInt, value)
+	}
+	if value, ok := pu.mutation.TimeWorked(); ok {
+		_spec.SetField(project.FieldTimeWorked, field.TypeInt, value)
+	}
+	if value, ok := pu.mutation.AddedTimeWorked(); ok {
+		_spec.AddField(project.FieldTimeWorked, field.TypeInt, value)
 	}
 	if value, ok := pu.mutation.CreatedAt(); ok {
 		_spec.SetField(project.FieldCreatedAt, field.TypeTime, value)
@@ -337,6 +391,48 @@ func (puo *ProjectUpdateOne) SetNillableIcon(s *string) *ProjectUpdateOne {
 	if s != nil {
 		puo.SetIcon(*s)
 	}
+	return puo
+}
+
+// SetDaysWorked sets the "days_worked" field.
+func (puo *ProjectUpdateOne) SetDaysWorked(i int) *ProjectUpdateOne {
+	puo.mutation.ResetDaysWorked()
+	puo.mutation.SetDaysWorked(i)
+	return puo
+}
+
+// SetNillableDaysWorked sets the "days_worked" field if the given value is not nil.
+func (puo *ProjectUpdateOne) SetNillableDaysWorked(i *int) *ProjectUpdateOne {
+	if i != nil {
+		puo.SetDaysWorked(*i)
+	}
+	return puo
+}
+
+// AddDaysWorked adds i to the "days_worked" field.
+func (puo *ProjectUpdateOne) AddDaysWorked(i int) *ProjectUpdateOne {
+	puo.mutation.AddDaysWorked(i)
+	return puo
+}
+
+// SetTimeWorked sets the "time_worked" field.
+func (puo *ProjectUpdateOne) SetTimeWorked(i int) *ProjectUpdateOne {
+	puo.mutation.ResetTimeWorked()
+	puo.mutation.SetTimeWorked(i)
+	return puo
+}
+
+// SetNillableTimeWorked sets the "time_worked" field if the given value is not nil.
+func (puo *ProjectUpdateOne) SetNillableTimeWorked(i *int) *ProjectUpdateOne {
+	if i != nil {
+		puo.SetTimeWorked(*i)
+	}
+	return puo
+}
+
+// AddTimeWorked adds i to the "time_worked" field.
+func (puo *ProjectUpdateOne) AddTimeWorked(i int) *ProjectUpdateOne {
+	puo.mutation.AddTimeWorked(i)
 	return puo
 }
 
@@ -497,6 +593,18 @@ func (puo *ProjectUpdateOne) sqlSave(ctx context.Context) (_node *Project, err e
 	}
 	if value, ok := puo.mutation.Icon(); ok {
 		_spec.SetField(project.FieldIcon, field.TypeString, value)
+	}
+	if value, ok := puo.mutation.DaysWorked(); ok {
+		_spec.SetField(project.FieldDaysWorked, field.TypeInt, value)
+	}
+	if value, ok := puo.mutation.AddedDaysWorked(); ok {
+		_spec.AddField(project.FieldDaysWorked, field.TypeInt, value)
+	}
+	if value, ok := puo.mutation.TimeWorked(); ok {
+		_spec.SetField(project.FieldTimeWorked, field.TypeInt, value)
+	}
+	if value, ok := puo.mutation.AddedTimeWorked(); ok {
+		_spec.AddField(project.FieldTimeWorked, field.TypeInt, value)
 	}
 	if value, ok := puo.mutation.CreatedAt(); ok {
 		_spec.SetField(project.FieldCreatedAt, field.TypeTime, value)

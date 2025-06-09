@@ -26,6 +26,10 @@ type Project struct {
 	Color string `json:"color,omitempty"`
 	// Icon holds the value of the "icon" field.
 	Icon string `json:"icon,omitempty"`
+	// DaysWorked holds the value of the "days_worked" field.
+	DaysWorked int `json:"daysWorked"`
+	// TimeWorked holds the value of the "time_worked" field.
+	TimeWorked int `json:"timeWorked"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -71,6 +75,8 @@ func (*Project) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case project.FieldDaysWorked, project.FieldTimeWorked:
+			values[i] = new(sql.NullInt64)
 		case project.FieldName, project.FieldColor, project.FieldIcon:
 			values[i] = new(sql.NullString)
 		case project.FieldCreatedAt:
@@ -117,6 +123,18 @@ func (pr *Project) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field icon", values[i])
 			} else if value.Valid {
 				pr.Icon = value.String
+			}
+		case project.FieldDaysWorked:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field days_worked", values[i])
+			} else if value.Valid {
+				pr.DaysWorked = int(value.Int64)
+			}
+		case project.FieldTimeWorked:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field time_worked", values[i])
+			} else if value.Valid {
+				pr.TimeWorked = int(value.Int64)
 			}
 		case project.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -185,6 +203,12 @@ func (pr *Project) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("icon=")
 	builder.WriteString(pr.Icon)
+	builder.WriteString(", ")
+	builder.WriteString("days_worked=")
+	builder.WriteString(fmt.Sprintf("%v", pr.DaysWorked))
+	builder.WriteString(", ")
+	builder.WriteString("time_worked=")
+	builder.WriteString(fmt.Sprintf("%v", pr.TimeWorked))
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(pr.CreatedAt.Format(time.ANSIC))

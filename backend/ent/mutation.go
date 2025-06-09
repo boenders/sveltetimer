@@ -743,6 +743,10 @@ type ProjectMutation struct {
 	name             *string
 	color            *string
 	icon             *string
+	days_worked      *int
+	adddays_worked   *int
+	time_worked      *int
+	addtime_worked   *int
 	created_at       *time.Time
 	clearedFields    map[string]struct{}
 	workitems        map[uuid.UUID]struct{}
@@ -967,6 +971,118 @@ func (m *ProjectMutation) ResetIcon() {
 	m.icon = nil
 }
 
+// SetDaysWorked sets the "days_worked" field.
+func (m *ProjectMutation) SetDaysWorked(i int) {
+	m.days_worked = &i
+	m.adddays_worked = nil
+}
+
+// DaysWorked returns the value of the "days_worked" field in the mutation.
+func (m *ProjectMutation) DaysWorked() (r int, exists bool) {
+	v := m.days_worked
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDaysWorked returns the old "days_worked" field's value of the Project entity.
+// If the Project object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProjectMutation) OldDaysWorked(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDaysWorked is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDaysWorked requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDaysWorked: %w", err)
+	}
+	return oldValue.DaysWorked, nil
+}
+
+// AddDaysWorked adds i to the "days_worked" field.
+func (m *ProjectMutation) AddDaysWorked(i int) {
+	if m.adddays_worked != nil {
+		*m.adddays_worked += i
+	} else {
+		m.adddays_worked = &i
+	}
+}
+
+// AddedDaysWorked returns the value that was added to the "days_worked" field in this mutation.
+func (m *ProjectMutation) AddedDaysWorked() (r int, exists bool) {
+	v := m.adddays_worked
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDaysWorked resets all changes to the "days_worked" field.
+func (m *ProjectMutation) ResetDaysWorked() {
+	m.days_worked = nil
+	m.adddays_worked = nil
+}
+
+// SetTimeWorked sets the "time_worked" field.
+func (m *ProjectMutation) SetTimeWorked(i int) {
+	m.time_worked = &i
+	m.addtime_worked = nil
+}
+
+// TimeWorked returns the value of the "time_worked" field in the mutation.
+func (m *ProjectMutation) TimeWorked() (r int, exists bool) {
+	v := m.time_worked
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTimeWorked returns the old "time_worked" field's value of the Project entity.
+// If the Project object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ProjectMutation) OldTimeWorked(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTimeWorked is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTimeWorked requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTimeWorked: %w", err)
+	}
+	return oldValue.TimeWorked, nil
+}
+
+// AddTimeWorked adds i to the "time_worked" field.
+func (m *ProjectMutation) AddTimeWorked(i int) {
+	if m.addtime_worked != nil {
+		*m.addtime_worked += i
+	} else {
+		m.addtime_worked = &i
+	}
+}
+
+// AddedTimeWorked returns the value that was added to the "time_worked" field in this mutation.
+func (m *ProjectMutation) AddedTimeWorked() (r int, exists bool) {
+	v := m.addtime_worked
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTimeWorked resets all changes to the "time_worked" field.
+func (m *ProjectMutation) ResetTimeWorked() {
+	m.time_worked = nil
+	m.addtime_worked = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *ProjectMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -1130,7 +1246,7 @@ func (m *ProjectMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ProjectMutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 6)
 	if m.name != nil {
 		fields = append(fields, project.FieldName)
 	}
@@ -1139,6 +1255,12 @@ func (m *ProjectMutation) Fields() []string {
 	}
 	if m.icon != nil {
 		fields = append(fields, project.FieldIcon)
+	}
+	if m.days_worked != nil {
+		fields = append(fields, project.FieldDaysWorked)
+	}
+	if m.time_worked != nil {
+		fields = append(fields, project.FieldTimeWorked)
 	}
 	if m.created_at != nil {
 		fields = append(fields, project.FieldCreatedAt)
@@ -1157,6 +1279,10 @@ func (m *ProjectMutation) Field(name string) (ent.Value, bool) {
 		return m.Color()
 	case project.FieldIcon:
 		return m.Icon()
+	case project.FieldDaysWorked:
+		return m.DaysWorked()
+	case project.FieldTimeWorked:
+		return m.TimeWorked()
 	case project.FieldCreatedAt:
 		return m.CreatedAt()
 	}
@@ -1174,6 +1300,10 @@ func (m *ProjectMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldColor(ctx)
 	case project.FieldIcon:
 		return m.OldIcon(ctx)
+	case project.FieldDaysWorked:
+		return m.OldDaysWorked(ctx)
+	case project.FieldTimeWorked:
+		return m.OldTimeWorked(ctx)
 	case project.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	}
@@ -1206,6 +1336,20 @@ func (m *ProjectMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIcon(v)
 		return nil
+	case project.FieldDaysWorked:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDaysWorked(v)
+		return nil
+	case project.FieldTimeWorked:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTimeWorked(v)
+		return nil
 	case project.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -1220,13 +1364,26 @@ func (m *ProjectMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *ProjectMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	if m.adddays_worked != nil {
+		fields = append(fields, project.FieldDaysWorked)
+	}
+	if m.addtime_worked != nil {
+		fields = append(fields, project.FieldTimeWorked)
+	}
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *ProjectMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case project.FieldDaysWorked:
+		return m.AddedDaysWorked()
+	case project.FieldTimeWorked:
+		return m.AddedTimeWorked()
+	}
 	return nil, false
 }
 
@@ -1235,6 +1392,20 @@ func (m *ProjectMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *ProjectMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case project.FieldDaysWorked:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDaysWorked(v)
+		return nil
+	case project.FieldTimeWorked:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTimeWorked(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Project numeric field %s", name)
 }
@@ -1270,6 +1441,12 @@ func (m *ProjectMutation) ResetField(name string) error {
 		return nil
 	case project.FieldIcon:
 		m.ResetIcon()
+		return nil
+	case project.FieldDaysWorked:
+		m.ResetDaysWorked()
+		return nil
+	case project.FieldTimeWorked:
+		m.ResetTimeWorked()
 		return nil
 	case project.FieldCreatedAt:
 		m.ResetCreatedAt()
