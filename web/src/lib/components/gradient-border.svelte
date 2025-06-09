@@ -26,6 +26,7 @@
 	const hasShapeSupport = browser
 		? CSS.supports('clip-path: shape(from 0px 0px, curve to 0px 0px with 0px 0px, close)')
 		: false;
+	let pathReady = $state(false);
 
 	const calculatePath = () => {
 		if (!element) return null;
@@ -48,6 +49,8 @@
 		S ${width - borderWidth},${borderWidth} ${width - borderWidth - borderRadius},${borderWidth} \
 		L ${width / 2},${borderWidth} \
 		Z')`;
+		pathReady = width > 0 && height > 0;
+
 		return path;
 	};
 	let path = $state(calculatePath());
@@ -73,7 +76,13 @@
 
 <div
 	bind:this={element}
-	class={['bg-gradient', borderStyle, circular ? 'circular-stencil' : 'rounded-stencil', classList]}
+	class={[
+		'bg-gradient duration 200 transition-opacity ease-out',
+		borderStyle,
+		circular ? 'circular-stencil' : 'rounded-stencil',
+		!hasShapeSupport && !pathReady ? 'opacity-0' : 'opacity-100',
+		classList
+	]}
 	style={path ? 'clip-path: ' + path : 'inherit'}
 	style:--border-width={`${borderWidth}px`}
 	style:--corner-radius={`${borderRadius}px`}

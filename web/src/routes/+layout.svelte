@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import { UserMenu } from '$lib/modules';
 	import { m } from '$lib/paraglide/messages';
