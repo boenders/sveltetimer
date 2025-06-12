@@ -9,13 +9,9 @@ should be visible at one time to the user.
 	import { type Snippet } from 'svelte';
 	import type { ClassValue } from 'svelte/elements';
 	import { GradientBorder } from '.';
+	import FrostedBackground from './frosted-background.svelte';
 
-	type ButtonType =
-		| 'primary'
-		| 'secondary'
-		| 'tertiary'
-		| 'icon-circular'
-		| 'icon-cubed-destructive';
+	type ButtonType = 'primary' | 'secondary' | 'icon-circular' | 'icon-cubed-destructive';
 
 	let touched = $state(false);
 
@@ -42,190 +38,74 @@ should be visible at one time to the user.
 	const clicked = () => {
 		onclick();
 	};
+
+	const styles = {
+		primary: [
+			'text-primary-text-light bg-primary transition-all duration-200 ease-out',
+			'dark:text-primary-text-dark',
+			'hover:bg-primary/95 hover:scale-[1.02]',
+			'box-border flex cursor-pointer items-center justify-center rounded-2xl',
+			large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+			'focus:outline-none focus-visible:outline-none',
+			classList
+		],
+		secondary: [
+			'text-secondary-text-light dark:text-secondary-text-dark relative flex',
+			'cursor-pointer items-center justify-center rounded-2xl transition-all duration-200 ease-out',
+			'box-border h-full w-full',
+			'hover:scale-[1.02]',
+			large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
+			'focus:outline-none focus-visible:outline-none',
+			classList
+		],
+		'icon-circular': [
+			'text-primary-text relative box-border cursor-pointer p-1 transition-all duration-200 ease-out',
+			'rounded-full hover:scale-[1.05]',
+			'focus:outline-none focus-visible:outline-none',
+			classList
+		],
+		'icon-cubed-destructive': [
+			'text-primary-text relative box-border cursor-pointer p-2 transition-all',
+			'duration-200 ease-out bg-negative rounded-2xl',
+			'hover:scale-[1.05]',
+			'focus:outline-none focus-visible:outline-none',
+			classList
+		]
+	};
 </script>
 
-{#if type === 'primary'}
-	{#if renderAsDiv}
-		<div
-			class={[
-				'text-primary-text-light bg-primary transition-all duration-200 ease-out',
-				'dark:text-primary-text-dark',
-				'hover:bg-primary/95 hover:scale-[1.02]',
-				'box-border flex cursor-pointer items-center justify-center rounded-2xl',
-				large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
-				'focus:outline-none focus-visible:outline-none',
-				classList
-			]}
-		>
+{#if renderAsDiv}
+	<div class={styles[type]}>
+		{#if type === 'secondary' || type === 'icon-circular'}
+			<FrostedBackground class={type === 'icon-circular' ? 'rounded-full' : ''} />
+		{/if}
+		<p class="relative flex h-full w-full items-center justify-center">
 			{#if loading}
 				<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
 				{@render children()}
 			{:else}
 				{@render children()}
 			{/if}
-		</div>
-	{:else}
-		<button
-			class={[
-				'text-primary-text-light bg-primary transition-all duration-200 ease-out',
-				'dark:text-primary-text-dark',
-				'hover:bg-primary/95 hover:scale-[1.02]',
-				'box-border flex cursor-pointer items-center justify-center rounded-2xl',
-				large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
-				'focus:outline-none focus-visible:outline-none',
-				classList
-			]}
-			onclick={clicked}
-			disabled={disabled || loading}
-		>
+		</p>
+		{#if type !== 'primary'}
+			<GradientBorder circular={type === 'icon-circular'} borderWidth={1} />
+		{/if}
+	</div>
+{:else}
+	<button class={styles[type]} onclick={clicked} disabled={disabled || loading}>
+		{#if type === 'secondary' || type === 'icon-circular'}
+			<FrostedBackground class={type === 'icon-circular' ? 'rounded-full' : ''} />
+		{/if}
+		<p class="relative flex h-full w-full items-center justify-center">
 			{#if loading}
 				<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
 				{@render children()}
 			{:else}
 				{@render children()}
 			{/if}
-		</button>
-	{/if}
-{:else if type === 'secondary'}
-	{#if renderAsDiv}
-		<div
-			class={[
-				'text-primary relative flex cursor-pointer items-center justify-center rounded-xl transition-all duration-200 ease-out',
-				'bg-background-dark/25 box-border h-full w-full backdrop-blur-md',
-				'hover:bg-background-secondary-dark/45 hover:scale-[1.02]',
-				large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
-				'focus:outline-none focus-visible:outline-none',
-				classList
-			]}
-		>
-			{#if loading}
-				<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
-				{@render children()}
-			{:else}
-				{@render children()}
-			{/if}
-			<GradientBorder borderWidth={1} />
-		</div>
-	{:else}
-		<button
-			class={[
-				classList,
-				'text-primary relative flex cursor-pointer items-center justify-center rounded-xl transition-all duration-200 ease-out',
-				'bg-background-dark/25 box-border h-full w-full backdrop-blur-md',
-				'hover:bg-background-secondary-dark/45 hover:scale-[1.02]',
-				large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
-				'focus:outline-none focus-visible:outline-none'
-			]}
-			onclick={clicked}
-			disabled={disabled || loading}
-		>
-			{#if loading}
-				<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
-				{@render children()}
-			{:else}
-				{@render children()}
-			{/if}
-			<GradientBorder borderWidth={1} />
-		</button>
-	{/if}
-{:else if type === 'tertiary'}
-	{#if renderAsDiv}
-		<div
-			class={[
-				'text-primary-text-dark relative flex cursor-pointer items-center justify-center rounded-xl transition-all duration-200 ease-out',
-				'bg-background-secondary-dark box-border h-full w-full',
-				'hover:bg-background-secondary-dark/45 hover:scale-[1.02]',
-				large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
-				'focus:outline-none focus-visible:outline-none',
-				classList
-			]}
-		>
-			{#if loading}
-				<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
-				{@render children()}
-			{:else}
-				{@render children()}
-			{/if}
-			<GradientBorder borderWidth={1} />
-		</div>
-	{:else}
-		<button
-			class={[
-				classList,
-				'text-primary-text-dark relative flex cursor-pointer items-center justify-center rounded-xl transition-all duration-200 ease-out',
-				'bg-background-secondary-dark box-border h-full w-full',
-				'hover:bg-background-secondary-dark/45 hover:scale-[1.02]',
-				large ? 'px-8 py-4 text-2xl font-bold' : 'px-4 py-2 text-lg font-semibold',
-				'focus:outline-none focus-visible:outline-none'
-			]}
-			onclick={clicked}
-			disabled={disabled || loading}
-		>
-			{#if loading}
-				<span class="icon-[svg-spinners--90-ring-with-bg] mr-2 size-6 fill-white"></span>
-				{@render children()}
-			{:else}
-				{@render children()}
-			{/if}
-			<GradientBorder borderWidth={1} />
-		</button>
-	{/if}
-{:else if type === 'icon-circular'}
-	{#if renderAsDiv}
-		<div
-			class={[
-				classList,
-				'text-primary-text relative box-border cursor-pointer p-1 transition-all duration-200 ease-out',
-				'bg-background-secondary-dark/60 rounded-full backdrop-blur-md',
-				'hover:bg-background-secondary-dark/45 hover:scale-[1.05]',
-				'focus:outline-none focus-visible:outline-none'
-			]}
-		>
-			{@render children()}
-			<GradientBorder circular={true} borderWidth={1} />
-		</div>
-	{:else}
-		<button
-			class={[
-				classList,
-				'text-primary-text relative box-border cursor-pointer p-1 transition-all duration-200 ease-out',
-				'bg-background-secondary-dark/60 rounded-full backdrop-blur-md',
-				'hover:bg-background-secondary-dark/45 hover:scale-[1.05]',
-				'focus:outline-none focus-visible:outline-none'
-			]}
-			onclick={clicked}
-			{disabled}
-		>
-			{@render children()}
-			<GradientBorder circular={true} borderWidth={1} />
-		</button>
-	{/if}
-{:else if type === 'icon-cubed-destructive'}
-	{#if renderAsDiv}
-		<div
-			class={[
-				classList,
-				'text-primary-text relative box-border cursor-pointer p-2 transition-all duration-200 ease-out',
-				'bg-negative rounded-2xl',
-				'hover:scale-[1.05]',
-				'focus:outline-none focus-visible:outline-none'
-			]}
-		>
-			{@render children()}
-		</div>
-	{:else}
-		<button
-			class={[
-				classList,
-				'text-primary-text relative box-border cursor-pointer p-2 transition-all duration-200 ease-out',
-				'bg-negative rounded-2xl',
-				'hover:scale-[1.05]',
-				'focus:outline-none focus-visible:outline-none'
-			]}
-			onclick={clicked}
-			{disabled}
-		>
-			{@render children()}
-		</button>
-	{/if}
+		</p>
+		{#if type === 'secondary' || type === 'icon-circular'}
+			<GradientBorder circular={type === 'icon-circular'} borderWidth={1} />
+		{/if}
+	</button>
 {/if}

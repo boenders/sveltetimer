@@ -4,7 +4,8 @@
 	import { m } from '$lib/paraglide/messages';
 	import { EditProject } from '$lib/modules';
 	import type { UserManagementService } from '$lib/services/UserManagementService.svelte';
-	import { resolveColor } from '$lib/utils';
+	import { formatDuration, resolveColor } from '$lib/utils';
+	import FrostedBackground from '$lib/components/frosted-background.svelte';
 
 	let {
 		projects,
@@ -27,14 +28,9 @@
 	};
 </script>
 
-<div
-	class={[
-		'relative rounded-3xl backdrop-blur-lg',
-		'bg-background-secondary-light/45',
-		'dark:bg-background-secondary-dark/45'
-	]}
->
-	<div class="flex w-full flex-col items-start justify-start px-4 py-3">
+<div class={['relative rounded-3xl']}>
+	<FrostedBackground class="rounded-3xl" />
+	<div class="relative flex w-full flex-col items-start justify-start px-4 py-3">
 		<div class="flex w-full flex-row items-center justify-between">
 			<h3 class="text-primary-text-dark text-xl/7.5 pb-2 font-bold">
 				{m.projects()}
@@ -55,15 +51,15 @@
 						<div
 							class={[
 								'relative flex w-full flex-col items-start justify-start gap-1 p-2 transition-all duration-200 ease-out',
-								'bg-background-secondary-light/80 dark:bg-background-secondary-dark/80',
 								'cursor-pointer rounded-2xl',
 								'focus:outline-none focus-visible:outline-none',
-								'hover:bg-background-secondary-light/90 dark:hover:bg-background-secondary-dark/90 hover:scale-[1.02]'
+								'hover:scale-[1.02]'
 							]}
 							style:--project-color={`#${resolveColor(project.color)}`}
 						>
+							<FrostedBackground />
 							<div
-								class={['flex flex-row items-center justify-start gap-1']}
+								class={['relative flex flex-row items-center justify-start gap-1']}
 								style={`color: #${resolveColor(project.color)}`}
 							>
 								<span class={`icon-[material-symbols--${project.icon}] h-6 w-6`}></span>
@@ -71,21 +67,21 @@
 							</div>
 							<div
 								class={[
-									'flex w-full flex-row items-center justify-between gap-2 pl-7',
+									'relative flex w-full flex-row items-center justify-between gap-2 pl-7',
 									'text-secondary-text-light dark:text-secondary-text-dark'
 								]}
 							>
 								<p>{m.time_spent_on_project()}</p>
-								<p>260h 50m</p>
+								<p>{formatDuration(project.timeWorked)}</p>
 							</div>
 							<div
 								class={[
-									'flex w-full flex-row items-center justify-between gap-2 pl-7',
+									'relative flex w-full flex-row items-center justify-between gap-2 pl-7',
 									'text-secondary-text-light dark:text-secondary-text-dark'
 								]}
 							>
 								<p>{m.days_worked_on_project()}</p>
-								<p>12</p>
+								<p>{project.daysWorked} Days</p>
 							</div>
 							<GradientBorder
 								borderRadius={16}

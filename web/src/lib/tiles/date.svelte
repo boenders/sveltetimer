@@ -10,6 +10,7 @@
 		type DateValue
 	} from '@internationalized/date';
 	import type { ClassValue } from 'svelte/elements';
+	import FrostedBackground from '$lib/components/frosted-background.svelte';
 
 	const locale = navigator.language;
 
@@ -54,19 +55,15 @@
 	<DatePicker.Trigger
 		class={[
 			classList,
-			'group relative h-20 cursor-pointer rounded-3xl transition-all duration-200 ease-out',
-			'dark:bg-background-secondary-dark/45 dark:text-primary-text-dark',
-			'dark:hover:bg-background-secondary-dark/65',
-			'bg-background-secondary-light/45',
-			'hover:bg-background-secondary-light/65 hover:scale-[1.02]',
-			'not-active:data-[state=open]:bg-background-secondary-dark/65 not-active:data-[state=open]:scale-[1.02]',
-			'focus:outline-none focus-visible:outline-none'
+			'group relative h-20 cursor-pointer transition-all duration-200 ease-out',
+			'hover:scale-[1.02] focus:outline-none focus-visible:outline-none'
 		]}
 	>
+		<FrostedBackground class="rounded-3xl" />
 		<div
 			class={['box-border flex flex-col items-start gap-1 rounded-3xl px-4 py-3 backdrop-blur-md']}
 		>
-			<span class="text-tertiary-text-light dark:text-tertiary-text-dark text-sm leading-4">
+			<span class="text-secondary-text-light dark:text-secondary-text-dark text-sm leading-4">
 				{label}
 			</span>
 			<div
@@ -128,7 +125,7 @@
 									{#each weekdays as day}
 										<DatePicker.HeadCell class="flex flex-1 items-center justify-center p-1">
 											<span
-												class="text-tertiary-text-light dark:text-tertiary-text-dark text-xs font-medium"
+												class="text-secondary-text-light dark:text-secondary-text-dark text-xs font-medium"
 											>
 												{day}
 											</span>

@@ -33,8 +33,19 @@
 		if (hasShapeSupport) return null;
 		const width = element.clientWidth;
 		const height = element.clientHeight;
+		let path = '';
 
-		const path = `path('M ${width / 2},0 L ${width - borderRadius},0 \
+		if (circular) {
+			path = `path('M ${width / 2},0 \
+		A ${width / 2},${height / 2} 0 0 0 ${width / 2},${height} \
+		A ${width / 2},${height / 2} 0 0 0 ${width / 2},0 \
+		L ${width / 2},${borderWidth} \
+		A ${width / 2 - borderWidth * 2},${height / 2 - borderWidth * 2} 0 0 1 ${width / 2},${height - borderWidth} \
+		A ${width / 2 - borderWidth * 2},${height / 2 - borderWidth * 2} 0 0 1 ${width / 2},${borderWidth} \
+		Z')
+			`;
+		} else {
+			path = `path('M ${width / 2},0 L ${width - borderRadius},0 \
 		S ${width},0 ${width},${borderRadius} L ${width},${height - borderRadius} \
 		S ${width},${height} ${width - borderRadius},${height} L ${borderRadius},${height} \
 		S 0,${height} 0,${height - borderRadius} L 0,${borderRadius} \
@@ -49,6 +60,7 @@
 		S ${width - borderWidth},${borderWidth} ${width - borderWidth - borderRadius},${borderWidth} \
 		L ${width / 2},${borderWidth} \
 		Z')`;
+		}
 		pathReady = width > 0 && height > 0;
 
 		return path;

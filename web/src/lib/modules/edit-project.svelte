@@ -94,7 +94,10 @@
 							class={[
 								'group-data-[active=true]:border-neutral-gray flex h-10 w-10 border-2',
 								'box-border items-center justify-center rounded-full bg-clip-content p-1',
-								'border-transparent hover:cursor-pointer active:scale-95 active:cursor-pointer'
+								'border-transparent transition-all duration-200 ease-out',
+								'hover:not-group-data-[active=true]:border-neutral-gray/20 hover:cursor-pointer',
+								'active:scale-95 active:cursor-pointer',
+								'focus:outline-none focus-visible:outline-none'
 							]}
 							style:background-color={`#${color}`}
 						></div>

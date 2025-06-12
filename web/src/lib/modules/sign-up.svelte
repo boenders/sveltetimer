@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { GradientBorder, TextInput, PinInput } from '$lib/components';
 	import Button from '$lib/components/button.svelte';
+	import FrostedBackground from '$lib/components/frosted-background.svelte';
 	import { m } from '$lib/paraglide/messages';
 	import { createUser } from '$lib/services/UserManagementService.svelte';
 
@@ -86,9 +88,7 @@
 				signUpSuccessfull = true;
 				await createUser(attempt.createdUserId as string);
 
-				setTimeout(() => {
-					location.reload();
-				}, 500);
+				goto('/home');
 			} else {
 				// Should display an error to the user.
 				console.error(attempt.status);
@@ -115,9 +115,10 @@
 	class="top-4/12 left-[calc(1/24*100%)] w-11/12 origin-center bg-transparent md:left-[calc(50%-12rem)] md:w-96"
 	onkeydown={handleKeydown}
 >
+	<FrostedBackground isModal class="rounded-3xl" />
 	<div
 		class={[
-			'bg-background-dark/90 box-border rounded-2xl p-8',
+			'relative box-border rounded-2xl p-8',
 			'flex flex-col items-center justify-start backdrop-blur-lg'
 		]}
 	>
@@ -142,10 +143,10 @@
 			{#if errorMessage.length !== 0}
 				<p class="text-negative pt-4">{errorMessage}</p>
 			{/if}
-			<div class="flex w-full flex-row justify-evenly pb-2 pt-8">
-				<Button type="tertiary" class="min-w-32" onclick={close}>{m.cancel()}</Button>
+			<div class="flex w-full flex-row justify-evenly gap-4 pb-2 pt-8">
+				<Button type="secondary" class="min-w-32" onclick={close}>{m.cancel()}</Button>
 				<Button
-					type="tertiary"
+					type="secondary"
 					class="min-w-32"
 					loading={signUpInProcess}
 					onclick={signUp}
@@ -164,9 +165,9 @@
 				<p class="text-negative pt-4">{errorMessage}</p>
 			{/if}
 			<div class="flex w-full flex-row justify-evenly gap-4 pb-2 pt-8">
-				<Button type="tertiary" class="min-w-32" onclick={close}>{m.cancel()}</Button>
+				<Button type="secondary" class="min-w-32" onclick={close}>{m.cancel()}</Button>
 				<Button
-					type="tertiary"
+					type="secondary"
 					class="min-w-32"
 					onclick={verifyEmail}
 					disabled={emailCode.length === 0}
