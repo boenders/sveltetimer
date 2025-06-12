@@ -15,7 +15,7 @@
 
 <!-- Page content -->
 <div class="flex items-start justify-center">
-	<div class="box-border w-screen p-4 xl:w-7xl">
+	<div class="xl:w-7xl box-border w-screen p-4">
 		<div class="flex items-start justify-between">
 			{#if isHomePage}
 				<h1 class="text-primary-text-dark text-3xl font-bold">
@@ -32,9 +32,9 @@
 
 <!-- Application background image-->
 <img
-	src="/background.svg"
+	src="/background.webp"
 	alt="background"
-	class="absolute top-0 left-0 -z-50 h-screen w-screen object-cover"
+	class="absolute left-0 top-0 -z-50 h-screen w-screen object-cover"
 />
 
 <!-- 

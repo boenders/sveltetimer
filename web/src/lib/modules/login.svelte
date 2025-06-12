@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { Button, GradientBorder, TextInput } from '$lib/components';
+	import FrostedBackground from '$lib/components/frosted-background.svelte';
 	import { m } from '$lib/paraglide/messages';
 
 	let dialog: HTMLDialogElement;
@@ -55,9 +57,7 @@
 
 				loginInProcess = false;
 				loginSuccessfull = true;
-				setTimeout(() => {
-					location.reload();
-				}, 500);
+				goto('/home');
 			} else {
 				// Should display an error to the user.
 				console.error(signInAttempt.status);
@@ -83,12 +83,8 @@
 	bind:this={dialog}
 	class="top-4/12 left-[calc(1/24*100%)] w-11/12 origin-center bg-transparent md:left-[calc(50%-12rem)] md:w-96"
 >
-	<div
-		class={[
-			'bg-background-dark/75 box-border rounded-2xl p-8',
-			'flex flex-col items-center justify-start backdrop-blur-2xl'
-		]}
-	>
+	<FrostedBackground isModal class="rounded-3xl" />
+	<div class={['relative box-border flex flex-col items-center justify-start rounded-3xl p-8']}>
 		<h3 class="text-primary-text-dark self-start pb-8 pt-2 text-2xl font-semibold">
 			{m.login()}
 		</h3>
@@ -110,11 +106,11 @@
 			<p class="text-negative pt-4">{errorMessage}</p>
 		{/if}
 		<div class="flex w-full flex-row justify-evenly gap-4 pb-2 pt-8">
-			<Button class="min-w-32" type="tertiary" onclick={close}>
+			<Button class="min-w-32" type="secondary" onclick={close}>
 				{m.cancel()}
 			</Button>
 			<Button
-				type="tertiary"
+				type="secondary"
 				class="min-w-32"
 				onclick={login}
 				disabled={email.length === 0 || password.length === 0}
@@ -128,5 +124,5 @@
 			</Button>
 		</div>
 	</div>
-	<GradientBorder />
+	<GradientBorder borderRadius={24} />
 </dialog>
