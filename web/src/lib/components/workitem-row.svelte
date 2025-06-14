@@ -3,17 +3,17 @@
 	import GradientBorder from './gradient-border.svelte';
 	import { formatTime } from '$lib/utils/formatter';
 	import { m } from '$lib/paraglide/messages';
+	import { resolveColor } from '$lib/utils';
+	import FrostedBackground from './frosted-background.svelte';
 
 	let {
 		workItem,
 		projects,
-		locations,
-		onclick
+		locations
 	}: {
 		workItem: WorkItem;
 		projects: Project[];
 		locations: Location[];
-		onclick: () => void;
 	} = $props();
 
 	const project = $derived(projects.find((project) => project.id === workItem.projectId));
@@ -22,28 +22,24 @@
 
 <div
 	class={[
-		'bg-background-secondary-light/80 dark:bg-background-secondary-dark/80 relative w-full rounded-2xl',
+		'relative w-full rounded-2xl',
 		'focus:outline-none focus-visible:outline-none',
 		workItem.itemtype === 'work' ? 'cursor-pointer hover:scale-[1.01]' : '',
 		'transition-all duration-200 ease-out'
 	]}
-	{onclick}
-	tabindex={-1}
-	role="button"
-	onkeydown={(e) => {
-		if (e.key === 'Enter') {
-			onclick();
-		}
-	}}
 >
-	<div class="flex w-full flex-col items-start justify-start px-3 py-1">
+	<FrostedBackground />
+	<div class="relative flex w-full flex-col items-start justify-start px-3 py-1">
 		<div class="flex w-full flex-row items-center justify-between">
-			<div class="flex flex-row items-center" style={`color: #${project?.color}`}>
+			<div
+				class="flex flex-row items-center"
+				style={`color: #${resolveColor(project?.color ?? '')}`}
+			>
 				{#if workItem.itemtype === 'work'}
 					<span class={`icon-[material-symbols--${project?.icon}] text-xl font-bold`}></span>
 					<span class="text-lg font-bold">{project?.name}</span>
 				{:else}
-					<span class="text-tertiary-text-light dark:text-tertiary-text-dark text-lg font-bold">
+					<span class="text-secondary-text-light dark:text-secondary-text-dark text-lg font-bold">
 						{m.on_break()}
 					</span>
 				{/if}
@@ -60,7 +56,7 @@
 			</span>
 		</div>
 		<div class="flex w-full flex-row items-center justify-between gap-2">
-			<span class="text-body text-tertiary-text-light dark:text-tertiary-text-dark">
+			<span class="text-body text-secondary-text-light dark:text-secondary-text-dark">
 				{workItem.itemtype === 'work' ? location?.name : ''}
 			</span>
 			<span

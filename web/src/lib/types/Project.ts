@@ -5,5 +5,7 @@ export type Project = {
 	name: string;
 	color: string;
 	icon: string;
+	daysWorked: number;
+	timeWorked: number;
 	workitems: WorkItem[];
 };

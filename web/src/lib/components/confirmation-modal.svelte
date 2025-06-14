@@ -6,28 +6,22 @@ cancel and confirm buttons.
 <script lang="ts">
 	import { Button, GradientBorder } from '$lib/components';
 	import { m } from '$lib/paraglide/messages';
-
-	let dialog: HTMLDialogElement;
+	import { AlertDialog } from 'bits-ui';
+	import type { Snippet } from 'svelte';
 
 	let {
 		opened = $bindable(false),
+		trigger,
 		title,
 		description,
-		oncancel = () => {},
 		onconfirm = () => {}
 	}: {
-		opened: boolean;
+		opened?: boolean;
+		trigger: Snippet;
 		title: string;
 		description: string;
-		oncancel?: () => void;
 		onconfirm?: () => void;
 	} = $props();
-
-	$effect(() => {
-		if (opened) {
-			dialog.show();
-		}
-	});
 
 	const handleKeydown = (event: KeyboardEvent) => {
 		if (event.key === 'Escape') {
@@ -36,15 +30,7 @@ cancel and confirm buttons.
 			confirm();
 		}
 	};
-
-	const close = () => {
-		dialog.close();
-		opened = false;
-		oncancel();
-	};
-
 	const confirm = () => {
-		dialog.close();
 		opened = false;
 		onconfirm();
 	};
@@ -52,30 +38,35 @@ cancel and confirm buttons.
 
 <svelte:window onkeydown={handleKeydown} />
 
-<dialog
-	bind:this={dialog}
-	class="top-4/12 left-[calc(1/24*100%)] w-11/12 origin-center bg-transparent md:left-[calc(50%-12rem)] md:w-96"
->
-	<div
-		class={[
-			'bg-background-dark/75 box-border rounded-2xl p-8',
-			'flex flex-col items-center justify-start backdrop-blur-2xl'
-		]}
-	>
-		<h3 class="text-primary-text-dark pb-4 text-center text-2xl font-semibold">
-			{title}
-		</h3>
-		<p class="text-secondary-text-dark pb-8 text-center leading-relaxed">
-			{description}
-		</p>
-		<div class="flex w-full flex-row justify-evenly gap-4 pb-2">
-			<Button class="w-full" type="tertiary" onclick={close}>
-				{m.cancel()}
-			</Button>
-			<Button type="primary" class="w-full" onclick={confirm}>
-				{m.confirm()}
-			</Button>
-		</div>
-	</div>
-	<GradientBorder />
-</dialog>
+<AlertDialog.Root bind:open={opened}>
+	<AlertDialog.Trigger class="focus:outline-none focus-visible:outline-none">
+		{@render trigger()}
+	</AlertDialog.Trigger>
+	<AlertDialog.Portal>
+		<AlertDialog.Overlay />
+		<AlertDialog.Content
+			class={[
+				'm-auto w-96 rounded-2xl px-6 py-4',
+				'bg-background-light/75 dark:bg-background-dark/75 backdrop-blur-2xl',
+				'animate-bounce-in data-[state=closed]:animate-scale-out',
+				'fixed left-1/2 top-1/2 origin-center -translate-x-1/2 -translate-y-1/2'
+			]}
+		>
+			<AlertDialog.Title class="text-primary-text-dark pb-2 text-xl font-semibold">
+				{title}
+			</AlertDialog.Title>
+			<AlertDialog.Description class="text-secondary-text-dark text-body pb-4">
+				{description}
+			</AlertDialog.Description>
+			<div class="flex w-full flex-row justify-evenly gap-4 pb-2">
+				<AlertDialog.Cancel>
+					<Button type="tertiary" renderAsDiv>{m.cancel()}</Button>
+				</AlertDialog.Cancel>
+				<AlertDialog.Action onclick={confirm}>
+					<Button type="primary" renderAsDiv>{m.confirm()}</Button>
+				</AlertDialog.Action>
+			</div>
+			<GradientBorder borderRadius={24} />
+		</AlertDialog.Content>
+	</AlertDialog.Portal>
+</AlertDialog.Root>

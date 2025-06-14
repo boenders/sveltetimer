@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import { UserMenu } from '$lib/modules';
 	import { m } from '$lib/paraglide/messages';
@@ -31,7 +32,7 @@
 
 <!-- Application background image-->
 <img
-	src="/background.svg"
+	src="/background.webp"
 	alt="background"
 	class="absolute left-0 top-0 -z-50 h-screen w-screen object-cover"
 />
@@ -45,4 +46,44 @@ Otherwise they would not be included during the build process.
 	<span class="icon-[material-symbols--home-rounded] opacity-0"></span>
 	<span class="icon-[material-symbols--domain-rounded] opacity-0"></span>
 	<span class="icon-[material-symbols--hardware-rounded] opacity-0"></span>
+	<span class="icon-[material-symbols--work] opacity-0"></span>
+	<span class="icon-[material-symbols--business-center] opacity-0"></span>
+	<span class="icon-[material-symbols--workspaces] opacity-0"></span>
+	<span class="icon-[material-symbols--insights] opacity-0"></span>
+	<span class="icon-[material-symbols--analytics] opacity-0"></span>
+	<span class="icon-[material-symbols--assessment] opacity-0"></span>
+	<span class="icon-[material-symbols--bug-report] opacity-0"></span>
+	<span class="icon-[material-symbols--build] opacity-0"></span>
+	<span class="icon-[material-symbols--calendar-month] opacity-0"></span>
+	<span class="icon-[material-symbols--task-alt] opacity-0"></span>
+	<span class="icon-[material-symbols--account-tree] opacity-0"></span>
+	<span class="icon-[material-symbols--assignment] opacity-0"></span>
+	<span class="icon-[material-symbols--checklist] opacity-0"></span>
+	<span class="icon-[material-symbols--hub] opacity-0"></span>
+	<span class="icon-[material-symbols--pending-actions] opacity-0"></span>
+	<span class="icon-[material-symbols--timeline] opacity-0"></span>
+	<span class="icon-[material-symbols--gantt-chart] opacity-0"></span>
+	<span class="icon-[material-symbols--rule] opacity-0"></span>
+	<span class="icon-[material-symbols--query-stats] opacity-0"></span>
+	<span class="icon-[material-symbols--next-plan] opacity-0"></span>
+	<span class="icon-[material-symbols--groups] opacity-0"></span>
+	<span class="icon-[material-symbols--handshake] opacity-0"></span>
+	<span class="icon-[material-symbols--support-agent] opacity-0"></span>
+	<span class="icon-[material-symbols--forum] opacity-0"></span>
+	<span class="icon-[material-symbols--quickreply] opacity-0"></span>
+	<span class="icon-[material-symbols--add-comment] opacity-0"></span>
+	<span class="icon-[material-symbols--share] opacity-0"></span>
+	<span class="icon-[material-symbols--campaign] opacity-0"></span>
+	<span class="icon-[material-symbols--present-to-all] opacity-0"></span>
+	<span class="icon-[material-symbols--connect-without-contact] opacity-0"></span>
+	<span class="icon-[material-symbols--folder] opacity-0"></span>
+	<span class="icon-[material-symbols--folder-open] opacity-0"></span>
+	<span class="icon-[material-symbols--description] opacity-0"></span>
+	<span class="icon-[material-symbols--attachment] opacity-0"></span>
+	<span class="icon-[material-symbols--cloud-upload] opacity-0"></span>
+	<span class="icon-[material-symbols--cloud-download] opacity-0"></span>
+	<span class="icon-[material-symbols--drive-file-move] opacity-0"></span>
+	<span class="icon-[material-symbols--snippet-folder] opacity-0"></span>
+	<span class="icon-[material-symbols--rule-folder] opacity-0"></span>
+	<span class="icon-[material-symbols--file-present] opacity-0"></span>
 {/if}

@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { DatePicker, Dropdown, WorkButton } from '$lib/tiles';
+	import { DatePicker, Dropdown, WorkButton, CurrentlyWorking, ProjectList } from '$lib/tiles';
 	import type { PageProps } from './$types';
-	import CurrentlyWorking from '$lib/tiles/currently-working.svelte';
 
 	let { data }: PageProps = $props();
 	let userManagementService = data.userManagementService!;
@@ -30,8 +29,8 @@
 	});
 </script>
 
-<div class="flex w-full items-start justify-start gap-4">
-	<div class="flex w-1/3 flex-col gap-4">
+<div class="flex w-full flex-wrap items-start justify-start">
+	<div class="box-border flex w-full flex-col gap-4 p-2 md:w-1/2 xl:w-1/3">
 		<WorkButton
 			workitems={workTimeService.getWorkItems()}
 			onclick={() => {
@@ -60,7 +59,10 @@
 			onChange={(date) => workTimeService.changeDate(date)}
 		/>
 	</div>
-	<div class="w-1/3">
+	<div class="box-border w-full p-2 md:w-1/2 xl:w-1/3">
 		<CurrentlyWorking {workTimeService} {user} />
+	</div>
+	<div class="box-border w-full p-2 md:w-1/2 xl:w-1/3">
+		<ProjectList {userManagementService} projects={user.projects} />
 	</div>
 </div>

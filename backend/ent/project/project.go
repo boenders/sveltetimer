@@ -21,6 +21,10 @@ const (
 	FieldColor = "color"
 	// FieldIcon holds the string denoting the icon field in the database.
 	FieldIcon = "icon"
+	// FieldDaysWorked holds the string denoting the days_worked field in the database.
+	FieldDaysWorked = "days_worked"
+	// FieldTimeWorked holds the string denoting the time_worked field in the database.
+	FieldTimeWorked = "time_worked"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// EdgeWorkitems holds the string denoting the workitems edge name in mutations.
@@ -51,6 +55,8 @@ var Columns = []string{
 	FieldName,
 	FieldColor,
 	FieldIcon,
+	FieldDaysWorked,
+	FieldTimeWorked,
 	FieldCreatedAt,
 }
 
@@ -76,6 +82,10 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// DefaultDaysWorked holds the default value on creation for the "days_worked" field.
+	DefaultDaysWorked int
+	// DefaultTimeWorked holds the default value on creation for the "time_worked" field.
+	DefaultTimeWorked int
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultID holds the default value on creation for the "id" field.
@@ -103,6 +113,16 @@ func ByColor(opts ...sql.OrderTermOption) OrderOption {
 // ByIcon orders the results by the icon field.
 func ByIcon(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIcon, opts...).ToFunc()
+}
+
+// ByDaysWorked orders the results by the days_worked field.
+func ByDaysWorked(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDaysWorked, opts...).ToFunc()
+}
+
+// ByTimeWorked orders the results by the time_worked field.
+func ByTimeWorked(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTimeWorked, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

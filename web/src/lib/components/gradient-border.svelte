@@ -4,7 +4,7 @@
 
 	const {
 		class: classList,
-		borderWidth = 2,
+		borderWidth = 1,
 		borderRadius = 16,
 		borderRotation = 0,
 		circular = false,
@@ -23,14 +23,29 @@
 	} = $props();
 
 	let element: HTMLDivElement | undefined = $state(undefined);
+	const hasShapeSupport = browser
+		? CSS.supports('clip-path: shape(from 0px 0px, curve to 0px 0px with 0px 0px, close)')
+		: false;
+	let pathReady = $state(false);
 
 	const calculatePath = () => {
 		if (!element) return null;
-		if (CSS.supports('clip-path: shape(from 0px 0px, close)')) return null;
+		if (hasShapeSupport) return null;
 		const width = element.clientWidth;
 		const height = element.clientHeight;
+		let path = '';
 
-		const path = `path('M ${width / 2},0 L ${width - borderRadius},0 \
+		if (circular) {
+			path = `path('M ${width / 2},0 \
+		A ${width / 2},${height / 2} 0 0 0 ${width / 2},${height} \
+		A ${width / 2},${height / 2} 0 0 0 ${width / 2},0 \
+		L ${width / 2},${borderWidth} \
+		A ${width / 2 - borderWidth * 2},${height / 2 - borderWidth * 2} 0 0 1 ${width / 2},${height - borderWidth} \
+		A ${width / 2 - borderWidth * 2},${height / 2 - borderWidth * 2} 0 0 1 ${width / 2},${borderWidth} \
+		Z')
+			`;
+		} else {
+			path = `path('M ${width / 2},0 L ${width - borderRadius},0 \
 		S ${width},0 ${width},${borderRadius} L ${width},${height - borderRadius} \
 		S ${width},${height} ${width - borderRadius},${height} L ${borderRadius},${height} \
 		S 0,${height} 0,${height - borderRadius} L 0,${borderRadius} \
@@ -45,20 +60,26 @@
 		S ${width - borderWidth},${borderWidth} ${width - borderWidth - borderRadius},${borderWidth} \
 		L ${width / 2},${borderWidth} \
 		Z')`;
-		console.log(path);
+		}
+		pathReady = width > 0 && height > 0;
+
 		return path;
 	};
 	let path = $state(calculatePath());
 
-	if (browser) {
-		const observer = new IntersectionObserver(() => {
-			path = calculatePath();
-		});
+	if (browser && !hasShapeSupport) {
+		console.log('Environment is browser and does not support shape');
+		const intersectionObserver = new IntersectionObserver(() => (path = calculatePath()));
+		const resizeObserver = new ResizeObserver(() => (path = calculatePath()));
 		$effect(() => {
 			if (element) {
 				const heldElement = element;
-				observer.observe(heldElement);
-				return () => observer.unobserve(heldElement);
+				intersectionObserver.observe(heldElement);
+				resizeObserver.observe(heldElement);
+				return () => {
+					intersectionObserver.unobserve(heldElement);
+					resizeObserver.unobserve(heldElement);
+				};
 			}
 			return;
 		});
@@ -67,7 +88,13 @@
 
 <div
 	bind:this={element}
-	class={['bg-gradient', borderStyle, circular ? 'circular-stencil' : 'rounded-stencil', classList]}
+	class={[
+		'bg-gradient duration 200 transition-opacity ease-out',
+		borderStyle,
+		circular ? 'circular-stencil' : 'rounded-stencil',
+		!hasShapeSupport && !pathReady ? 'opacity-0' : 'opacity-100',
+		classList
+	]}
 	style={path ? 'clip-path: ' + path : 'inherit'}
 	style:--border-width={`${borderWidth}px`}
 	style:--corner-radius={`${borderRadius}px`}

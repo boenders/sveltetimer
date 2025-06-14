@@ -41,6 +41,34 @@ func (pc *ProjectCreate) SetIcon(s string) *ProjectCreate {
 	return pc
 }
 
+// SetDaysWorked sets the "days_worked" field.
+func (pc *ProjectCreate) SetDaysWorked(i int) *ProjectCreate {
+	pc.mutation.SetDaysWorked(i)
+	return pc
+}
+
+// SetNillableDaysWorked sets the "days_worked" field if the given value is not nil.
+func (pc *ProjectCreate) SetNillableDaysWorked(i *int) *ProjectCreate {
+	if i != nil {
+		pc.SetDaysWorked(*i)
+	}
+	return pc
+}
+
+// SetTimeWorked sets the "time_worked" field.
+func (pc *ProjectCreate) SetTimeWorked(i int) *ProjectCreate {
+	pc.mutation.SetTimeWorked(i)
+	return pc
+}
+
+// SetNillableTimeWorked sets the "time_worked" field if the given value is not nil.
+func (pc *ProjectCreate) SetNillableTimeWorked(i *int) *ProjectCreate {
+	if i != nil {
+		pc.SetTimeWorked(*i)
+	}
+	return pc
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (pc *ProjectCreate) SetCreatedAt(t time.Time) *ProjectCreate {
 	pc.mutation.SetCreatedAt(t)
@@ -130,6 +158,14 @@ func (pc *ProjectCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (pc *ProjectCreate) defaults() {
+	if _, ok := pc.mutation.DaysWorked(); !ok {
+		v := project.DefaultDaysWorked
+		pc.mutation.SetDaysWorked(v)
+	}
+	if _, ok := pc.mutation.TimeWorked(); !ok {
+		v := project.DefaultTimeWorked
+		pc.mutation.SetTimeWorked(v)
+	}
 	if _, ok := pc.mutation.CreatedAt(); !ok {
 		v := project.DefaultCreatedAt()
 		pc.mutation.SetCreatedAt(v)
@@ -150,6 +186,12 @@ func (pc *ProjectCreate) check() error {
 	}
 	if _, ok := pc.mutation.Icon(); !ok {
 		return &ValidationError{Name: "icon", err: errors.New(`ent: missing required field "Project.icon"`)}
+	}
+	if _, ok := pc.mutation.DaysWorked(); !ok {
+		return &ValidationError{Name: "days_worked", err: errors.New(`ent: missing required field "Project.days_worked"`)}
+	}
+	if _, ok := pc.mutation.TimeWorked(); !ok {
+		return &ValidationError{Name: "time_worked", err: errors.New(`ent: missing required field "Project.time_worked"`)}
 	}
 	if _, ok := pc.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Project.created_at"`)}
@@ -203,6 +245,14 @@ func (pc *ProjectCreate) createSpec() (*Project, *sqlgraph.CreateSpec) {
 	if value, ok := pc.mutation.Icon(); ok {
 		_spec.SetField(project.FieldIcon, field.TypeString, value)
 		_node.Icon = value
+	}
+	if value, ok := pc.mutation.DaysWorked(); ok {
+		_spec.SetField(project.FieldDaysWorked, field.TypeInt, value)
+		_node.DaysWorked = value
+	}
+	if value, ok := pc.mutation.TimeWorked(); ok {
+		_spec.SetField(project.FieldTimeWorked, field.TypeInt, value)
+		_node.TimeWorked = value
 	}
 	if value, ok := pc.mutation.CreatedAt(); ok {
 		_spec.SetField(project.FieldCreatedAt, field.TypeTime, value)

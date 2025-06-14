@@ -29,8 +29,16 @@ func init() {
 	location.DefaultID = locationDescID.Default.(func() uuid.UUID)
 	projectFields := schema.Project{}.Fields()
 	_ = projectFields
+	// projectDescDaysWorked is the schema descriptor for days_worked field.
+	projectDescDaysWorked := projectFields[4].Descriptor()
+	// project.DefaultDaysWorked holds the default value on creation for the days_worked field.
+	project.DefaultDaysWorked = projectDescDaysWorked.Default.(int)
+	// projectDescTimeWorked is the schema descriptor for time_worked field.
+	projectDescTimeWorked := projectFields[5].Descriptor()
+	// project.DefaultTimeWorked holds the default value on creation for the time_worked field.
+	project.DefaultTimeWorked = projectDescTimeWorked.Default.(int)
 	// projectDescCreatedAt is the schema descriptor for created_at field.
-	projectDescCreatedAt := projectFields[4].Descriptor()
+	projectDescCreatedAt := projectFields[6].Descriptor()
 	// project.DefaultCreatedAt holds the default value on creation for the created_at field.
 	project.DefaultCreatedAt = projectDescCreatedAt.Default.(func() time.Time)
 	// projectDescID is the schema descriptor for id field.

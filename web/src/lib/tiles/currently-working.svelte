@@ -5,6 +5,7 @@
 	import { formatDuration, formatTime } from '$lib/utils/formatter';
 	import { EditWorkItem } from '$lib/modules';
 	import type { WorkTimeService } from '$lib/services/WorkTimeService.svelte';
+	import FrostedBackground from '$lib/components/frosted-background.svelte';
 
 	type TileState = 'working' | 'not-working' | 'break';
 	const TWO_HOURS_IN_MS = 2 * 60 * 60 * 1000;
@@ -47,6 +48,7 @@
 	// Time Remaining. //
 	/////////////////////
 	const calculateTimeRemaining = () => {
+		console.log(tileState, user.worktime);
 		if (tileState === 'not-working') {
 			return formatDuration(user.worktime);
 		}
@@ -56,6 +58,7 @@
 			.reduce((acc, workitem) => {
 				return acc + (workitem.endTime ?? Date.now()) - workitem.startTime;
 			}, 0);
+		console.log(user.worktime, workTime);
 		return formatDuration(user.worktime - workTime);
 	};
 	let timeRemaining = $state(calculateTimeRemaining());
@@ -81,23 +84,18 @@
 	};
 </script>
 
-<div
-	class={[
-		'relative rounded-3xl backdrop-blur-lg',
-		'bg-background-secondary-light/45',
-		'dark:bg-background-secondary-dark/45'
-	]}
->
-	<GradientBorder borderRadius={24} class="-z-20" />
+<div class={['relative rounded-3xl']}>
+	<FrostedBackground class="rounded-3xl" />
+	<GradientBorder borderRadius={24} />
 	<div
 		class={[
-			'absolute top-0 -z-10 h-44 w-full rounded-3xl',
+			'absolute top-0 h-44 w-full rounded-3xl',
 			tileState === 'working' && 'bg-linear-to-b from-primary to-primary/0',
 			tileState === 'break' && 'bg-linear-to-b from-complementary to-complementary/0',
 			tileState === 'not-working' && 'bg-transparent'
 		]}
 	></div>
-	<div class={['flex w-full flex-col items-start justify-start px-5 py-3']}>
+	<div class={['relative flex w-full flex-col items-start justify-start px-5 py-3']}>
 		<h1 class="text-primary-text-dark text-xl/7.5 pb-2 font-bold">
 			{tileState === 'working'
 				? m.currently_working()
@@ -123,7 +121,9 @@
 							></span>
 							<span class="text-lg font-bold">{currentProject?.name}</span>
 						{:else}
-							<span class="text-tertiary-text-light dark:text-tertiary-text-dark text-lg font-bold">
+							<span
+								class="text-secondary-text-light dark:text-secondary-text-dark text-lg font-bold"
+							>
 								{m.on_break()}
 							</span>
 						{/if}
@@ -137,7 +137,7 @@
 				<div
 					class={[
 						'flex w-full flex-row items-end justify-between leading-5',
-						'text-tertiary-text-light dark:text-tertiary-text-dark'
+						'text-secondary-text-light dark:text-secondary-text-dark'
 					]}
 				>
 					<span>{tileState === 'working' ? currentLocation?.name : ''}</span>
@@ -152,26 +152,19 @@
 			</div>
 		{/if}
 	</div>
-	<div class="flex flex-col items-center justify-start gap-2 p-2">
+	<div class="flex flex-col items-center justify-start gap-2 px-4 pb-3 pt-2 *:w-full">
 		{#each displayedItems as item}
-			<WorkItemRow
-				workItem={item}
+			<EditWorkItem
+				workitem={item}
 				projects={user.projects}
 				locations={user.locations}
-				onclick={() => (editableWorkItem = item)}
-			/>
+				onsave={saveChanges}
+				ondelete={deleteWorkItem}
+			>
+				{#snippet trigger()}
+					<WorkItemRow workItem={item} projects={user.projects} locations={user.locations} />
+				{/snippet}
+			</EditWorkItem>
 		{/each}
 	</div>
 </div>
-
-{#if editableWorkItem !== undefined}
-	<EditWorkItem
-		opened={true}
-		workitem={editableWorkItem!}
-		projects={user.projects}
-		locations={user.locations}
-		onclose={() => (editableWorkItem = undefined)}
-		onsave={saveChanges}
-		ondelete={deleteWorkItem}
-	/>
-{/if}
