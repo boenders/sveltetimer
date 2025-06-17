@@ -48,7 +48,6 @@
 	// Time Remaining. //
 	/////////////////////
 	const calculateTimeRemaining = () => {
-		console.log(tileState, user.worktime);
 		if (tileState === 'not-working') {
 			return formatDuration(user.worktime);
 		}
@@ -58,7 +57,6 @@
 			.reduce((acc, workitem) => {
 				return acc + (workitem.endTime ?? Date.now()) - workitem.startTime;
 			}, 0);
-		console.log(user.worktime, workTime);
 		return formatDuration(user.worktime - workTime);
 	};
 	let timeRemaining = $state(calculateTimeRemaining());
@@ -128,10 +126,12 @@
 							</span>
 						{/if}
 					</div>
-					<span class="text-body text-primary-text-light dark:text-primary-text-dark leading-5">
+					<span class="text-body text-primary-text-light dark:text-primary-text-dark">
 						{tileState === 'working'
-							? formatTime(currentWorkItem.startTime)
-							: formatTime(currentWorkItem.endTime ?? Date.now())}
+							? currentWorkItem.endTime
+								? formatTime(currentWorkItem.endTime)
+								: '--:--'
+							: '--:--'}
 					</span>
 				</div>
 				<div
@@ -141,12 +141,10 @@
 					]}
 				>
 					<span>{tileState === 'working' ? currentLocation?.name : ''}</span>
-					<span class="text-body text-primary-text-light dark:text-primary-text-dark">
+					<span class="text-body text-primary-text-light dark:text-primary-text-dark leading-5">
 						{tileState === 'working'
-							? currentWorkItem.endTime
-								? formatTime(currentWorkItem.endTime)
-								: '--:--'
-							: '--:--'}
+							? formatTime(currentWorkItem.startTime)
+							: formatTime(currentWorkItem.endTime ?? Date.now())}
 					</span>
 				</div>
 			</div>

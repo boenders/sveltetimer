@@ -52,7 +52,7 @@
 						: 'text-secondary-text-light dark:text-secondary-text-dark'
 				]}
 			>
-				{formatTime(workItem.startTime)}
+				{workItem.endTime ? formatTime(workItem.endTime) : '--:--'}
 			</span>
 		</div>
 		<div class="flex w-full flex-row items-center justify-between gap-2">
@@ -67,7 +67,7 @@
 						: 'text-secondary-text-light dark:text-secondary-text-dark'
 				]}
 			>
-				{workItem.endTime ? formatTime(workItem.endTime) : '--:--'}
+				{formatTime(workItem.startTime)}
 			</span>
 		</div>
 	</div>
