@@ -23,7 +23,7 @@
 		ondelete: (workitem: WorkItem) => void;
 	} = $props();
 
-	let workitem = $state({ ...workitemProp });
+	let workitem = $derived({ ...workitemProp });
 
 	const close = () => {
 		opened = false;
@@ -43,7 +43,18 @@
 	const locationOptions = $derived(
 		new Map(locations.map((location) => [location.id, location.name]))
 	);
+
+	const handleKeydown = (event: KeyboardEvent) => {
+		if (!opened) return;
+		if (event.key === 'Escape') {
+			close();
+		} else if (event.key === 'Enter') {
+			save();
+		}
+	};
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <Dialog.Root bind:open={opened}>
 	<Dialog.Trigger class="focus:outline-none focus-visible:outline-none">

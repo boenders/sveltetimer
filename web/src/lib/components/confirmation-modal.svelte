@@ -24,9 +24,11 @@ cancel and confirm buttons.
 	} = $props();
 
 	const handleKeydown = (event: KeyboardEvent) => {
+		if (!opened) return;
 		if (event.key === 'Escape') {
 			close();
 		} else if (event.key === 'Enter') {
+			console.log('confirm');
 			confirm();
 		}
 	};
