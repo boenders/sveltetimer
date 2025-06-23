@@ -17,7 +17,6 @@
 	///////////////////////
 	// Basic Tile State. //
 	///////////////////////
-	let editableWorkItem = $state<WorkItem | undefined>(undefined);
 	const currentWorkItem = $derived(items[items.length - 1]);
 	const tileState = $derived<TileState>(
 		currentWorkItem
@@ -73,11 +72,9 @@
 	// Edit Work Item. //
 	/////////////////////
 	const saveChanges = (workitem: WorkItem) => {
-		editableWorkItem = undefined;
 		workTimeService.updateWorkItem(workitem);
 	};
 	const deleteWorkItem = (workitem: WorkItem) => {
-		editableWorkItem = undefined;
 		workTimeService.deleteWorkItem(workitem.id);
 	};
 </script>
@@ -88,13 +85,13 @@
 	<div
 		class={[
 			'absolute top-0 h-44 w-full rounded-3xl',
-			tileState === 'working' && 'bg-linear-to-b from-primary to-primary/0',
-			tileState === 'break' && 'bg-linear-to-b from-complementary to-complementary/0',
+			tileState === 'working' && 'from-primary to-primary/0 bg-linear-to-b',
+			tileState === 'break' && 'from-complementary to-complementary/0 bg-linear-to-b',
 			tileState === 'not-working' && 'bg-transparent'
 		]}
 	></div>
 	<div class={['relative flex w-full flex-col items-start justify-start px-5 py-3']}>
-		<h1 class="text-primary-text-dark text-xl/7.5 pb-2 font-bold">
+		<h1 class="text-primary-text-dark pb-2 text-xl/7.5 font-bold">
 			{tileState === 'working'
 				? m.currently_working()
 				: tileState === 'break'
@@ -150,14 +147,18 @@
 			</div>
 		{/if}
 	</div>
-	<div class="flex flex-col items-center justify-start gap-2 px-4 pb-3 pt-2 *:w-full">
-		{#each displayedItems as item}
+	<div class="flex flex-col items-center justify-start gap-2 px-4 pt-2 pb-3 *:w-full">
+		{#each displayedItems as item, index (item.id)}
 			<EditWorkItem
 				workitem={item}
 				projects={user.projects}
 				locations={user.locations}
 				onsave={saveChanges}
 				ondelete={deleteWorkItem}
+				minStartDate={index === displayedItems.length - 1
+					? undefined
+					: displayedItems[index + 1].startTime}
+				maxEndDate={index === 0 ? undefined : displayedItems[index - 1].endTime}
 			>
 				{#snippet trigger()}
 					<WorkItemRow workItem={item} projects={user.projects} locations={user.locations} />

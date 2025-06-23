@@ -145,9 +145,9 @@
 													'm-0.5 flex aspect-square flex-1 items-center justify-center p-0.5',
 													'cursor-pointer rounded-lg transition-all duration-200 ease-out',
 													'hover:bg-neutral-gray/20',
-													'data-selected:bg-primary data-selected:font-semibold data-selected:rounded-full data-selected:text-white data-selected:delay-200',
+													'data-selected:bg-primary data-selected:rounded-full data-selected:font-semibold data-selected:text-white data-selected:delay-200',
 													'not-data-selected:data-today:text-primary data-outside-month:duration-[0ms]',
-													'data-outside-month:opacity-15 data-outside-month:pointer-events-none'
+													'data-outside-month:pointer-events-none data-outside-month:opacity-15'
 												]}
 											>
 												<DatePicker.Day>
