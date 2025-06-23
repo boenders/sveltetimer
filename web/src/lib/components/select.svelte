@@ -20,7 +20,8 @@
 	<Select.Trigger
 		class={[
 			classList,
-			'group relative h-12 w-full cursor-pointer rounded-xl outline-none transition-all duration-200 ease-out',
+			'group relative h-12 w-full cursor-pointer rounded-xl transition-all duration-200 ease-out',
+			'border-neutral-gray/40 border-1 outline-none',
 			'dark:bg-background-secondary-dark dark:text-primary-text-dark',
 			'bg-background-secondary-light text-primary-text-light',
 			'hover:scale-[1.02]',
@@ -35,7 +36,6 @@
 				class="icon-[material-symbols--keyboard-arrow-down] h-6 w-6 transition-transform duration-300 ease-out group-data-[state=open]:rotate-180"
 			></span>
 		</div>
-		<GradientBorder borderWidth={1} borderRadius={16} />
 	</Select.Trigger>
 
 	<Select.Portal>
