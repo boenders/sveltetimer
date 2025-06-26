@@ -13,8 +13,6 @@ should be visible at one time to the user.
 
 	type ButtonType = 'primary' | 'secondary' | 'icon-circular' | 'icon-cubed-destructive';
 
-	let touched = $state(false);
-
 	let {
 		children,
 		type = 'secondary',
@@ -60,6 +58,7 @@ should be visible at one time to the user.
 		],
 		'icon-circular': [
 			'text-primary-text relative box-border cursor-pointer p-1 transition-all duration-200 ease-out',
+			'border-neutral-gray/40 border-1',
 			'rounded-full hover:scale-[1.05]',
 			'focus:outline-none focus-visible:outline-none',
 			classList
@@ -87,8 +86,8 @@ should be visible at one time to the user.
 				{@render children()}
 			{/if}
 		</p>
-		{#if type !== 'primary'}
-			<GradientBorder circular={type === 'icon-circular'} borderWidth={1} />
+		{#if type === 'secondary'}
+			<GradientBorder borderWidth={1} />
 		{/if}
 	</div>
 {:else}
@@ -104,8 +103,8 @@ should be visible at one time to the user.
 				{@render children()}
 			{/if}
 		</p>
-		{#if type === 'secondary' || type === 'icon-circular'}
-			<GradientBorder circular={type === 'icon-circular'} borderWidth={1} />
+		{#if type === 'secondary'}
+			<GradientBorder borderWidth={1} />
 		{/if}
 	</button>
 {/if}

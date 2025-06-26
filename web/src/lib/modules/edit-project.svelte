@@ -31,7 +31,9 @@
 					name: '',
 					color: '',
 					icon: '',
-					workitems: []
+					workitems: [],
+					daysWorked: 0,
+					timeWorked: 0
 				}
 	);
 
@@ -55,10 +57,10 @@
 		<Dialog.Overlay />
 		<Dialog.Content
 			class={[
-				'bg-background-dark/75 w-108 box-border rounded-2xl p-8',
+				'bg-background-dark/75 box-border w-108 rounded-2xl p-8',
 				'flex flex-col items-center justify-start backdrop-blur-2xl',
 				'animate-bounce-in data-[state=closed]:animate-scale-out',
-				'fixed left-1/2 top-1/2 origin-center -translate-x-1/2 -translate-y-1/2'
+				'fixed top-1/2 left-1/2 origin-center -translate-x-1/2 -translate-y-1/2'
 			]}
 		>
 			<div class="flex w-full flex-row justify-between">
@@ -77,13 +79,13 @@
 			</div>
 			<div class="flex w-full flex-col px-4">
 				<p
-					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pt-6 pb-2"
 				>
 					{m.project_name()}
 				</p>
 				<TextInput bind:value={project.name} />
 				<p
-					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pt-6 pb-2"
 				>
 					{m.project_color()}
 				</p>
@@ -104,7 +106,7 @@
 					{/snippet}
 				</GridSelect>
 				<p
-					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pt-6 pb-2"
 				>
 					{m.project_icon()}
 				</p>

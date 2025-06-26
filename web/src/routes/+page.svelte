@@ -24,7 +24,7 @@
 		goto('/home');
 	};
 
-	let clerkPromise: Promise<unknown> = (async () => {
+	(async () => {
 		if (!browser) return;
 
 		// If clerk is not available guess user is unauthenticated.
@@ -41,7 +41,7 @@
 </script>
 
 <div class="flex flex-col items-center">
-	<h1 class="text-primary-text-dark/55 pb-[8vh] pt-[25vh] text-5xl font-bold tracking-[-0.15rem]">
+	<h1 class="text-primary-text-dark/55 pt-[25vh] pb-[8vh] text-5xl font-bold tracking-[-0.15rem]">
 		{m.app_name()}
 	</h1>
 	<h3 class="text-primary-text-dark/40 text-3xl font-bold">{m.app_subtitle()}</h3>
