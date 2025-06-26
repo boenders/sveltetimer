@@ -55,22 +55,17 @@ export async function getWorkTimeService(
 			return;
 		}
 		const now = Date.now();
-
-		// Finish last item if it exists.
-		// The last item should be a work item.
 		if (workitems.length !== 0) {
-			const lastWorkItem = workitems[workitems.length - 1];
-			const breakItem = await createWorkitem({
-				startTime: lastWorkItem.endTime!,
+			const newBreakItem = createWorkitem({
+				startTime: workitems[workitems.length - 1].endTime!,
 				endTime: now,
 				itemtype: 'break'
 			});
-			const createdBreakItem = await saveWorkitem(breakItem);
-			workitems.push(createdBreakItem);
+			workitems.push(newBreakItem);
 		}
 
 		// Create new work item.
-		const newWorkItem = await createWorkitem({
+		const newWorkItem = createWorkitem({
 			startTime: now,
 			itemtype: 'work'
 		});
@@ -131,7 +126,7 @@ export async function getWorkTimeService(
 		}
 
 		// Create new work item.
-		const newWorkItem = await createWorkitem({
+		const newWorkItem = createWorkitem({
 			startTime: now,
 			itemtype: 'work',
 			project
@@ -154,27 +149,76 @@ export async function getWorkTimeService(
 			{},
 			fetch
 		);
-		const fetchedWorkitems = await response.json();
+		const fetchedWorkitems: WorkItem[] = await response.json();
 		// Clear the workitems array instead of overriding it with the new array to
 		// avoid breaking outside references.
 		while (workitems.length > 0) workitems.pop();
-		workitems.push(...fetchedWorkitems);
+		workitems.push(...fetchedWorkitems.sort((a, b) => a.startTime - b.startTime));
 	};
 
 	const updateWorkItem = async (workitem: WorkItem) => {
 		const updatedWorkitem = await saveWorkitem(workitem);
 		const index = workitems.findIndex((item) => item.id === workitem.id);
+		if (index > 0) {
+			workitems[index - 1].endTime = updatedWorkitem.startTime;
+		}
+		if (index < workitems.length - 1 && updatedWorkitem.endTime !== undefined) {
+			workitems[index + 1].startTime = updatedWorkitem.endTime;
+		}
 		workitems[index] = updatedWorkitem;
 	};
 
 	const deleteWorkItem = async (workitemId: string) => {
+		console.log('Deleting workitem', workitemId);
 		await authorizedFetch(
 			`${baseUrl}/users/${userId}/workitems/${workitemId}`,
 			{ method: 'DELETE' },
 			fetch
 		);
+		const toDelete: number[] = [];
 		const index = workitems.findIndex((item) => item.id === workitemId);
-		workitems.splice(index, 1);
+		toDelete.push(index);
+
+		const complete = () => {
+			toDelete.sort();
+			const deletedItems = workitems.splice(toDelete[0], toDelete.length);
+			console.log('Removing items from array', toDelete, deletedItems);
+		};
+
+		if (index == 0) {
+			if (index < workitems.length - 1 && workitems[index + 1].itemtype === 'break') {
+				toDelete.push(index + 1);
+			}
+			console.log('Deleting workitem', workitemId, 'index 0');
+			complete();
+			return;
+		}
+
+		if (workitems[index - 1].itemtype === 'break') {
+			if (index === workitems.length - 1) {
+				toDelete.push(index - 1);
+				console.log('Deleting workitem', workitemId, 'index -1');
+				complete();
+				return;
+			}
+
+			if (workitems[index + 1].itemtype === 'break') {
+				workitems[index - 1].endTime = workitems[index + 1].endTime;
+				toDelete.push(index + 1);
+				console.log('Deleting workitem', workitemId, 'index +1');
+			} else {
+				workitems[index - 1].endTime = workitems[index + 1].startTime;
+				console.log('Deleting workitem', workitemId, 'index +1');
+			}
+			complete();
+			return;
+		}
+
+		if (index !== workitems.length - 1) {
+			workitems[index + 1].startTime = workitems[index - 1].endTime!;
+			console.log('Deleting workitem', workitemId, 'index +1');
+		}
+		complete();
 	};
 
 	////////////////////////////
@@ -182,7 +226,7 @@ export async function getWorkTimeService(
 	////////////////////////////
 	const saveWorkitem = async (workitem: WorkItem): Promise<WorkItem> => {
 		const isNew = !workitems.some((item) => item.id === workitem.id);
-		const method = isNew ? 'POST' : 'PATCH';
+		const method = isNew ? 'POST' : 'PUT';
 		const url = isNew
 			? `${baseUrl}/users/${userId}/workitems/`
 			: `${baseUrl}/users/${userId}/workitems/${workitem.id}`;
@@ -201,13 +245,13 @@ export async function getWorkTimeService(
 		return response.json();
 	};
 
-	const createWorkitem = async (params: {
+	const createWorkitem = (params: {
 		startTime: number;
 		endTime?: number;
 		itemtype?: 'work' | 'break';
 		project?: Project;
 		location?: Location;
-	}): Promise<WorkItem> => {
+	}): WorkItem => {
 		return {
 			id: uuid(),
 			day: getDayString(),

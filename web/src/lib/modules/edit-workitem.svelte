@@ -11,6 +11,8 @@
 		workitem: workitemProp,
 		projects,
 		locations,
+		minStartDate,
+		maxEndDate,
 		onsave,
 		ondelete
 	}: {
@@ -19,11 +21,16 @@
 		workitem: WorkItem;
 		projects: Project[];
 		locations: Location[];
+		minStartDate?: number;
+		maxEndDate?: number;
 		onsave: (workitem: WorkItem) => void;
 		ondelete: (workitem: WorkItem) => void;
 	} = $props();
-
+	// eslint-disable-next-line svelte/prefer-writable-derived
 	let workitem = $state({ ...workitemProp });
+	$effect(() => {
+		workitem = { ...workitemProp };
+	});
 
 	const close = () => {
 		opened = false;
@@ -43,7 +50,25 @@
 	const locationOptions = $derived(
 		new Map(locations.map((location) => [location.id, location.name]))
 	);
+
+	const handleKeydown = (event: KeyboardEvent) => {
+		if (!opened) return;
+		if (event.key === 'Escape') {
+			close();
+		} else if (event.key === 'Enter') {
+			save();
+		}
+	};
+	const isValid = () => {
+		return (
+			(minStartDate ? minStartDate <= workitem.startTime : true) &&
+			(maxEndDate && workitem.endTime ? maxEndDate >= workitem.endTime : true) &&
+			(workitem.endTime ? workitem.startTime <= workitem.endTime : true)
+		);
+	};
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <Dialog.Root bind:open={opened}>
 	<Dialog.Trigger class="focus:outline-none focus-visible:outline-none">
@@ -53,10 +78,10 @@
 		<Dialog.Overlay />
 		<Dialog.Content
 			class={[
-				'bg-background-dark/75 w-108 box-border rounded-2xl p-8',
+				'bg-background-dark/75 box-border w-108 rounded-3xl p-8',
 				'flex flex-col items-center justify-start backdrop-blur-2xl',
 				'animate-bounce-in data-[state=closed]:animate-scale-out',
-				'fixed left-1/2 top-1/2 origin-center -translate-x-1/2 -translate-y-1/2'
+				'fixed top-1/2 left-1/2 origin-center -translate-x-1/2 -translate-y-1/2'
 			]}
 		>
 			<div class="flex w-full flex-row justify-between">
@@ -75,29 +100,37 @@
 			</div>
 			<div class="flex w-full flex-col px-4">
 				<p
-					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pt-6 pb-2"
 				>
 					{m.project()}
 				</p>
 				<Select bind:value={workitem.projectId} options={projectOptions} />
 				<p
-					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pt-6 pb-2"
 				>
 					{m.location()}
 				</p>
 				<Select bind:value={workitem.locationId} options={locationOptions} />
 				<p
-					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pt-6 pb-2"
 				>
 					{m.start_time()}
 				</p>
-				<TimeInput bind:value={workitem.startTime} />
+				<TimeInput
+					bind:value={workitem.startTime}
+					minValue={minStartDate}
+					maxValue={workitem.endTime}
+				/>
 				<p
-					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pb-2 pt-6"
+					class="text-secondary-text-light dark:text-secondary-text-dark text-body self-start pt-6 pb-2"
 				>
 					{m.end_time()}
 				</p>
-				<TimeInput bind:value={workitem.endTime} />
+				<TimeInput
+					bind:value={workitem.endTime}
+					minValue={workitem.startTime}
+					maxValue={maxEndDate}
+				/>
 
 				<div class="flex w-full flex-row justify-between gap-4 pt-8">
 					<ConfirmationModal
@@ -115,7 +148,7 @@
 							</Button>
 						{/snippet}
 					</ConfirmationModal>
-					<Button class="w-full" type="primary" onclick={save}>
+					<Button class="w-full" type="primary" onclick={save} disabled={!isValid()}>
 						{m.save()}
 					</Button>
 				</div>
