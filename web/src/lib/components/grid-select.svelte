@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { ClassValue } from 'svelte/elements';
-	import GradientBorder from './gradient-border.svelte';
 
 	let {
 		value = $bindable(),
@@ -27,6 +26,7 @@
 	class={[
 		'relative flex flex-row flex-wrap items-center justify-between gap-1 p-2',
 		'bg-background-secondary-light/50 dark:bg-background-secondary-dark/50 rounded-2xl',
+		'border-neutral-gray/40 border-1',
 		classList
 	]}
 >
@@ -35,5 +35,4 @@
 			{@render label(option, value === option)}
 		</button>
 	{/each}
-	<GradientBorder borderRadius={16} />
 </div>

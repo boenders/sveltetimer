@@ -59,6 +59,13 @@
 			save();
 		}
 	};
+	const isValid = () => {
+		return (
+			(minStartDate ? minStartDate <= workitem.startTime : true) &&
+			(maxEndDate && workitem.endTime ? maxEndDate >= workitem.endTime : true) &&
+			(workitem.endTime ? workitem.startTime <= workitem.endTime : true)
+		);
+	};
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
@@ -141,7 +148,7 @@
 							</Button>
 						{/snippet}
 					</ConfirmationModal>
-					<Button class="w-full" type="primary" onclick={save}>
+					<Button class="w-full" type="primary" onclick={save} disabled={!isValid()}>
 						{m.save()}
 					</Button>
 				</div>
