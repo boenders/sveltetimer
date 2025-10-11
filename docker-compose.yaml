@@ -18,6 +18,7 @@ services:
   db:
     image: postgres
     environment:
+      # Settings for testing purposes, do not use in production
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: private
       POSTGRES_DB: sveltetimer_db
