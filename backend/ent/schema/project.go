@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
@@ -34,7 +35,8 @@ func (Project) Fields() []ent.Field {
 // Edges of the Project.
 func (Project) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.To("workitems", Workitem.Type),
+		edge.To("workitems", Workitem.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.From("owner", User.Type).
 			Ref("projects").
 			Unique().
