@@ -3,6 +3,8 @@ package projectsapi
 import (
 	"context"
 	"log"
+	"regexp"
+	"strings"
 
 	"github.com/boeders/svelte-timer-backend/ent"
 	"github.com/boeders/svelte-timer-backend/internal/utils"
@@ -48,7 +50,23 @@ func (p projectsApi) createProject(c *fiber.Ctx) error {
 	project := projectModel{}
 	if err := c.BodyParser(&project); err != nil {
 		log.Println("Could not parse project", project, err)
-		return err
+		return c.SendStatus(400)
+	}
+
+	// Validate name: not empty, not whitespace-only, and within length limit
+	if len(project.Name) == 0 || len(strings.TrimSpace(project.Name)) == 0 || len(project.Name) > 128 {
+		return c.SendStatus(400)
+	}
+
+	// Validate icon: not empty and within length limit
+	if len(project.Icon) == 0 || len(project.Icon) > 32 {
+		return c.SendStatus(400)
+	}
+
+	// Validate color format: must be exactly #RRGGBB
+	colorValid, err := regexp.MatchString("^#[0-9a-fA-F]{6}$", project.Color)
+	if err != nil || !colorValid {
+		return c.SendStatus(400)
 	}
 
 	userid := c.Params("userid")
@@ -56,7 +74,7 @@ func (p projectsApi) createProject(c *fiber.Ctx) error {
 	projectEntity, err := p.repository.createProject(c.Context(), project)
 	if err != nil {
 		log.Println("Could not create new project", project, err)
-		return err
+		return c.SendStatus(400)
 	}
 
 	return c.Status(201).JSON(projectEntity)
