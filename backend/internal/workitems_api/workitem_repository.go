@@ -34,10 +34,12 @@ func (r workitemRepositoryImpl) createWorkItem(ctx context.Context, newWorkitem 
 	}
 	tx, err := r.entClient.Tx(ctx)
 	if err != nil {
+		tx.Rollback()
 		return nil, fmt.Errorf("could not create transaction: %w", err)
 	}
-	if len(workitems) > 0 {
+	if len(workitems) > 0 && workitems[len(workitems)-1].EndTime != newWorkitem.StartTime {
 		if workitems[len(workitems)-1].EndTime == 0 {
+			tx.Rollback()
 			return nil, errors.New("last workitem is not finished")
 		}
 
@@ -55,7 +57,7 @@ func (r workitemRepositoryImpl) createWorkItem(ctx context.Context, newWorkitem 
 		}
 	}
 
-	creationBuilder := r.entClient.Workitem.
+	creationBuilder := tx.Client().Workitem.
 		Create().
 		SetDay(newWorkitem.Day).
 		SetStartTime(newWorkitem.StartTime).
@@ -72,6 +74,7 @@ func (r workitemRepositoryImpl) createWorkItem(ctx context.Context, newWorkitem 
 	}
 	err = tx.Commit()
 	if err != nil {
+		tx.Rollback()
 		return nil, fmt.Errorf("could not commit transaction: %w", err)
 	}
 	return workitem, nil
@@ -123,6 +126,7 @@ func (r workitemRepositoryImpl) modifyWorkItem(ctx context.Context, workitem wor
 	}
 	tx, err := r.entClient.Tx(ctx)
 	if err != nil {
+		tx.Rollback()
 		return nil, fmt.Errorf("could not create transaction: %w", err)
 	}
 	var resultitem *ent.Workitem
@@ -174,6 +178,7 @@ func (r workitemRepositoryImpl) modifyWorkItem(ctx context.Context, workitem wor
 	}
 	err = tx.Commit()
 	if err != nil {
+		tx.Rollback()
 		return nil, fmt.Errorf("could not commit transaction: %w", err)
 	}
 
@@ -295,6 +300,7 @@ func (r workitemRepositoryImpl) deleteWorkItem(ctx context.Context, workitemid u
 
 	err = tx.Commit()
 	if err != nil {
+		tx.Rollback()
 		return fmt.Errorf("could not commit transaction: %w", err)
 	}
 	return nil

@@ -3,6 +3,7 @@ package workitemsapi
 import (
 	"context"
 	"log"
+	"regexp"
 	"strconv"
 
 	"github.com/boeders/svelte-timer-backend/ent"
@@ -38,17 +39,17 @@ func (w workItemsApi) getWorkItems(c *fiber.Ctx) error {
 	startindex, err := strconv.Atoi(c.Query("startindex", "0"))
 	if err != nil {
 		log.Println("Could not parse startindex to int", c.Query("startindex"))
-		return err
+		return c.SendStatus(400)
 	}
 	count, err := strconv.Atoi(c.Query("count", "10"))
 	if err != nil {
 		log.Println("Could not parse count to int", c.Query("count"))
-		return err
+		return c.SendStatus(400)
 	}
 	workitems, err := w.repository.getWorkItems(c.Context(), userid, startindex, count)
 	if err != nil {
 		log.Println("Could not retrieve workitems for user", userid, err)
-		return err
+		return c.SendStatus(400)
 	}
 	return c.Status(200).JSON(workitems)
 }
@@ -63,7 +64,7 @@ func (w workItemsApi) getWorkItemsOn(c *fiber.Ctx) error {
 	workitems, err := w.repository.getWorkItemsOn(c.Context(), userid, day)
 	if err != nil {
 		log.Println("Could not retrieve workitems for user", userid, day, err)
-		return err
+		return c.SendStatus(400)
 	}
 	return c.Status(200).JSON(workitems)
 }
@@ -100,12 +101,17 @@ func (w workItemsApi) createWorkItem(c *fiber.Ctx) error {
 	workitem := workItemModel{}
 	if err := c.BodyParser(&workitem); err != nil {
 		log.Println("Could not parse workitem", workitem, err)
-		return err
+		return c.SendStatus(400)
 	}
+
+	if valid, result := w.validateWorkItem(c, workitem); !valid {
+		return result
+	}
+
 	workitemEntity, err := w.repository.createWorkItem(c.Context(), workitem, c.Params("userid"))
 	if err != nil {
 		log.Println("Could not create new workitem", workitem, err)
-		return err
+		return c.Status(400).SendString("Could not create workitem")
 	}
 	return c.Status(201).JSON(workitemEntity)
 }
@@ -136,18 +142,23 @@ func (w workItemsApi) modifyWorkItem(c *fiber.Ctx) error {
 	workitemid, err := uuid.Parse(c.Params("workitemid"))
 	if err != nil {
 		log.Println("Could not parse workitemid to uuid", c.Params("workitemid"), err)
-		return err
+		return c.Status(402).SendString("Could not parse workitem uuid")
 	}
 	workitem := workItemModel{}
 	if err := c.BodyParser(&workitem); err != nil {
 		log.Println("Could not parse workitem", workitemid, err)
-		return err
+		return c.Status(403).SendString("Could not parse workitem")
 	}
+
+	if valid, result := w.validateWorkItem(c, workitem); !valid {
+		return result
+	}
+
 	workitem.ID = workitemid
 	workitemEntity, err := w.repository.modifyWorkItem(c.Context(), workitem, c.Params("userid"))
 	if err != nil {
 		log.Println("Could not modify workitem", workitem, err)
-		return err
+		return c.Status(404).SendString("Could not modify workitem")
 	}
 	return c.Status(200).JSON(workitemEntity)
 }
@@ -167,6 +178,26 @@ func (w workItemsApi) deleteWorkItem(c *fiber.Ctx) error {
 		return err
 	}
 	return c.SendStatus(200)
+}
+
+func (w workItemsApi) validateWorkItem(c *fiber.Ctx, workitem workItemModel) (bool, error) {
+	// Assert that work item endtime is after starttime if it exists
+	// Both values must be positive
+	// Items over 24h are not allowed.
+	if (workitem.EndTime != 0 && workitem.EndTime < workitem.StartTime) ||
+		workitem.StartTime < 0 ||
+		workitem.EndTime < 0 ||
+		workitem.EndTime-86_400_000 > workitem.StartTime {
+		return false, c.Status(400).SendString("Invalid or overlapping start/end values")
+	}
+
+	// Assert correct date format
+	dayValid, _ := regexp.MatchString("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", workitem.Day)
+	if !dayValid {
+		return false, c.Status(400).SendString("Invalid day value")
+	}
+
+	return true, nil
 }
 
 type workitemRepository interface {
